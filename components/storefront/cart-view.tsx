@@ -119,7 +119,7 @@ export function CartView({
                   aria-valuenow={freeShippingProgress}
                 >
                   <div
-                    className="h-full rounded-full bg-primary transition-[width] duration-500 motion-reduce:transition-none"
+                    className="h-full rounded-full bg-saffron transition-[width] duration-500 motion-reduce:transition-none"
                     style={{ width: `${freeShippingProgress}%` }}
                   />
                 </div>

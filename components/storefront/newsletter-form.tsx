@@ -93,7 +93,7 @@ export function NewsletterForm({
               ? "rounded-[2px] border-white/25 bg-transparent text-surface-deep-foreground placeholder:text-surface-deep-foreground/55 focus:border-surface-deep-foreground"
               : light
                 ? "rounded-xl border-input bg-card pl-11 text-foreground placeholder:text-muted-foreground/75 focus:border-primary focus:ring-3 focus:ring-primary/15"
-                : "rounded-xl border-white/15 bg-white/5 text-surface-deep-foreground placeholder:text-surface-deep-foreground/50 focus:border-gold/60 focus:ring-2 focus:ring-gold/30",
+                : "rounded-[2px] border-white/15 bg-white/5 text-surface-deep-foreground placeholder:text-surface-deep-foreground/50 focus:border-gold/60 focus:ring-2 focus:ring-gold/30",
           )}
         />
       </div>
@@ -103,7 +103,7 @@ export function NewsletterForm({
         className={cn(
           "inline-flex h-12 shrink-0 items-center justify-center gap-2 px-5 text-sm transition-transform motion-safe:active:scale-95 disabled:opacity-70",
           footer
-            ? "rounded-[2px] bg-surface-deep-foreground font-semibold text-surface-deep hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            ? "rounded-[2px] bg-saffron font-semibold text-saffron-foreground shadow-[0_3px_0_var(--saffron-deep)] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             : light
             ? "rounded-xl font-bold bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             : "rounded-xl font-bold bg-gold text-gold-foreground hover:brightness-105",

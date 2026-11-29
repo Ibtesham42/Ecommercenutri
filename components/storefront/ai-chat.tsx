@@ -19,12 +19,12 @@ type Msg = {
 
 /** Contextual, non-repetitive taglines for the empty state. */
 const TAGLINES = [
-  "🌿 Healthy choices start here",
-  "🥜 Smart snacking made simple",
-  "💚 Choose better. Feel better.",
-  "✨ One better choice today.",
-  "🌱 Healthy today. Stronger tomorrow.",
-  "⚡ Snack smart. Live better.",
+  "Healthy choices start here",
+  "Smart snacking made simple",
+  "Choose better. Feel better.",
+  "One better choice today.",
+  "Healthy today. Stronger tomorrow.",
+  "Snack smart. Live better.",
 ];
 
 /** Parse a finished stream into visible text + the optional reco payload. */

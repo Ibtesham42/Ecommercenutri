@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BlurImage } from "@/components/storefront/blur-image";
 import { MithilaFish } from "@/components/storefront/mithila-fish";
+import { Marigold } from "@/components/storefront/spin/spin-motifs";
 import { formatPrice } from "@/lib/format";
 import { sizeLabelUnlessInName } from "@/lib/product-card";
 import { cn } from "@/lib/utils";
@@ -117,7 +118,10 @@ export function HomeHero({
         </div>
 
         {spotlight && (
-          <figure className="m-0">
+          <figure className="relative m-0">
+            {/* One marigold tucked against the arch — the festive accent of the
+                campaign palette, kept to a single small mark (md+). */}
+            <Marigold className="pointer-events-none absolute -left-7 top-[58%] z-10 hidden size-16 drop-shadow-[0_6px_10px_oklch(0.4_0.08_60/0.25)] md:block lg:-left-9 lg:size-20" />
             <Link
               href={`/products/${spotlight.slug}`}
               tabIndex={-1}

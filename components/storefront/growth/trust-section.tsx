@@ -44,7 +44,7 @@ export async function TrustSection() {
           <div className="mb-4 grid grid-cols-3 gap-3 sm:mb-5">
             {numbers.map((n) => (
               <div key={n.label} className="p-2 text-center">
-                <n.icon className="mx-auto size-5 text-primary" strokeWidth={1.6} />
+                <n.icon className="mx-auto size-5 text-teal-text" strokeWidth={1.6} />
                 <p className="mt-1.5 font-heading text-xl font-medium tabular-nums sm:text-2xl">{n.value}</p>
                 <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground sm:text-xs">{n.label}</p>
               </div>
@@ -61,7 +61,7 @@ export async function TrustSection() {
               key={b.label}
               className="flex flex-col items-center justify-center gap-1 px-1 text-center md:px-2 lg:flex-row lg:gap-2 lg:px-3 lg:text-left"
             >
-              <b.icon className="size-4 shrink-0 text-primary lg:size-[18px]" strokeWidth={1.6} aria-hidden />
+              <b.icon className="size-4 shrink-0 text-teal-text lg:size-[18px]" strokeWidth={1.6} aria-hidden />
               <span className="text-[11px] font-medium leading-tight text-balance text-foreground/80 sm:text-xs lg:text-[13px] lg:leading-snug">
                 {b.label}
               </span>

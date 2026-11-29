@@ -2,7 +2,14 @@
 
 _Last updated: 2026-11-29 · Auto-maintained. Update at the end of every milestone._
 
-## Latest: Responsive refinement + Spin & Win festive redesign (2026-11-29, complete)
+## Latest: Website visual identity from the Spin & Win palette (2026-11-29, complete)
+
+Colour roles (cream/forest/saffron/coral/turquoise/gold) applied across the storefront; detail
+in `CHANGELOG.md`. Verified: typecheck/lint/build (shared JS 103 kB), 246-load sweep
+(34 routes × 7 widths + dark), shopping smoke 17/17. Not tested locally: phone OTP, Google,
+Razorpay payment/order (keys blank; code untouched).
+
+## Previous: Responsive refinement + Spin & Win festive redesign (2026-11-29, complete)
 
 Adaptive 3:4 product photos (`ProductPhoto`), recomposed phone listings and homepage
 sections, and a festive redesign of `/spin` + its entry (detail: `CHANGELOG.md`).

@@ -46,7 +46,7 @@ export function ProductPrice({
             className={cn(
               "font-medium",
               size === "xl"
-                ? "self-center rounded-full bg-sage px-2.5 py-0.5 text-sm text-sage-deep"
+                ? "self-center rounded-xs bg-coral/10 px-2 py-0.5 text-sm text-coral-text"
                 : "text-(--pcard-accent-text)",
               size === "lg" ? "text-sm" : size === "md" && "text-xs",
             )}

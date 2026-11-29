@@ -3,6 +3,29 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [Website visual identity] — 2026-11-29
+
+The approved Spin & Win palette extended across the customer storefront as colour roles
+(not a game theme). Presentational only — no schema, checkout, payment, auth, stock,
+coupon or Spin logic touched; admin and JNV untouched.
+
+### Changed
+- **Tokens (`[data-surface="shop"]`):** warm cream ground and deeper-cream sections; forest
+  text/actions; saffron for attention (promo CTAs, eyebrows, progress, cart count); coral for
+  savings/discounts; turquoise for icons and one section ground (legacy `--sage*` aliases it);
+  gold for ornament only. New colours: `saffron*`, `coral*`, `teal*`. All text pairs ≥4.5:1.
+- **Homepage:** favourites on a deeper-cream band, Why Nutriyet on a turquoise wash, turquoise
+  trust icons, saffron category hover, a marigold beside the hero arch, saffron footer
+  Subscribe and "Get coupon".
+- **Sign-in/register:** brand panel uses the homepage positioning with a marigold and kachni
+  rule; phones/tablets get the brand line above the form.
+- **404:** the root not-found page now uses the storefront palette (was admin jade).
+- AI assistant badges and taglines: emoji replaced with palette dots / plain text.
+
+### Fixed
+- Removed the site-wide "No artificial preservatives" claim and the "dry fruits, seeds" range
+  description from the sign-in panel.
+
 ## [Spin & Win festive redesign] — 2026-11-29
 
 Visual redesign of `/spin` and its homepage/offers entry. Presentation only — spin and

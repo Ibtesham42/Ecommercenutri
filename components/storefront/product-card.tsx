@@ -94,7 +94,7 @@ export function ProductCard({
           <span
             className={cn(
               "pointer-events-none absolute left-0 top-2.5 z-10 bg-background px-2.5 py-1.5 text-[10px] font-semibold uppercase leading-none tracking-[0.14em]",
-              view.badge === "bestSeller" ? "text-primary" : "text-muted-foreground",
+              view.badge === "bestSeller" ? "text-saffron-text" : "text-muted-foreground",
             )}
           >
             {BADGE_LABEL[view.badge]}

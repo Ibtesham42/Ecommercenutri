@@ -197,7 +197,7 @@ export default async function HomePage() {
             {shopCategories.slice(0, content.categories.limit ?? 8).map((c) => (
               <li key={c.slug} className="w-[24vw] max-w-28 shrink-0 snap-start text-center sm:w-[6.75rem] sm:max-w-none md:w-[7.75rem] lg:w-[8.5rem]">
                 <Link href={`/categories/${c.slug}`} className="group block">
-                  <span className="relative mx-auto grid aspect-[4/5] place-items-center overflow-hidden rounded-t-full bg-oat ring-1 ring-border transition-shadow group-hover:ring-primary/40">
+                  <span className="relative mx-auto grid aspect-[4/5] place-items-center overflow-hidden rounded-t-full bg-oat ring-1 ring-border transition-shadow group-hover:ring-2 group-hover:ring-saffron">
                     {c.image ? (
                       <BlurImage
                         src={c.image}
@@ -225,10 +225,11 @@ export default async function HomePage() {
 
     featured:
       featured.length > 0 ? (
-        <section className="shop-container shop-section" data-plain>
-          {/* Its own composition, so it never reads as a second Best sellers
-              grid: a browsable rail, with the heading as a side column on
-              desktop (three whole cards beside it). */}
+        // Deeper-cream band: its own composition, so it never reads as a
+        // second Best sellers grid — a browsable rail with the heading as a side
+        // column on desktop. Photos sit on paper here, not on the band colour.
+        <section className="bg-oat [--pcard-media:var(--card)]">
+         <div className="shop-container shop-section">
           <div className="lg:grid lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:items-start lg:gap-12 xl:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] xl:gap-16">
             <SectionHeading
               aside
@@ -246,6 +247,7 @@ export default async function HomePage() {
               />
             </Reveal>
           </div>
+         </div>
         </section>
       ) : null,
 

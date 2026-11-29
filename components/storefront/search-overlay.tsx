@@ -702,7 +702,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             {data && data.popular.length > 0 && (
               <section>
                 <h2 className={SECTION_TITLE}>
-                  <Sparkles className="size-3.5 text-amber-500" /> You might like
+                  <Sparkles className="size-3.5 text-saffron-text" /> You might like
                 </h2>
                 <ul className="-mx-2 space-y-0.5">
                   {data.popular.map((p) => (

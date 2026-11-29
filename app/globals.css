@@ -27,6 +27,17 @@
   --color-sage: var(--sage);
   --color-sage-foreground: var(--sage-foreground);
   --color-sage-deep: var(--sage-deep);
+  /* Festive accents (from Spin & Win), storefront scope only — see the roles
+     comment on [data-surface="shop"]. */
+  --color-saffron: var(--saffron);
+  --color-saffron-foreground: var(--saffron-foreground);
+  --color-saffron-text: var(--saffron-text);
+  --color-saffron-wash: var(--saffron-wash);
+  --color-coral: var(--coral);
+  --color-coral-text: var(--coral-text);
+  --color-teal: var(--teal);
+  --color-teal-text: var(--teal-text);
+  --color-teal-wash: var(--teal-wash);
   /* Editorial type scale — fluid, so no breakpoint variants are needed.
      text-display 36→68px · text-title 28→46 · text-heading 24→34 · text-subheading 18→22.
      Phone minimums are deliberately modest: headings must never dominate a 360px screen. */
@@ -804,49 +815,61 @@
    Appended last on purpose: equal-specificity rules here win on source order.
    ========================================================================= */
 [data-surface="shop"] {
-  /* Grounds — ivory page, near-white cards; beige (oat) and sage are SECTION
-     accents used sparingly, never as alternating bands everywhere. */
-  --background: oklch(0.984 0.005 90); /* warm ivory ≈ #FBFAF6 */
-  --foreground: oklch(0.24 0.012 155); /* charcoal with a green undertone ≈ #1F2420 */
-  --card: oklch(0.997 0.002 90);
-  --card-foreground: oklch(0.24 0.012 155);
-  --popover: oklch(0.997 0.002 90);
-  --popover-foreground: oklch(0.24 0.012 155);
-  /* Brand — deep forest for actions + brand marks only. */
-  --primary: oklch(0.38 0.066 158); /* ≈ #234A39 */
-  --primary-foreground: oklch(0.985 0.005 90);
+  /* COLOUR ROLES (2026-11-29) — the Spin & Win palette, used with restraint.
+     · Grounds: warm cream page; paper-white cards/fields; a deeper cream
+       (oat) for secondary sections. The /spin stage keeps its richer cream.
+     · Forest: text, navigation, primary actions, focus rings.
+     · Saffron: warmth + attention — promotional CTAs, progress, rare emphasis.
+     · Coral: product highlights (savings, discounts) and editorial eyebrows.
+     · Turquoise: occasional variety — one section ground (teal-wash), icons.
+     · Gold: ornament only (stars, Mithila hairlines) — never body text.
+     Every text pairing is ≥4.5:1 on its intended grounds (checked). */
+  --background: oklch(0.974 0.016 84); /* warm cream ≈ #FAF5EA */
+  --foreground: oklch(0.25 0.035 160); /* forest ink */
+  --card: oklch(0.992 0.007 85);
+  --card-foreground: oklch(0.25 0.035 160);
+  --popover: oklch(0.992 0.007 85);
+  --popover-foreground: oklch(0.25 0.035 160);
+  --primary: oklch(0.38 0.066 158); /* forest ≈ #234A39 */
+  --primary-foreground: oklch(0.985 0.012 88);
   --brand: oklch(0.38 0.066 158);
-  --brand-foreground: oklch(0.985 0.005 90);
-  --secondary: oklch(0.955 0.015 82); /* soft natural beige */
-  --secondary-foreground: oklch(0.3 0.02 70);
-  --muted: oklch(0.962 0.005 90);
-  --muted-foreground: oklch(0.48 0.012 100); /* neutral warm grey, ≥5:1 on every ground */
-  --accent: oklch(0.948 0.009 110); /* hover wash: neutral, never mint */
-  --accent-foreground: oklch(0.28 0.04 158);
+  --brand-foreground: oklch(0.985 0.012 88);
+  --secondary: oklch(0.948 0.03 82);
+  --secondary-foreground: oklch(0.3 0.03 70);
+  --muted: oklch(0.955 0.02 84);
+  --muted-foreground: oklch(0.46 0.03 150); /* ≥6:1 on every ground */
+  --accent: oklch(0.945 0.028 82); /* hover wash: deeper cream */
+  --accent-foreground: oklch(0.28 0.045 158);
   --surface-deep: oklch(0.285 0.045 158); /* utility bar / footer chrome */
-  --surface-deep-foreground: oklch(0.955 0.01 90);
+  --surface-deep-foreground: oklch(0.96 0.015 88);
   --gold: oklch(0.69 0.085 78); /* ornament + rating stars only — never text */
   --gold-foreground: oklch(0.3 0.05 65);
   --gold-line: oklch(0.78 0.075 82); /* Mithila hairline ornament */
-  /* Editorial serif (Newsreader) for the customer surfaces; admin/JNV keep the
-     root heading face. Loaded in app/layout.tsx as --font-editorial. */
   --font-heading: var(--font-editorial);
-  --oat: oklch(0.955 0.015 82);
-  --oat-foreground: oklch(0.3 0.02 70);
-  /* Muted sage — the secondary natural accent: pale section ground, quiet
-     green details (eyebrows, icons) that tie the page body to the brand. */
-  --sage: oklch(0.95 0.013 140); /* ≈ #ECF0E9 — grey-green, not mint */
-  --sage-foreground: oklch(0.28 0.04 158);
-  --sage-deep: oklch(0.47 0.05 155); /* eyebrows, small icons */
-  --terracotta: oklch(0.54 0.11 42); /* sale prices + savings only */
-  --border: oklch(0.912 0.008 95); /* neutral warm hairline */
-  --input: oklch(0.885 0.01 95);
+  --oat: oklch(0.948 0.03 82); /* secondary section ground */
+  --oat-foreground: oklch(0.3 0.03 70);
+  /* Legacy "sage" roles now carry turquoise: pale accent ground + small icons. */
+  --sage: var(--teal-wash);
+  --sage-foreground: oklch(0.25 0.035 160);
+  --sage-deep: var(--teal-text);
+  --saffron: oklch(0.78 0.15 65);
+  --saffron-deep: oklch(0.62 0.15 52); /* pressed edge of saffron buttons */
+  --saffron-foreground: oklch(0.25 0.05 160);
+  --saffron-text: oklch(0.5 0.13 55); /* saffron as text, on cream/wash */
+  --saffron-wash: oklch(0.952 0.045 78);
+  --coral: oklch(0.555 0.155 32);
+  --coral-text: oklch(0.52 0.15 32);
+  --teal: oklch(0.47 0.085 200);
+  --teal-text: oklch(0.45 0.085 200);
+  --teal-wash: oklch(0.945 0.022 200);
+  --terracotta: var(--coral-text); /* sale prices + savings (legacy name) */
+  --border: oklch(0.895 0.02 82); /* warm hairline */
+  --input: oklch(0.87 0.022 82);
   --ring: oklch(0.38 0.066 158);
   --radius: 0.25rem; /* heritage editorial: sm≈2px · lg≈4px · xl≈6px · 2xl≈7px */
-  /* Quiet, neutral elevation (shared by shadow-elev-* via var()). */
-  --elev-1: 0 1px 2px oklch(0.25 0.02 155 / 0.06);
-  --elev-2: 0 1px 2px oklch(0.25 0.02 155 / 0.05), 0 6px 16px oklch(0.25 0.02 155 / 0.07);
-  --elev-3: 0 2px 6px oklch(0.25 0.02 155 / 0.06), 0 14px 32px oklch(0.25 0.02 155 / 0.1);
+  --elev-1: 0 1px 2px oklch(0.3 0.04 70 / 0.07);
+  --elev-2: 0 1px 2px oklch(0.3 0.04 70 / 0.06), 0 6px 16px oklch(0.3 0.04 70 / 0.08);
+  --elev-3: 0 2px 6px oklch(0.3 0.04 70 / 0.07), 0 14px 32px oklch(0.3 0.04 70 / 0.11);
   background-color: var(--background);
   color: var(--foreground);
 }
@@ -874,10 +897,20 @@
   --gold-foreground: oklch(0.22 0.04 65);
   --oat: oklch(0.245 0.012 110);
   --oat-foreground: oklch(0.93 0.01 90);
-  --sage: oklch(0.25 0.02 155);
+  --sage: var(--teal-wash);
   --sage-foreground: oklch(0.93 0.015 150);
-  --sage-deep: oklch(0.76 0.06 152);
-  --terracotta: oklch(0.72 0.1 45);
+  --sage-deep: var(--teal-text);
+  --saffron: oklch(0.78 0.14 65);
+  --saffron-deep: oklch(0.6 0.14 52);
+  --saffron-foreground: oklch(0.2 0.04 160);
+  --saffron-text: oklch(0.8 0.12 70);
+  --saffron-wash: oklch(0.26 0.03 70);
+  --coral: oklch(0.64 0.14 32);
+  --coral-text: oklch(0.74 0.12 35);
+  --teal: oklch(0.62 0.08 200);
+  --teal-text: oklch(0.76 0.07 200);
+  --teal-wash: oklch(0.245 0.02 200);
+  --terracotta: var(--coral-text);
   --border: oklch(0.31 0.012 150);
   --input: oklch(0.33 0.012 150);
   --ring: oklch(0.76 0.07 155);
@@ -1060,7 +1093,7 @@
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--sage-deep, var(--primary));
+  color: var(--saffron-text, var(--sage-deep, var(--primary)));
 }
 /* Spin & Win — "Indian festive editorial": a warm cream stage (fixed, the same
    in light and dark mode, like the footer chrome) with saffron, coral, teal,
@@ -1069,8 +1102,9 @@
    alternating, forest last so it rarely meets the forest rim); each pairs
    with a text colour at ≥4.5:1 (checked numerically). */
 .spin-stage {
-  --spin-ground: oklch(0.958 0.03 84);
-  --spin-ground-deep: oklch(0.925 0.04 80);
+  /* A touch richer than the storefront cream so the promotional stage stays distinct. */
+  --spin-ground: oklch(0.95 0.038 82);
+  --spin-ground-deep: oklch(0.92 0.045 80);
   --spin-fg: oklch(0.27 0.055 160);
   --spin-fg-muted: oklch(0.43 0.04 150);
   --spin-accent: oklch(0.53 0.15 32); /* coral text: eyebrows, small accents (5:1) */

@@ -13,7 +13,9 @@ export const metadata: Metadata = { title: "Page not found" };
 export default async function RootNotFound() {
   const settings = await getStoreSettings();
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-10">
+    // data-surface="shop": the storefront palette (forest actions, cream ground)
+    // rather than the root/admin jade, so the page matches the rest of the shop.
+    <div data-surface="shop" className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-10">
       <Logo
         className="mb-10 text-2xl"
         logoUrl={settings.logo}

@@ -21,21 +21,21 @@ import type { AiRecoCard, AiRecoPayload } from "@/lib/ai/reco-types";
 function StockBadge({ card }: { card: AiRecoCard }) {
   if (card.stockState === "limited") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
-        🟡 Only {card.stockLeft} left — order soon
+      <span className="inline-flex items-center gap-1.5 rounded-xs bg-saffron-wash px-2 py-0.5 text-[11px] font-medium text-saffron-text">
+        <span aria-hidden className="size-1.5 rounded-full bg-saffron" /> Only {card.stockLeft} left — order soon
       </span>
     );
   }
   if (card.stockState === "popular") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-        🟢 Popular choice
+      <span className="inline-flex items-center gap-1.5 rounded-xs bg-teal-wash px-2 py-0.5 text-[11px] font-medium text-teal-text">
+        <span aria-hidden className="size-1.5 rounded-full bg-teal" /> Popular choice
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-      🟢 In stock
+    <span className="inline-flex items-center gap-1.5 rounded-xs bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+      <span aria-hidden className="size-1.5 rounded-full bg-primary" /> In stock
     </span>
   );
 }
@@ -129,7 +129,7 @@ function RecoCard({ card, delivery }: { card: AiRecoCard; delivery: string }) {
           </div>
 
           <p className="mt-1 text-xs leading-snug text-muted-foreground">
-            💡 {card.reason}
+            {card.reason}
           </p>
         </div>
       </div>

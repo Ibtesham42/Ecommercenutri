@@ -208,7 +208,7 @@ export function SearchBox({
                         <span className="truncate">{s.category}</span>
                         {typeof s.rating === "number" && (s.ratingCount ?? 0) > 0 && (
                           <span className="flex shrink-0 items-center gap-0.5">
-                            <Star className="size-3 fill-amber-400 text-amber-400" />
+                            <Star className="size-3 fill-gold text-gold" />
                             {s.rating.toFixed(1)}
                           </span>
                         )}
