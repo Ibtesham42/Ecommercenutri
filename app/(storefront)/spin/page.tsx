@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { ArrowRight, Clock, Gift, Percent } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { buildMetadata } from "@/lib/seo";
@@ -24,6 +24,7 @@ import { ProductGrid } from "@/components/storefront/product-card";
 import { Button } from "@/components/ui/button";
 import { SpinGame } from "@/components/storefront/spin/spin-game";
 import { SpinWheel } from "@/components/storefront/spin/spin-wheel";
+import { Marigold, Toran } from "@/components/storefront/spin/spin-motifs";
 
 export const metadata: Metadata = buildMetadata({
   title: "Spin & Win",
@@ -77,41 +78,50 @@ export default async function SpinPage() {
 
   const publicCampaign = campaign ? toPublicCampaign(campaign) : null;
   const topPercent = publicCampaign ? Math.max(0, ...publicCampaign.percents) : 0;
-  const facts = publicCampaign
+  // How to play — three short steps, every fact taken from the campaign itself.
+  const steps = publicCampaign
     ? [
-        { icon: Percent, title: `Up to ${topPercent}% off`, body: "on one selected product" },
-        { icon: Gift, title: "One spin", body: "per account" },
-        { icon: Clock, title: `${publicCampaign.claimWindowHours} hours`, body: "to claim your win" },
+        { title: "Spin once", body: "One spin per account" },
+        { title: `Claim within ${publicCampaign.claimWindowHours} hours`, body: "Sign in with a verified email or phone" },
+        { title: "Shop your offer", body: `Up to ${topPercent}% off one selected product` },
       ]
     : [];
 
-  // Header on the dark stage. With the wheel on screen, phones drop the intro
-  // paragraph and the facts row: the stage's own caption says the same thing,
-  // and it keeps wheel + Spin button above the fold.
-  const header = (withWheel: boolean, title = "One spin, one honest offer", intro?: string) => (
-    <header>
-      <p className="text-xs font-semibold tracking-[0.18em] text-(--spin-gold) uppercase">Spin &amp; Win</p>
-      <h1 className="mt-2.5 font-heading text-title text-balance text-(--spin-fg) sm:mt-3">{title}</h1>
+  // Header on the stage. With the wheel on screen, phones drop the intro and
+  // the steps (the caption under the Spin button says the same) so wheel +
+  // button stay in the first screen. Tablets centre it above the wheel.
+  const header = (withWheel: boolean, title = "A little fun. A little reward.", intro?: string) => (
+    <header className={withWheel ? "md:max-lg:mx-auto md:max-lg:max-w-xl md:max-lg:text-center" : undefined}>
+      <p className={`flex items-center gap-2 text-xs font-semibold tracking-[0.2em] text-(--spin-accent) uppercase ${withWheel ? "md:max-lg:justify-center" : ""}`}>
+        <Marigold className="size-5" />
+        Spin &amp; Win
+      </p>
+      <h1 className="mt-3 font-heading text-[2rem] leading-[1.05] font-normal tracking-[-0.02em] text-balance text-(--spin-fg) sm:text-[2.75rem] lg:text-[3.5rem]">
+        {title}
+      </h1>
       <p
-        className={`mt-3 max-w-xl text-[15px] leading-relaxed text-(--spin-fg-muted) sm:mt-4 sm:text-lg ${withWheel ? "max-sm:hidden" : ""}`}
+        className={`mt-3 max-w-xl text-[15px] leading-relaxed text-(--spin-fg-muted) sm:mt-4 sm:text-lg ${withWheel ? "max-sm:hidden md:max-lg:mx-auto" : ""}`}
       >
         {intro ??
-          "Spin once for a discount on one of our selected natural foods. The offer applies only to the product you win — not your whole cart."}
+          (topPercent > 0
+            ? `Spin for a chance to win up to ${topPercent}% off selected favourites. The offer applies only to the product you win — not your whole cart.`
+            : "Spin once for an offer on one of our selected favourites. It applies only to the product you win — not your whole cart.")}
       </p>
-      {withWheel && facts.length > 0 && (
-        <ul className="mt-8 hidden gap-x-8 gap-y-4 sm:flex sm:flex-wrap">
-          {facts.map((f) => (
-            <li key={f.title} className="flex items-center gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full border border-(--spin-gold)/45 text-(--spin-gold)">
-                <f.icon className="size-[18px]" strokeWidth={1.75} aria-hidden />
+      {/* Before the spin only — afterwards the ticket takes this place. */}
+      {withWheel && !view && steps.length > 0 && (
+        <ol className="mt-8 hidden gap-x-7 gap-y-4 sm:grid sm:grid-cols-3 md:max-lg:text-left lg:mt-10 lg:max-w-xl lg:grid-cols-1 lg:gap-y-5 xl:max-w-none xl:grid-cols-3">
+          {steps.map((step, i) => (
+            <li key={step.title} className="flex items-start gap-3">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-(--spin-forest) font-heading text-[15px] text-(--spin-cream) tabular-nums">
+                {i + 1}
               </span>
-              <span className="text-sm leading-tight">
-                <span className="block font-semibold text-(--spin-fg)">{f.title}</span>
-                <span className="text-(--spin-fg-muted)">{f.body}</span>
+              <span className="pt-0.5 text-sm leading-snug">
+                <span className="block font-semibold text-(--spin-fg)">{step.title}</span>
+                <span className="text-(--spin-fg-muted)">{step.body}</span>
               </span>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
     </header>
   );
@@ -121,9 +131,12 @@ export default async function SpinPage() {
       <div className="shop-container pt-4 pb-4 sm:pt-6 sm:pb-6">
         <PageBreadcrumb items={[{ name: "Home", href: "/" }, { name: "Spin & Win" }]} />
       </div>
-      {/* The stage: one deep-forest band holds the whole game in every state. */}
-      <section aria-label="Spin & Win" className="spin-stage">
-        <div className="shop-container pt-6 pb-10 sm:pt-12 sm:pb-14 lg:pt-16 lg:pb-20">
+      {/* The stage: one festive cream band, a toran strung along its top edge,
+          holds the whole game in every state. overflow-hidden clips the
+          wheel's sun rays at the screen edge on phones. */}
+      <section aria-label="Spin & Win" className="spin-stage relative overflow-hidden border-b-4 border-double border-(--spin-gold-deep)/60">
+        <Toran className="absolute inset-x-0 top-0" />
+        <div className="shop-container pt-12 pb-10 sm:pt-16 sm:pb-14 lg:pt-20 lg:pb-20">
           {publicCampaign ? (
             <SpinGame
               campaign={publicCampaign}
@@ -170,7 +183,7 @@ export default async function SpinPage() {
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                   <Button
                     asChild
-                    className="h-12 rounded-xl border-transparent bg-(--spin-gold) px-6 text-[15px] font-semibold text-(--spin-gold-fg) hover:bg-(--spin-gold-hover)"
+                    className="h-12 rounded-md border-transparent bg-(--spin-cta) px-6 text-[15px] font-semibold text-(--spin-cta-fg) hover:bg-(--spin-cta-hover)"
                   >
                     <Link href="/offers">
                       Browse offers <ArrowRight className="size-4" aria-hidden />
@@ -179,7 +192,7 @@ export default async function SpinPage() {
                   <Button
                     asChild
                     variant="outline"
-                    className="h-12 rounded-xl border-(--spin-fg)/30 bg-transparent px-6 text-[15px] text-(--spin-fg) hover:bg-(--spin-ground-raised) hover:text-(--spin-fg)"
+                    className="h-12 rounded-md border-(--spin-fg)/30 bg-transparent px-6 text-[15px] text-(--spin-fg) hover:bg-(--spin-ground-deep) hover:text-(--spin-fg)"
                   >
                     <Link href="/products">Shop all products</Link>
                   </Button>
@@ -193,7 +206,7 @@ export default async function SpinPage() {
                 durationMs={0}
                 showLabels={false}
                 logoUrl={settings.logo}
-                className="hidden w-full opacity-30 lg:block"
+                className="hidden w-full opacity-45 grayscale-[30%] lg:block"
               />
             </div>
           )}
@@ -226,14 +239,14 @@ export default async function SpinPage() {
             <h2 id="spin-terms" className="font-heading text-heading font-medium text-foreground">
               How it works
             </h2>
-            <ol className="mt-7 grid gap-3 sm:grid-cols-3 sm:gap-5">
+            <ol className="mt-7 grid gap-6 sm:grid-cols-3 sm:gap-8">
               {[
                 ["Spin once", "Your result is decided and saved securely by us — one spin per account."],
                 ["Claim it", "Sign in with a verified email or phone, and the offer is saved to your account."],
                 ["Use it at checkout", `Apply your code within ${campaign.offerValidDays} days — it's single use.`],
               ].map(([title, body], i) => (
-                <li key={title} className="flex gap-4 rounded-xl border border-border bg-card p-5 sm:flex-col sm:gap-4 sm:p-6">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-heading text-base text-primary-foreground tabular-nums">
+                <li key={title} className="flex gap-4 border-t-2 border-gold/60 pt-4 sm:flex-col sm:gap-3 sm:pt-5">
+                  <span className="font-heading text-3xl leading-none text-gold-foreground tabular-nums sm:text-4xl">
                     {i + 1}
                   </span>
                   <span className="min-w-0">
@@ -243,7 +256,7 @@ export default async function SpinPage() {
                 </li>
               ))}
             </ol>
-            <div className="mt-5 rounded-xl bg-oat px-5 py-5 text-oat-foreground sm:px-6">
+            <div className="mt-10 rounded-md bg-oat px-5 py-5 text-oat-foreground sm:px-6">
               <h3 className="font-sans text-sm font-semibold tracking-[0.12em] uppercase">Offer terms</h3>
               <ul className="mt-3 grid gap-x-10 gap-y-2 text-sm leading-relaxed sm:grid-cols-2">
                 {[

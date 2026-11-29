@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -22,6 +21,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { CopyCouponButton } from "@/components/storefront/copy-coupon-button";
 import { SpinWheel, rotationFor } from "@/components/storefront/spin/spin-wheel";
+import { Marigold } from "@/components/storefront/spin/spin-motifs";
+import { ProductPhoto } from "@/components/storefront/product-photo";
 import { claimSpinAction, sendSpinVerificationEmail, spinAction } from "@/lib/actions/spin";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -167,17 +168,17 @@ export function SpinGame({
   // The result is a white "voucher" card on the stage; the live region itself
   // is always mounted so screen readers hear each state change.
   const cardClass =
-    "relative rounded-2xl bg-card px-5 py-6 text-card-foreground shadow-(--spin-card-shadow) sm:px-7 sm:py-7";
+    "relative overflow-hidden rounded-md bg-card text-card-foreground shadow-(--spin-card-shadow)";
   const result = (
     <div ref={resultRef} aria-live="polite" className="min-w-0 scroll-mt-24">
       {phase === "claiming" && (
-        <div className={cn(cardClass, "flex items-center gap-3 text-[15px] text-muted-foreground")}>
+        <div className={cn(cardClass, "flex items-center gap-3 px-5 py-6 text-[15px] text-muted-foreground sm:px-7")}>
           <Loader2 className="size-5 animate-spin text-primary" aria-hidden /> Saving your offer to your account…
         </div>
       )}
       {phase === "spinning" && <p className="sr-only">Spinning…</p>}
       {showResult && (
-        <div className={cardClass}>
+        <div className={cn(cardClass, "motion-safe:animate-fade-up")}>
           <ResultPanel
             view={view}
             signedIn={signedIn}
@@ -207,7 +208,7 @@ export function SpinGame({
   // result. Desktop: header + result on the left, the stage on the right; the
   // 1fr spacer rows centre the left column against the stage.
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-y-6 sm:gap-y-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-16 lg:gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] xl:gap-x-24">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-y-7 sm:gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-20 lg:gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] xl:gap-x-28">
       {header && <div className="lg:col-start-1 lg:row-start-2">{header}</div>}
 
       <div className="flex flex-col items-center lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-center">
@@ -219,23 +220,26 @@ export function SpinGame({
           durationMs={duration}
           highlightIndex={highlight}
           logoUrl={logoUrl}
-          className="w-[clamp(12rem,calc(100svh-27.5rem),20.5rem)] max-w-full sm:w-[23rem] lg:w-full"
+          halo
+          className="w-[clamp(12.5rem,calc(100svh-26rem),19rem)] max-w-[calc(100%-2.5rem)] sm:w-[22rem] lg:w-[calc(100%-3rem)]"
         />
 
         {/* Fixed-height control slot directly under the wheel: the button, and
             then its "used" state, occupy the same box — nothing jumps. */}
-        <div className="mt-6 flex h-13 w-full max-w-[20.5rem] items-center justify-center sm:mt-8 sm:h-14 sm:max-w-[23rem]">
+        <div className="mt-8 flex h-14 w-full max-w-[19rem] items-center justify-center sm:mt-10 sm:max-w-[22rem]">
           {view ? (
-            <p className="flex items-center gap-2 text-sm text-(--spin-fg-muted)">
-              <CheckCircle2 className="size-4 text-(--spin-gold)" aria-hidden /> Spin used — one per account
+            <p className="flex items-center gap-2 text-sm font-medium text-(--spin-fg-muted)">
+              <CheckCircle2 className="size-4 text-(--spin-forest)" aria-hidden /> Spin used — one per account
             </p>
           ) : (
-            <Button
+            // Native button: the shared Button's unlayered elevation would
+            // override the pressed "edge" that makes this read as a game control.
+            <button
               type="button"
               onClick={spin}
               disabled={busy}
               aria-describedby="spin-rules"
-              className="h-full w-full gap-2.5 rounded-xl border-(--spin-gold-deep)/40 bg-(--spin-gold) text-base font-semibold tracking-[0.01em] text-(--spin-gold-fg) shadow-[0_8px_18px_-8px_rgb(0_0_0/0.5)] hover:bg-(--spin-gold-hover) focus-visible:border-(--spin-fg) focus-visible:ring-(--spin-fg)/45 disabled:opacity-90"
+              className="inline-flex h-full w-full items-center justify-center gap-2.5 rounded-md bg-(--spin-cta) text-[17px] font-semibold tracking-[0.01em] text-(--spin-cta-fg) shadow-[0_4px_0_var(--spin-cta-edge),0_14px_24px_-14px_oklch(0.45_0.14_50/0.8)] transition-[transform,box-shadow,background-color] duration-150 outline-none select-none hover:bg-(--spin-cta-hover) focus-visible:ring-[3px] focus-visible:ring-(--spin-forest) focus-visible:ring-offset-2 focus-visible:ring-offset-(--spin-ground) active:translate-y-[3px] active:shadow-[0_1px_0_var(--spin-cta-edge)] disabled:cursor-progress disabled:translate-y-[3px] disabled:shadow-[0_1px_0_var(--spin-cta-edge)] motion-reduce:transition-none"
             >
               {busy ? (
                 <Loader2 className="size-[18px] animate-spin" aria-hidden />
@@ -243,12 +247,12 @@ export function SpinGame({
                 <RotateCw className="size-[18px]" strokeWidth={2.25} aria-hidden />
               )}
               {busy ? "Spinning…" : "Spin the wheel"}
-            </Button>
+            </button>
           )}
         </div>
 
         {!view && (
-          <div className="mt-4 w-full max-w-[20.5rem] text-center sm:max-w-[23rem]">
+          <div className="mt-4 w-full max-w-[19rem] text-center sm:max-w-[22rem]">
             {error && (
               <Notice tone={toneFor(errorCode)} role="alert" className="mb-4 text-left">
                 {error}{" "}
@@ -259,7 +263,7 @@ export function SpinGame({
             )}
             <p id="spin-rules" className="text-sm leading-relaxed text-pretty text-(--spin-fg-muted)">
               {topPercent > 0 && (
-                <span className="block font-medium text-(--spin-fg)">Win up to {topPercent}% off one selected product</span>
+                <span className="block font-semibold text-(--spin-fg)">Win up to {topPercent}% off one selected product</span>
               )}
               {signedIn
                 ? "One spin per account. Your offer is saved once your email or phone is verified."
@@ -364,39 +368,51 @@ function ResultPanel({
   const expired = view.status === "EXPIRED";
   const eyebrow = expired ? "Win expired" : used ? "Offer used" : view.status === "AWARDED" ? "You won" : "Your offer";
 
+  const live = !expired && !used;
   return (
     <div>
-      {/* The prize: product photo + offer, the face of the voucher. */}
-      <div className="flex items-center gap-4 sm:gap-5">
-        {view.image && (
-          <div
-            className={cn(
-              "relative size-[4.5rem] shrink-0 overflow-hidden rounded-xl border border-border bg-muted sm:size-24",
-              (expired || used) && "opacity-60 grayscale",
-            )}
-          >
-            <Image src={view.image} alt="" fill sizes="96px" className="object-cover" />
-          </div>
+      {/* Ticket stub: the discount itself, on saffron while it can be used. */}
+      <div
+        className={cn(
+          "relative flex items-end justify-between gap-4 overflow-hidden px-5 pt-5 pb-4 sm:px-7 sm:pt-6",
+          live ? "bg-(--spin-saffron) text-(--spin-ink)" : "bg-(--spin-ground-deep) text-(--spin-fg)",
         )}
+      >
         <div className="min-w-0">
-          <p className="eyebrow flex items-center gap-1.5">
-            {!expired && !used && <Sparkles className="size-3.5" aria-hidden />}
+          <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.18em] uppercase">
+            {live && <Sparkles className="size-3.5" aria-hidden />}
             {eyebrow}
           </p>
-          <h2 className="mt-1.5 font-heading text-heading leading-none font-medium text-foreground">
-            {view.percent}% off
-            <span className="mt-2 block font-sans text-[15px] leading-snug font-semibold tracking-normal sm:text-base">
-              {view.productName}
-            </span>
+          <h2 className="mt-1 font-heading text-[2.75rem] leading-none font-medium tracking-[-0.02em] sm:text-[3.25rem]">
+            {view.percent}%<span className="ml-2 text-[0.5em] tracking-normal">off</span>
           </h2>
         </div>
+        {live && <Marigold className="-mr-3 -mb-6 size-20 shrink-0 opacity-95 sm:size-24" />}
       </div>
-      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-        {sizes ? <span className="text-foreground">{sizes}</span> : null}
-        {sizes ? " · " : ""}On this product only — not the rest of your cart.
-      </p>
 
-      <Perforation />
+      <div className="px-5 pt-5 pb-6 sm:px-7 sm:pb-7">
+        {/* The prize product. */}
+        <div className="flex items-center gap-4">
+          {view.image && (
+            <div
+              className={cn(
+                "relative aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-sm bg-oat sm:w-[4.5rem]",
+                (expired || used) && "opacity-60 grayscale",
+              )}
+            >
+              <ProductPhoto src={view.image} alt="" sizes="72px" />
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="text-[15px] leading-snug font-semibold text-foreground sm:text-base">{view.productName}</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              {sizes ? <span className="text-foreground">{sizes}</span> : null}
+              {sizes ? " · " : ""}On this product only — not the rest of your cart.
+            </p>
+          </div>
+        </div>
+
+        <Perforation />
 
       {view.reassignedFrom && !expired && (
         <Notice tone="info" className="mt-5">
@@ -542,6 +558,7 @@ function ResultPanel({
           </div>
         </>
       )}
+      </div>
     </div>
   );
 }

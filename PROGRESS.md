@@ -1,8 +1,17 @@
 # Nutriyet — Progress Tracker
 
-_Last updated: 2026-11-27 · Auto-maintained. Update at the end of every milestone._
+_Last updated: 2026-11-29 · Auto-maintained. Update at the end of every milestone._
 
-## Latest: Storefront redesign — heritage/editorial (2026-11-26 → 2026-11-27, complete)
+## Latest: Responsive refinement + Spin & Win festive redesign (2026-11-29, complete)
+
+Adaptive 3:4 product photos (`ProductPhoto`), recomposed phone listings and homepage
+sections, and a festive redesign of `/spin` + its entry (detail: `CHANGELOG.md`).
+Verified: typecheck/lint/build (shared JS 103 kB), 212-load sweep (34 routes × 6 widths +
+dark), shopping smoke 17/17, full spin → sign-in → claim flow on a local DB copy.
+Open: tablet "how to play" steps wrap to 3–4 lines; homepage marketplace banner needs
+corrected + phone artwork (admin); powder sizes "250" lack units (admin).
+
+## Previous: Storefront redesign — heritage/editorial (2026-11-26 → 2026-11-27, complete)
 
 Header/nav/footer, homepage, product page, catalog and cart redesigned to the approved
 heritage/editorial direction (detail: `CHANGELOG.md`). Verified: 314-load sweep

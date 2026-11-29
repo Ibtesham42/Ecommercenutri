@@ -1062,37 +1062,63 @@
   text-transform: uppercase;
   color: var(--sage-deep, var(--primary));
 }
-/* Spin & Win stage (/spin): a fixed deep-forest promotional surface — the
-   same in light and dark mode, like the footer chrome. Wheel segments use a
-   small jewel-tone set drawn from the brand (saffron/gold, jade, ivory,
-   terracotta, sage, beetroot) that alternates light/dark so neighbours
-   always separate; each pairs with a text colour at ≥4.5:1. */
+/* Spin & Win — "Indian festive editorial": a warm cream stage (fixed, the same
+   in light and dark mode, like the footer chrome) with saffron, coral, teal,
+   forest and restrained gold. Used by /spin and the homepage entry band.
+   Wheel segments cycle saffron, teal, cream, coral, gold, forest (light/dark
+   alternating, forest last so it rarely meets the forest rim); each pairs
+   with a text colour at ≥4.5:1 (checked numerically). */
 .spin-stage {
-  --spin-ground: oklch(0.3 0.05 162);
-  --spin-ground-raised: oklch(0.34 0.052 162);
-  --spin-fg: oklch(0.975 0.008 90);
-  --spin-fg-muted: oklch(0.86 0.025 140);
-  --spin-gold: oklch(0.8 0.11 80);
-  --spin-gold-hover: oklch(0.84 0.105 82);
-  --spin-gold-deep: oklch(0.63 0.1 72);
-  --spin-gold-fg: oklch(0.24 0.045 65);
-  --spin-ink: oklch(0.26 0.045 160);
-  --spin-s1: oklch(0.82 0.115 80);
-  --spin-s1-fg: oklch(0.26 0.05 62);
-  --spin-s2: oklch(0.48 0.08 178);
-  --spin-s2-fg: oklch(0.985 0.006 90);
-  --spin-s3: oklch(0.965 0.016 88);
-  --spin-s3-fg: oklch(0.3 0.06 158);
-  --spin-s4: oklch(0.54 0.12 40);
-  --spin-s4-fg: oklch(0.985 0.006 90);
-  --spin-s5: oklch(0.86 0.05 145);
-  --spin-s5-fg: oklch(0.28 0.05 158);
-  --spin-s6: oklch(0.42 0.09 10);
-  --spin-s6-fg: oklch(0.985 0.006 90);
-  --spin-wheel-shadow: 0 22px 44px -18px oklch(0.12 0.03 160 / 0.7), 0 4px 10px oklch(0.12 0.03 160 / 0.25);
-  --spin-card-shadow: 0 18px 40px -20px oklch(0.12 0.03 160 / 0.55);
+  --spin-ground: oklch(0.958 0.03 84);
+  --spin-ground-deep: oklch(0.925 0.04 80);
+  --spin-fg: oklch(0.27 0.055 160);
+  --spin-fg-muted: oklch(0.43 0.04 150);
+  --spin-accent: oklch(0.53 0.15 32); /* coral text: eyebrows, small accents (5:1) */
+  --spin-saffron: oklch(0.78 0.15 65);
+  --spin-saffron-deep: oklch(0.62 0.15 52);
+  --spin-coral: oklch(0.555 0.155 32);
+  --spin-teal: oklch(0.47 0.085 200);
+  --spin-forest: oklch(0.38 0.066 158);
+  --spin-gold: oklch(0.82 0.12 82);
+  --spin-gold-deep: oklch(0.64 0.11 74);
+  --spin-cream: oklch(0.975 0.02 85);
+  --spin-ink: oklch(0.27 0.055 160);
+  /* The Spin button: saffron with a deeper "edge" that presses in. */
+  --spin-cta: var(--spin-saffron);
+  --spin-cta-hover: oklch(0.81 0.145 68);
+  --spin-cta-edge: var(--spin-saffron-deep);
+  --spin-cta-fg: var(--spin-ink);
+  --spin-s1: var(--spin-saffron);
+  --spin-s1-fg: var(--spin-ink);
+  --spin-s2: var(--spin-teal);
+  --spin-s2-fg: var(--spin-cream);
+  --spin-s3: oklch(0.95 0.035 85);
+  --spin-s3-fg: var(--spin-forest);
+  --spin-s4: var(--spin-coral);
+  --spin-s4-fg: var(--spin-cream);
+  --spin-s5: var(--spin-gold);
+  --spin-s5-fg: var(--spin-ink);
+  --spin-s6: var(--spin-forest);
+  --spin-s6-fg: var(--spin-cream);
+  --spin-wheel-shadow: 0 26px 40px -22px oklch(0.35 0.08 60 / 0.55), 0 6px 14px -4px oklch(0.35 0.06 60 / 0.22);
+  --spin-card-shadow: 0 22px 44px -26px oklch(0.35 0.08 60 / 0.5), 0 2px 6px oklch(0.35 0.06 60 / 0.08);
   background-color: var(--spin-ground);
   color: var(--spin-fg);
+}
+
+/* Pointer "tick" as each segment passes under it: JS flips data-tick a↔b, and
+   the two identical keyframe names make the animation restart every time. */
+@keyframes spin-tick-a {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-13deg); }
+}
+@keyframes spin-tick-b {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-13deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spin-stage [data-tick="a"] { animation: spin-tick-a 150ms ease-out; }
+  .spin-stage [data-tick="b"] { animation: spin-tick-b 150ms ease-out; }
 }
 
 /* Mithila "kachni" rule: double gold hairline with the fish mark centred

@@ -76,6 +76,17 @@ Opt-in discount wheel at **`/spin`** (noindex). Entry points are explicit only �
 a quiet band on the homepage (under the top banner) and on `/offers`, rendered by
 `components/storefront/spin/spin-entry.tsx` only while a campaign is live. **Never a popup.**
 
+**Presentation (2026-11-29).** "Indian festive editorial": a fixed cream `.spin-stage`
+surface (tokens in `globals.css`, same in light/dark; saffron, teal, coral, forest,
+restrained gold, every text pair ≥4.5:1) with a toran edge and marigold
+(`spin-motifs.tsx`). The wheel (`spin-wheel.tsx`) is presentational only: labels
+counter-rotate so they stay upright, the pointer ticks per segment (rAF reads the live
+transform; reduced motion = no spin, no tick), losers wash out once it lands, and
+segment tones never repeat across a seam. SVG coordinates are rounded to 3 places —
+server and browser trig differ in the last digit (hydration mismatch). The Spin control
+is a native `<button>` (the shared Button's unlayered elevation would override its pressed
+edge). Landing maths (`rotationFor`) and all server logic are unchanged.
+
 **Flow.** Spin → result (server-decided) → sign in/up → offer claimed to the account →
 shop the prize product → one-tap apply at checkout. A win made before signing in is
 held for `claimWindowHours` via an httpOnly `nut_spin` cookie (only its sha256 is

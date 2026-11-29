@@ -3,6 +3,43 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [Spin & Win festive redesign] — 2026-11-29
+
+Visual redesign of `/spin` and its homepage/offers entry. Presentation only — spin and
+claim server actions, probabilities, discounts, limits, eligibility, coupons and
+tracking unchanged. Details: `docs/growth.md` → Spin & Win → Presentation.
+
+### Changed
+- **Stage:** fixed cream festive surface (saffron, teal, coral, forest, gold) with a toran
+  edge and marigold motif, replacing the deep-forest band.
+- **Wheel:** forest rim with gold beads, upright counter-rotating labels, a pointer that
+  ticks per segment, winner stays lit while the others wash out; no repeated tone
+  across any seam.
+- **Game:** saffron pressable Spin button; "how to play" steps (before the spin);
+  result as a ticket with a saffron discount stub and the prize photo.
+- **Entry band:** "A little fun. A little reward." with an unlabelled wheel illustration.
+
+## [Responsive refinement] — 2026-11-29
+
+Presentational refinement after the heritage redesign. No schema, checkout, payment,
+auth or stock logic touched.
+
+### Changed
+- **Product photos:** new `ProductPhoto` — portrait 3:4 frame that fills only when the
+  crop is background (measured per image), otherwise shows the whole photo. Used by
+  cards, the product gallery (desktop frame kept exactly 3:4), cart lines, quick view
+  and recently viewed.
+- **Phone listings:** one product per row with a larger photo, price under the name and a
+  full-width Add aligned to the photo.
+- **Homepage:** best sellers show complete rows only (2×2 / 3×2 / 4×2); favourites became
+  a rail with a side heading on desktop; rails fit whole cards; journal swipes on phones;
+  hero promises hidden when the trust strip follows; phone page ~6,400px (was ~9,550).
+- **Product page:** sticky bar with thumbnail and MRP, no repeated size.
+
+### Fixed
+- Doubled phone padding above the footer; "Bestseller" stamped on every rail card;
+  duplicated size in the hero caption.
+
 ## [Storefront redesign — heritage/editorial] — 2026-11-27
 
 Fifth storefront redesign, phased with screenshot approval per step: Mithila heritage
