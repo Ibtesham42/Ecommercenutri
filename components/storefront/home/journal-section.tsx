@@ -22,9 +22,19 @@ export async function JournalSection() {
         ctaLabel="All articles"
         ctaHref="/blog"
       />
-      <div className={cn("grid gap-8", !feature && "sm:grid-cols-2 lg:grid-cols-3")}>
+      {/* Phones: a swipeable rail (the next article peeks) instead of three
+          full-height cards stacked; sm+: three columns (no lone card on a second row). */}
+      <div
+        className={cn(
+          "grid gap-8",
+          !feature &&
+            "max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:gap-4 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-4 max-sm:[scrollbar-width:none] sm:grid-cols-3 sm:gap-6 lg:gap-8 max-sm:[&::-webkit-scrollbar]:hidden",
+        )}
+      >
         {posts.map((post) => (
-          <JournalCard key={post.slug} post={post} feature={feature} />
+          <div key={post.slug} className={cn(!feature && "max-sm:w-[80%] max-sm:shrink-0 max-sm:snap-start")}>
+            <JournalCard post={post} feature={feature} />
+          </div>
         ))}
       </div>
     </section>

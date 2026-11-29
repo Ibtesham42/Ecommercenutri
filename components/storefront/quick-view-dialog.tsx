@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { BlurImage } from "@/components/storefront/blur-image";
+import { ProductPhoto } from "@/components/storefront/product-photo";
 import { StarRating } from "@/components/storefront/star-rating";
 import { WishlistButton } from "@/components/storefront/wishlist-button";
 import { useCart } from "@/lib/store/cart";
@@ -106,14 +106,12 @@ export function QuickViewDialog({
           </div>
         ) : (
           <div className="grid gap-0 sm:grid-cols-2">
-            <div className="pcard relative aspect-square bg-(--pcard-media) sm:aspect-auto">
+            <div className="pcard relative aspect-[4/5] bg-(--pcard-media) sm:aspect-auto sm:min-h-[26rem]">
               {product.images[0] ? (
-                <BlurImage
+                <ProductPhoto
                   src={product.images[0].url}
                   alt={product.images[0].alt ?? product.name}
-                  fill
                   sizes="(max-width: 640px) 100vw, 50vw"
-                  className="object-cover"
                 />
               ) : null}
             </div>

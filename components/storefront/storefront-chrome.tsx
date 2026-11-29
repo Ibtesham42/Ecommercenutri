@@ -105,9 +105,10 @@ export function StorefrontChrome({
         installCopy={{ title: pwa.title, description: pwa.description }}
         whatsapp={settings.whatsapp}
       />
-      {/* Bottom padding on mobile clears the fixed bottom tab bar (its 4rem
-          height + the iPhone safe-area inset). Removed on md+ (no bottom bar). */}
-      <main className="flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">{children}</main>
+      {/* The footer (always rendered next) carries the phone bottom padding
+          that clears the fixed tab bar — padding here too only doubled it
+          into a blank band above the footer. */}
+      <main className="flex-1">{children}</main>
       <SiteFooter />
       {/* WhatsApp floats from lg only (quiet); phones/tablets reach it from the
           menu drawer and the footer. */}

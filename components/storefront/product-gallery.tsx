@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { BlurImage } from "@/components/storefront/blur-image";
+import { ProductPhoto } from "@/components/storefront/product-photo";
+import { PHOTO_CROP_DETAIL, PHOTO_CROP_MAIN, PRODUCT_FRAME_CLASS } from "@/lib/product-card";
 import { useVariantSelection } from "@/components/storefront/variant-selection";
 import { cn } from "@/lib/utils";
 
@@ -59,12 +61,12 @@ function useHoverZoom() {
 /**
  * Product gallery. One scroll-snap track at every width (so there's a single
  * priority/LCP image): swipeable with dots on mobile; on md+ the track is
- * driven by thumbnails and magnifies under the cursor. Images sit whole
- * (object-contain), never cropped, inset on a neutral matte so mixed ratios
- * (portrait shots, square packshots, certificates) read as framed, not
- * letterboxed. Portrait 4:5 frame from md (most product photos are portrait);
- * on lg the height is capped to the viewport so the thumbnail strip stays in
- * view; square on phones to keep the buy box close. Any image opens the lightbox.
+ * driven by thumbnails and magnifies under the cursor. Portrait 3:4 frame (the
+ * shape of most packshots, same as the product cards); on lg the height is
+ * capped to the viewport so the thumbnail strip stays in view. The cover photo
+ * fills the frame when that only trims background (ProductPhoto); secondary
+ * shots — labels, certificates, nutrition panels — always sit whole on the
+ * matte. Any image opens the lightbox, which shows every original uncropped.
  */
 export function ProductGallery({
   images,
@@ -121,7 +123,16 @@ export function ProductGallery({
 
   return (
     // Pinned beside the buy box on md+ so the column never runs empty.
-    <div className={cn("relative md:sticky md:top-24", count > 1 && "lg:grid lg:grid-cols-[4.5rem_minmax(0,1fr)] lg:items-start lg:gap-5")}>
+    // lg: the frame stays exactly 3:4 — its width is capped so its height fits
+    // the viewport (never a wider frame that would crop a portrait packshot).
+    <div
+      className={cn(
+        "relative md:sticky md:top-24",
+        count > 1
+          ? "lg:grid lg:max-w-[calc(min(46rem,100svh-8rem)*0.75+5.75rem)] lg:grid-cols-[4.5rem_minmax(0,1fr)] lg:items-start lg:gap-5"
+          : "lg:max-w-[calc(min(46rem,100svh-8rem)*0.75)]",
+      )}
+    >
       <div
         className="relative lg:col-start-2 lg:row-start-1"
         onMouseMove={hoverZoom.onMouseMove}
@@ -142,17 +153,17 @@ export function ProductGallery({
                 setOpen(true);
               }}
               aria-label={`Open image ${i + 1} of ${count} full screen`}
-              className="relative aspect-[4/5] w-full shrink-0 lg:aspect-auto lg:h-[min(46rem,calc(100svh-9rem))] snap-center cursor-zoom-in overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className={cn(PRODUCT_FRAME_CLASS, "relative w-full shrink-0 snap-center cursor-zoom-in overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset")}
             >
               <span className="absolute inset-0">
-                <BlurImage
+                <ProductPhoto
                   src={img.url}
                   alt={altFor(img, i)}
-                  fill
+                  maxCrop={i === 0 ? PHOTO_CROP_MAIN : PHOTO_CROP_DETAIL}
                   sizes="(max-width: 768px) 100vw, 45vw"
                   priority={i === 0}
                   className={cn(
-                    "object-contain transition-transform duration-200 ease-out",
+                    "transition-transform duration-200 ease-out",
                     i === active && hoverZoom.origin && "scale-[2]",
                   )}
                   style={
@@ -190,7 +201,7 @@ export function ProductGallery({
                 aria-label={`View image ${i + 1}`}
                 aria-current={i === active ? "true" : undefined}
                 className={cn(
-                  "relative size-[4.5rem] shrink-0 overflow-hidden rounded-xs bg-oat transition outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative h-24 w-[4.5rem] shrink-0 overflow-hidden rounded-xs bg-oat transition outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   i === active ? "ring-1 ring-foreground ring-offset-2 ring-offset-background" : "opacity-70 hover:opacity-100",
                 )}
               >

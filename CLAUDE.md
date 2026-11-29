@@ -103,6 +103,9 @@ lowercase with `[slug]`/`(group)` · server actions verb-first (`createOrder`).
   until its selector is added in `globals.css`. Keep the `:focus-visible` ring composition intact.
 - Money via `formatPrice` (never raw division). Images via `next/image` with `sizes`
   (stories/story rail use plain `<img>` deliberately — any-host media).
+- Product photos via `ProductPhoto` in a 3:4 frame (`PRODUCT_FRAME_CLASS`): it fills the
+  frame only when that trims background (`photoFit`), else shows the whole image — never
+  crop packs or labels; secondary label/certificate shots pass `PHOTO_CROP_DETAIL`.
 - Don't use `useSearchParams` in layout-mounted client components (static-render deopt) —
   read `window.location` on mount instead.
 

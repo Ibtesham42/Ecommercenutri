@@ -66,7 +66,7 @@ export const HOME_CONTENT_DEFAULTS: HomeContentMap = {
   },
   featured: {
     title: "Nutriyet favourites",
-    subtitle: "",
+    subtitle: "A few of our everyday pantry staples.",
     ctaLabel: "Shop all products",
     ctaHref: "/products",
     limit: 8,

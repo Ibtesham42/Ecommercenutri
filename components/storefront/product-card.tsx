@@ -1,21 +1,29 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { WishlistButton } from "@/components/storefront/wishlist-button";
-import { BlurImage } from "@/components/storefront/blur-image";
+import { ProductPhoto } from "@/components/storefront/product-photo";
 import { QuickAddButton } from "@/components/storefront/quick-add-button";
 import { QuickViewButton } from "@/components/storefront/quick-view-button";
 import { ProductPrice } from "@/components/storefront/product-price";
 import { Reveal } from "@/components/storefront/reveal";
 import { ProductRailScroller } from "@/components/storefront/product-rail-scroller";
 import { cn } from "@/lib/utils";
-import { PRODUCT_GRID_CLASS, bestSellerBadgeMeaningful, productCardView } from "@/lib/product-card";
+import {
+  PRODUCT_FRAME_CLASS,
+  PRODUCT_GRID_CLASS,
+  bestSellerBadgeMeaningful,
+  productCardView,
+} from "@/lib/product-card";
 import type { ProductCardData } from "@/lib/queries/products";
 
 const BADGE_LABEL = { soldOut: "Sold out", bestSeller: "Bestseller" } as const;
 
 /**
- * The storefront product card: no box — photo on top, one badge at most, then
- * name → size · rating → price beside a quiet outline "Add" (stacked on phones).
+ * The storefront product card: no box — a portrait 3:4 photo on top (adaptive
+ * fit: fills the frame only when that trims background, never the pack), one
+ * badge at most, then name → size · rating → price beside a quiet outline "Add"
+ * (stacked on phones). `listOnMobile` turns it into a row below `sm`: photo
+ * left, details right with price above a full-width "Add".
  * The name link is stretched over the whole card (one tab stop to the PDP);
  * wishlist, quick view and add-to-cart sit above it on their own layer.
  */
@@ -44,7 +52,7 @@ export function ProductCard({
       className={cn(
         "pcard group relative flex h-full flex-col has-[.pcard-link:focus-visible]:outline-2 has-[.pcard-link:focus-visible]:outline-offset-4 has-[.pcard-link:focus-visible]:outline-ring",
         row &&
-          "max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:grid-rows-[auto_1fr] max-sm:gap-x-4 max-sm:border-b max-sm:border-border max-sm:pb-3",
+          "max-sm:grid max-sm:grid-cols-[38%_minmax(0,1fr)] max-sm:grid-rows-[auto_1fr] max-sm:gap-x-4 max-sm:border-b max-sm:border-border max-sm:pb-4",
       )}
       data-heat="product-card"
     >
@@ -53,7 +61,7 @@ export function ProductCard({
       <h3
         className={cn(
           "order-2 pt-3 font-sans text-sm font-medium leading-snug text-foreground sm:text-[15px]",
-          row && "max-sm:col-start-2 max-sm:row-start-1 max-sm:pt-1 max-sm:pr-9",
+          row && "max-sm:col-start-2 max-sm:row-start-1 max-sm:pt-0.5 max-sm:pr-9 max-sm:text-[15px]",
         )}
       >
         <Link
@@ -65,20 +73,19 @@ export function ProductCard({
       </h3>
       <div
         className={cn(
-          "pcard-media relative order-1 aspect-[4/5] overflow-hidden rounded-xs bg-(--pcard-media)",
+          "pcard-media relative order-1 overflow-hidden rounded-xs bg-(--pcard-media)",
+          PRODUCT_FRAME_CLASS,
           row && "max-sm:col-start-1 max-sm:row-span-2 max-sm:row-start-1 max-sm:self-start",
         )}
       >
         {image ? (
-          <BlurImage
+          <ProductPhoto
             src={image.url}
             alt={image.alt ?? product.name}
-            fill
-            sizes={row ? "(max-width: 640px) 120px, (max-width: 1024px) 33vw, 25vw" : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"}
+            sizes={row ? "(max-width: 640px) 40vw, (max-width: 1024px) 33vw, 25vw" : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"}
             priority={priority}
             className={cn(
-              // Portrait packshots (~3:4) fill the 4:5 frame; contain never crops a label or lid.
-              "object-contain transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]",
+              "transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]",
               view.outOfStock && "opacity-60 grayscale-[35%]",
             )}
           />
@@ -133,12 +140,19 @@ export function ProductCard({
         <div
           className={cn(
             "mt-auto flex flex-col gap-2.5 pt-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2",
-            row && "max-sm:flex-row max-sm:items-end max-sm:justify-between",
+            // Row: price sits under the name, "Add" drops to the photo's bottom edge.
+            row && "max-sm:contents",
           )}
         >
-          <ProductPrice price={view.price} mrp={view.mrp} off={view.off} fromPrice={view.fromPrice} />
-          <div className="relative z-20 shrink-0">
-            <QuickAddButton product={product} className={row ? "max-sm:w-auto" : undefined} />
+          <ProductPrice
+            price={view.price}
+            mrp={view.mrp}
+            off={view.off}
+            fromPrice={view.fromPrice}
+            className={row ? "max-sm:mt-2" : undefined}
+          />
+          <div className={cn("relative z-20 shrink-0", row && "max-sm:mt-auto max-sm:pt-3")}>
+            <QuickAddButton product={product} />
           </div>
         </div>
       </div>
@@ -167,7 +181,7 @@ export function ProductGrid({
   const showBadge = showBestSellerBadge ?? bestSellerBadgeMeaningful(products);
   return (
     <div className="@container">
-      <div className={cn(PRODUCT_GRID_CLASS, listOnMobile && "max-sm:grid-cols-1 max-sm:gap-y-3", className)}>
+      <div className={cn(PRODUCT_GRID_CLASS, listOnMobile && "max-sm:grid-cols-1 max-sm:gap-y-4", className)}>
         {products.map((p, i) => (
           // Fade each card up as it scrolls into view (staggered per row).
           // Reveal is reduced-motion gated + passes RSC children straight through.
@@ -195,28 +209,33 @@ export function ProductRail({
   wishlistedIds,
   priorityCount = 0,
   showBestSellerBadge,
+  desktopColumns = 4,
 }: {
   products: ProductCardData[];
   wishlistedIds?: Set<string>;
   /** LCP hint: eagerly load the first N card images (pass only for the section actually rendered first on the page). */
   priorityCount?: number;
   showBestSellerBadge?: boolean;
+  /** Whole cards visible per view from lg (tablet always shows 3) — never a clipped card at the edge. */
+  desktopColumns?: 3 | 4;
 }) {
+  const showBadge = showBestSellerBadge ?? bestSellerBadgeMeaningful(products);
   return (
     <>
-      {/* Mobile: edge-to-edge rail; ~2.2 cards visible so the next one peeks.
+      {/* Mobile: edge-to-edge rail of larger cards (~1.7 visible) so it reads
+          differently from the 2-up grids and the next card clearly peeks.
           `md:hidden` lives on a wrapper: the unlayered `.scroll-rail` display:flex
           beats it on the track itself, which used to show both rails on desktop. */}
       <div className="md:hidden">
         <div className="scroll-rail -mx-4 scroll-px-4 gap-3 px-4 pb-1">
           {products.map((p, i) => (
-            <div key={p.id} className="w-[44vw] max-w-[220px] shrink-0">
+            <div key={p.id} className="w-[56vw] max-w-[240px] shrink-0">
               <Reveal className="h-full" delay={(i % 4) * 50}>
                 <ProductCard
                   product={p}
                   wishlisted={wishlistedIds?.has(p.id)}
                   priority={i < priorityCount}
-                  showBestSellerBadge={showBestSellerBadge}
+                  showBestSellerBadge={showBadge}
                 />
               </Reveal>
             </div>
@@ -231,14 +250,18 @@ export function ProductRail({
           <div
             key={p.id}
             data-rail-item
-            className="w-[29vw] max-w-[250px] shrink-0 lg:w-[22vw] xl:w-[18vw] xl:max-w-[240px]"
+            className={cn(
+              // Track gap is 1rem: n cards + (n-1) gaps fill the width exactly.
+              "w-[calc((100%-2rem)/3)] shrink-0",
+              desktopColumns === 4 && "lg:w-[calc((100%-3rem)/4)]",
+            )}
           >
             <Reveal className="h-full" delay={(i % 5) * 40}>
               <ProductCard
                 product={p}
                 wishlisted={wishlistedIds?.has(p.id)}
                 priority={i < priorityCount}
-                showBestSellerBadge={showBestSellerBadge}
+                showBestSellerBadge={showBadge}
               />
             </Reveal>
           </div>

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { BlurImage } from "@/components/storefront/blur-image";
 import { MithilaFish } from "@/components/storefront/mithila-fish";
 import { formatPrice } from "@/lib/format";
+import { sizeLabelUnlessInName } from "@/lib/product-card";
 import { cn } from "@/lib/utils";
 import type { HeroContent } from "@/lib/validations/admin";
 
@@ -28,7 +29,17 @@ const PROMISES = ["Authentic ingredients", "Thoughtful processing", "Carefully p
  * a caption linking to it. Without a spotlight product (or in the admin
  * preview) the copy simply spans the band. Admin colours/stats still apply.
  */
-export function HomeHero({ content, spotlight }: { content: HeroContent; spotlight?: HeroSpotlight | null }) {
+export function HomeHero({
+  content,
+  spotlight,
+  showPromises = true,
+}: {
+  content: HeroContent;
+  spotlight?: HeroSpotlight | null;
+  /** Off when the trust strip follows the hero — it already says the same. */
+  showPromises?: boolean;
+}) {
+  const captionSize = spotlight ? sizeLabelUnlessInName(spotlight.name, spotlight.sizeLabel) : null;
   const style: CSSProperties = {};
   if (content.bgColor) style.background = content.bgColor;
   if (content.textColor) style.color = content.textColor;
@@ -39,11 +50,11 @@ export function HomeHero({ content, spotlight }: { content: HeroContent; spotlig
     <section data-heat="hero" aria-labelledby="home-hero-title" style={styled ? style : undefined}>
       <div
         className={cn(
-          "shop-container grid gap-8 pt-7 pb-2 sm:pt-10 md:gap-10 md:pt-12 md:pb-4 lg:items-center lg:gap-16 lg:pt-14 lg:pb-6 xl:gap-20",
+          "shop-container grid gap-7 pt-6 pb-2 sm:gap-8 sm:pt-10 md:gap-10 md:pt-12 md:pb-4 lg:items-center lg:gap-16 lg:pt-14 lg:pb-6 xl:gap-20",
           spotlight && "md:grid-cols-[1.08fr_0.92fr] md:items-end lg:grid-cols-[1.15fr_0.85fr] lg:items-center",
         )}
       >
-        <div className="grid content-center gap-5 lg:gap-6 lg:pb-6">
+        <div className="grid content-center gap-4 sm:gap-5 lg:gap-6 lg:pb-6">
           {content.eyebrow && (
             <p className="eyebrow flex items-center gap-2.5">
               <MithilaFish />
@@ -65,11 +76,11 @@ export function HomeHero({ content, spotlight }: { content: HeroContent; spotlig
             </p>
           )}
           {(content.primaryLabel || content.secondaryLabel) && (
-            <div className="mt-1 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-3 sm:gap-x-7">
               {content.primaryLabel && (
                 <Button
                   asChild
-                  className="h-12 w-full rounded-xs px-7 text-[15px] font-semibold min-[480px]:w-auto"
+                  className="h-12 rounded-xs px-7 text-[15px] font-semibold max-[359px]:w-full"
                 >
                   <Link href={content.primaryHref || "/products"}>{content.primaryLabel}</Link>
                 </Button>
@@ -93,7 +104,7 @@ export function HomeHero({ content, spotlight }: { content: HeroContent; spotlig
                 </div>
               ))}
             </dl>
-          ) : (
+          ) : showPromises ? (
             <ul className={cn("flex flex-wrap gap-x-5 gap-y-2 border-t border-current/15 pt-5 text-[13px]", muted)}>
               {PROMISES.map((p) => (
                 <li key={p} className="flex items-center gap-2">
@@ -102,7 +113,7 @@ export function HomeHero({ content, spotlight }: { content: HeroContent; spotlig
                 </li>
               ))}
             </ul>
-          )}
+          ) : null}
         </div>
 
         {spotlight && (
@@ -111,7 +122,7 @@ export function HomeHero({ content, spotlight }: { content: HeroContent; spotlig
               href={`/products/${spotlight.slug}`}
               tabIndex={-1}
               aria-hidden
-              className="relative block aspect-[4/5] overflow-hidden rounded-t-full bg-oat min-[480px]:aspect-[5/5.4] md:aspect-[3/4.1] lg:aspect-auto lg:h-[min(40rem,calc(100svh-12rem))] lg:min-h-[32rem]"
+              className="relative block aspect-[5/5.6] overflow-hidden rounded-t-full bg-oat min-[480px]:aspect-[5/5.4] md:aspect-[3/4.1] lg:aspect-auto lg:h-[min(40rem,calc(100svh-12rem))] lg:min-h-[32rem]"
             >
               <BlurImage
                 src={spotlight.image}
@@ -130,7 +141,7 @@ export function HomeHero({ content, spotlight }: { content: HeroContent; spotlig
             <figcaption className="flex items-baseline justify-between gap-3 border-b border-border py-3 text-sm">
               <span className="min-w-0">
                 <span className="font-heading text-[17px]">{spotlight.name}</span>
-                {spotlight.sizeLabel && <span className="text-muted-foreground"> · {spotlight.sizeLabel}</span>}
+                {captionSize && <span className="text-muted-foreground"> · {captionSize}</span>}
               </span>
               <Link
                 href={`/products/${spotlight.slug}`}

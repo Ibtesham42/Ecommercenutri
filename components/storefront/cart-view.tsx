@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { ProductPhoto } from "@/components/storefront/product-photo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Minus, Plus, Trash2, ShieldCheck, ArrowLeft, ArrowRight, Gift, Truck } from "lucide-react";
@@ -140,18 +140,12 @@ export function CartView({
             >
               <Link
                 href={`/products/${item.slug}`}
-                className="relative size-24 shrink-0 overflow-hidden rounded-xs bg-oat sm:size-28"
+                className="relative aspect-[3/4] w-[5.25rem] shrink-0 self-start overflow-hidden rounded-xs bg-oat sm:w-24"
                 tabIndex={-1}
                 aria-hidden
               >
                 {item.image && (
-                  <Image
-                    src={item.image}
-                    alt=""
-                    fill
-                    sizes="(max-width: 640px) 96px, 112px"
-                    className="object-cover"
-                  />
+                  <ProductPhoto src={item.image} alt="" sizes="(max-width: 640px) 84px, 96px" />
                 )}
               </Link>
 

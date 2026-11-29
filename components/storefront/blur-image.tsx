@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import Image, { type ImageProps } from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -14,14 +14,21 @@ import { cn } from "@/lib/utils";
  * hydrates and onLoad fires, which held the LCP image invisible for ~1.5s on
  * mobile even after it had downloaded. Above-the-fold should paint at once.
  */
-export function BlurImage({ className, onLoad, alt, ...props }: ImageProps) {
+export function BlurImage({
+  className,
+  onLoad,
+  alt,
+  ref,
+  ...props
+}: ImageProps & { ref?: Ref<HTMLImageElement> }) {
   const [loaded, setLoaded] = useState(false);
   if (props.priority) {
-    return <Image {...props} alt={alt} onLoad={onLoad} className={className} />;
+    return <Image {...props} ref={ref} alt={alt} onLoad={onLoad} className={className} />;
   }
   return (
     <Image
       {...props}
+      ref={ref}
       alt={alt}
       data-loaded={loaded}
       onLoad={(e) => {

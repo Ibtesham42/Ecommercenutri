@@ -100,3 +100,33 @@ export function productCardView(
     badge: outOfStock ? "soldOut" : product.isBestSeller && showBestSeller ? "bestSeller" : null,
   };
 }
+
+/** A size label is noise beside a name that already says it ("Peri Peri
+ *  Makhana 80g · 80g"): drop it for one-line contexts (hero caption, sticky bar). */
+export function sizeLabelUnlessInName(name: string, sizeLabel: string | null | undefined): string | null {
+  if (!sizeLabel) return null;
+  const squash = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+  return squash(name).includes(squash(sizeLabel)) ? null : sizeLabel;
+}
+
+/** Product photo frame shared by cards, the PDP gallery and cart lines:
+ *  portrait 3:4 — the shape most catalogue packshots are shot in. */
+export const PRODUCT_FRAME_CLASS = "aspect-[3/4]";
+
+/**
+ * How a photo sits in its frame (pure, client-safe). `cover` only when filling
+ * the frame trims at most `maxCrop` of the photo — i.e. background around a
+ * centred packshot; anything further from the frame's shape is shown whole
+ * (`contain`) so a label, lid or certificate is never cut. Originals are never
+ * altered: this is display only, and the lightbox always shows the full image.
+ */
+export function photoFit(naturalRatio: number, frameRatio: number, maxCrop: number): "cover" | "contain" {
+  if (!(naturalRatio > 0) || !(frameRatio > 0)) return "contain";
+  const crop = 1 - Math.min(naturalRatio, frameRatio) / Math.max(naturalRatio, frameRatio);
+  return crop <= maxCrop ? "cover" : "contain";
+}
+
+/** Main photos: trims up to ~a quarter (a 9:16 or square shot in a 3:4 frame). */
+export const PHOTO_CROP_MAIN = 0.26;
+/** Secondary shots (labels, certificates, nutrition panels): only a sliver. */
+export const PHOTO_CROP_DETAIL = 0.04;

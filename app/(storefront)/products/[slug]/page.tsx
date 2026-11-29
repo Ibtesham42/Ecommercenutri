@@ -172,7 +172,7 @@ export default async function ProductPage({
           (product.variants.find((v) => v.stock > 0) ?? product.variants[0])?.id ?? null
         }
       >
-      <div className="mt-5 sm:mt-7 md:grid md:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] md:items-start md:gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+      <div className="mt-5 sm:mt-7 md:grid md:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] md:items-start md:gap-8 lg:grid-cols-[minmax(0,min(56%,calc(min(46rem,100svh-8rem)*0.75+5.75rem)))_minmax(0,1fr)] lg:gap-14 xl:gap-20">
         <ProductGallery
           images={product.images.map((i) => ({ url: i.url, alt: i.alt }))}
           name={product.name}

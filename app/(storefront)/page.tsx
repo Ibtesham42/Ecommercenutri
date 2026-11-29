@@ -48,6 +48,11 @@ export const dynamic = "force-dynamic";
  *  an empty row), so data-driven rails below it are skipped. */
 const MIN_RAIL_ITEMS = 3;
 
+/** Best sellers show whole rows only (the grid's column count follows its
+ *  container: 2 below @xl, 3 to @4xl, then 4). */
+const BEST_SELLER_ROWS =
+  "@max-xl:[&>*:nth-child(n+5)]:hidden @xl:@max-4xl:[&>*:nth-child(n+7)]:hidden";
+
 export default async function HomePage() {
   // Content first so catalog sections can honor admin-set item limits.
   const content = await getHomeSectionsContent();
@@ -173,7 +178,7 @@ export default async function HomePage() {
       );
     })(),
 
-    hero: <HomeHero content={content.hero} spotlight={spotlight} />,
+    hero: <HomeHero content={content.hero} spotlight={spotlight} showPromises={!growth.trustEnabled} />,
 
     categories: (
       <section className="shop-container shop-section" data-plain data-heat="categories">
@@ -185,12 +190,12 @@ export default async function HomePage() {
         />
         <Reveal>
           {/* Circular photo tiles with the name underneath. Phones scroll a rail
-              of ~3.5 circles; from sm up one centred, wrapping row (any count
-              stays balanced). Built from utilities, not `.scroll-rail` — that
+              of ~3.5 arches; from sm up one centred row (five fit on a tablet,
+              more wrap evenly). Built from utilities, not `.scroll-rail` — that
               class is unlayered and would beat the sm: overrides. */}
-          <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-x-6 sm:gap-y-8 sm:overflow-visible sm:px-0 lg:justify-between lg:gap-x-4">
+          <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-x-3 sm:gap-y-8 sm:overflow-visible sm:px-0 md:gap-x-4 lg:justify-between">
             {shopCategories.slice(0, content.categories.limit ?? 8).map((c) => (
-              <li key={c.slug} className="w-[24vw] max-w-28 shrink-0 snap-start text-center sm:w-32 sm:max-w-none lg:w-[8.5rem]">
+              <li key={c.slug} className="w-[24vw] max-w-28 shrink-0 snap-start text-center sm:w-[6.75rem] sm:max-w-none md:w-[7.75rem] lg:w-[8.5rem]">
                 <Link href={`/categories/${c.slug}`} className="group block">
                   <span className="relative mx-auto grid aspect-[4/5] place-items-center overflow-hidden rounded-t-full bg-oat ring-1 ring-border transition-shadow group-hover:ring-primary/40">
                     {c.image ? (
@@ -221,19 +226,26 @@ export default async function HomePage() {
     featured:
       featured.length > 0 ? (
         <section className="shop-container shop-section" data-plain>
-          <SectionHeading
-            title={content.featured.title}
-            subtitle={content.featured.subtitle}
-            ctaLabel={content.featured.ctaLabel}
-            ctaHref={content.featured.ctaHref}
-          />
-          <Reveal>
-            <ProductGrid
-              products={featured}
-              wishlistedIds={wishlistIds}
-              priorityCount={firstProductSectionKey === "featured" ? 2 : 0}
+          {/* Its own composition, so it never reads as a second Best sellers
+              grid: a browsable rail, with the heading as a side column on
+              desktop (three whole cards beside it). */}
+          <div className="lg:grid lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:items-start lg:gap-12 xl:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] xl:gap-16">
+            <SectionHeading
+              aside
+              title={content.featured.title}
+              subtitle={content.featured.subtitle}
+              ctaLabel={content.featured.ctaLabel}
+              ctaHref={content.featured.ctaHref}
             />
-          </Reveal>
+            <Reveal className="min-w-0">
+              <ProductRail
+                products={featured}
+                wishlistedIds={wishlistIds}
+                priorityCount={firstProductSectionKey === "featured" ? 2 : 0}
+                desktopColumns={3}
+              />
+            </Reveal>
+          </div>
         </section>
       ) : null,
 
@@ -247,13 +259,14 @@ export default async function HomePage() {
               ctaHref={content.bestSellers.ctaHref}
             />
             <Reveal>
-              {/* An aligned grid (4 columns on desktop), not a scroll rail that
-                  leaves a clipped card at the edge. */}
+              {/* An aligned grid with only complete rows: 2×2 on phones, 3×2
+                  on tablets, 4×2 on desktop — "View all" carries the rest. */}
               <ProductGrid
                 products={bestSellers}
                 wishlistedIds={wishlistIds}
                 priorityCount={firstProductSectionKey === "bestSellers" ? 2 : 0}
                 showBestSellerBadge={false}
+                className={BEST_SELLER_ROWS}
               />
             </Reveal>
         </section>

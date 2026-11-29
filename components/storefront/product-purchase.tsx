@@ -14,7 +14,8 @@ import { useViewportPosition } from "@/components/storefront/use-viewport-positi
 import { useCart } from "@/lib/store/cart";
 import { trackClient } from "@/components/storefront/behavior-tracker";
 import { formatPrice, discountPercent, effectivePrice } from "@/lib/format";
-import { LOW_STOCK_THRESHOLD } from "@/lib/product-card";
+import { LOW_STOCK_THRESHOLD, sizeLabelUnlessInName } from "@/lib/product-card";
+import { ProductPhoto } from "@/components/storefront/product-photo";
 import {
   gstWithin,
   resolveGstRate,
@@ -350,11 +351,25 @@ export function ProductPurchase({
         aria-hidden={!showSticky}
         inert={!showSticky}
       >
-        <div className="mx-auto flex max-w-3xl items-center gap-2">
+        <div className="mx-auto flex max-w-3xl items-center gap-2.5">
+          {(variant?.images?.[0] ?? image) && (
+            <span aria-hidden className="relative hidden h-12 w-9 shrink-0 overflow-hidden rounded-xs bg-oat min-[400px]:block">
+              <ProductPhoto src={variant?.images?.[0] ?? image ?? ""} alt="" sizes="36px" />
+            </span>
+          )}
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-semibold tabular-nums">{formatPrice(price)}</p>
+            <p className="flex items-baseline gap-1.5 tabular-nums">
+              <span className="text-[15px] font-semibold">{formatPrice(price)}</span>
+              {off && variant ? (
+                <s className="text-xs text-muted-foreground">
+                  <span className="sr-only">MRP </span>
+                  {formatPrice(variant.price)}
+                </s>
+              ) : null}
+            </p>
             <p className="truncate text-xs text-muted-foreground">
-              {name} · {variant?.weightLabel}
+              {name}
+              {sizeLabelUnlessInName(name, variant?.weightLabel) && ` · ${variant?.weightLabel}`}
             </p>
           </div>
           <AddToCartButton
