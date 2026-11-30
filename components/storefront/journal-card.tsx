@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { BlogListItem } from "@/lib/queries/blog";
+import { TopicLabel } from "@/components/storefront/journal/journal-parts";
 
 /**
  * Editorial Journal card: image, tag + date eyebrow, serif title, short
@@ -15,7 +16,7 @@ export function JournalCard({
   headingLevel = "h3",
   priority = false,
 }: {
-  post: BlogListItem;
+  post: BlogListItem & { minutes?: number };
   feature?: boolean;
   headingLevel?: "h2" | "h3";
   priority?: boolean;
@@ -40,13 +41,13 @@ export function JournalCard({
           )}
         </div>
         <div>
-          <p className="eyebrow">
-            {post.tag || "Journal"}
-            {post.publishedAt && (
-              <span className="ml-2 font-normal tracking-normal normal-case text-muted-foreground">
-                {formatDate(post.publishedAt)}
-              </span>
-            )}
+          {/* Not a link here — the whole card already is one. */}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <TopicLabel tag={post.tag} link={false} />
+            <span className="text-[13px] text-muted-foreground">
+              {formatDate(post.publishedAt)}
+              {post.minutes ? ` · ${post.minutes} min read` : ""}
+            </span>
           </p>
           <Heading
             className={cn(

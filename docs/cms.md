@@ -147,7 +147,15 @@ tiny semi-implicit Euler integrator → hold → fade → loop).
 ## Content pages & editors
 
 - `/blog` + `/blog/[slug]` — `BlogPost` model, `lib/queries/blog.ts`; published posts
-  (sanitized HTML), empty-state friendly, Article + Breadcrumb JSON-LD.
+  (sanitized HTML), empty-state friendly, Article + Breadcrumb JSON-LD. The Journal index
+  (`getJournalIndex`: reading time + server-side search text) shows a masthead, the latest
+  post as the featured band and the rest as story rows; topics are the posts' own **tags**
+  (`?topic=<slug>`, never invented categories) and `?q=` searches title/excerpt/tag/body.
+  Articles render through `lib/journal.ts#prepareArticleHtml` (presentation only — stored
+  HTML untouched): a leading line repeating the title is dropped and each h3
+  "Ingredients"/"Method" + its list becomes a `.recipe-block`. Contents list h2s only
+  (closed on phones); the excerpt is a standfirst unless it repeats the opening paragraph;
+  previous/next by `publishedAt`; related = same tag first. Styles: `.journal-prose`.
   **Admin** `/admin/blog` (`blog-manager.tsx`, `lib/actions/admin/blog.ts`): CRUD
   (title/auto-slug, excerpt, HTML content, cover, author, tag, publish toggle + date) with
   `<BulkBar>`; content `sanitizeRichText`-sanitized on save; saves revalidate blog +

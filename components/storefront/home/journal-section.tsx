@@ -1,6 +1,6 @@
 import { SectionHeading } from "@/components/storefront/section-heading";
 import { JournalCard } from "@/components/storefront/journal-card";
-import { getBlogPosts } from "@/lib/queries/blog";
+import { getJournalIndex } from "@/lib/queries/blog";
 import { cn } from "@/lib/utils";
 
 /**
@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * instead of a lonely card in a grid; no posts renders nothing.
  */
 export async function JournalSection() {
-  const posts = (await getBlogPosts()).slice(0, 3);
+  const posts = (await getJournalIndex()).slice(0, 3);
   if (posts.length === 0) return null;
   const feature = posts.length === 1;
 

@@ -3,6 +3,23 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [Journal editorial redesign] — 2026-11-30
+
+### Changed
+- **Journal index:** magazine masthead, featured story band, story rows (photo beside
+  text), topic pills from the posts' real tags with counts, and search across article text;
+  shareable `?topic=`/`?q=` URLs; loading skeleton.
+- **Articles:** larger reading type at a magazine measure, serif section heads, haldi
+  pull-quotes, recipe Ingredients/Method blocks with numbered steps, standfirst, a closed
+  "In this article" on phones (main sections only), previous/next, same-topic related.
+- **Homepage Journal cards:** topic label + reading time.
+
+### Fixed
+- Mobile article contents listed every recipe sub-heading (~2,000px before the first line).
+- Articles repeated their title as the first line of the body.
+- Posts scheduled after server start stayed hidden until a restart (the publish filter froze
+  "now" at module load).
+
 ## [Customer pages redesign] — 2026-11-30
 
 UI/UX only — no schema, pricing, coupon, payment, auth or order logic changed.

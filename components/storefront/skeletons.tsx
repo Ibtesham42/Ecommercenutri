@@ -103,3 +103,51 @@ export function SectionSkeleton({ count = 4 }: { count?: number }) {
     </div>
   );
 }
+
+/** Journal index placeholder: masthead, featured band, story rows. */
+export function JournalSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading the Journal">
+      <div className="bg-oat">
+        <div className="shop-container flex flex-col items-center gap-4 pt-16 pb-12">
+          <Skeleton className="h-3 w-48" />
+          <Skeleton className="h-12 w-3/4 max-w-xl sm:h-16" />
+          <Skeleton className="h-4 w-2/3 max-w-lg" />
+        </div>
+      </div>
+      <div className="shop-container pt-8 pb-16">
+        <Skeleton className="h-10 w-full max-w-md rounded-full" />
+        <Skeleton className="mt-8 aspect-[4/3] w-full rounded-2xl sm:aspect-[16/7]" />
+        {[0, 1].map((i) => (
+          <div key={i} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-border py-6 sm:grid-cols-[2fr_3fr] sm:gap-8">
+            <Skeleton className="aspect-square rounded-lg sm:aspect-[4/3] sm:rounded-xl" />
+            <div className="space-y-3 self-center">
+              <Skeleton className="h-5 w-24 rounded-full" />
+              <Skeleton className="h-6 w-4/5" />
+              <Skeleton className="h-4 w-1/3" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Article placeholder: headline block, cover, a few lines of text. */
+export function ArticleSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading the article" className="shop-container pt-10 pb-16">
+      <div className="mx-auto max-w-5xl">
+        <Skeleton className="h-5 w-28 rounded-full" />
+        <Skeleton className="mt-5 h-10 w-full max-w-3xl sm:h-14" />
+        <Skeleton className="mt-3 h-10 w-2/3 sm:h-14" />
+        <Skeleton className="mt-8 aspect-[4/3] w-full rounded-xl sm:aspect-[16/9]" />
+        <div className="mt-10 max-w-[42rem] space-y-3">
+          {[100, 96, 92, 98, 60].map((w, i) => (
+            <Skeleton key={i} className="h-4" style={{ width: `${w}%` }} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

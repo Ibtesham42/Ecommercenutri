@@ -2,7 +2,14 @@
 
 _Last updated: 2026-11-30 · Auto-maintained. Update at the end of every milestone._
 
-## Latest: Customer pages redesign — About, product, cart, sign-in (2026-11-30, complete)
+## Latest: Journal editorial redesign (2026-11-30, complete)
+
+Journal index + article pages rebuilt as an editorial publication on the real posts (topics
+= tags, search incl. article text, recipe blocks, prev/next); scheduled-post visibility bug
+fixed; detail in `CHANGELOG.md`. Verified: typecheck/lint/build (shared JS 103 kB), unit
+tests 321 passed (lib/journal.test.ts new), Journal interactions 18/18, 9-width sweep.
+
+## Previous: Customer pages redesign — About, product, cart, sign-in (2026-11-30, complete)
 
 About rebuilt as a makhana/Mithila heritage story from the brand docs and live photography;
 product page, cart, empty states, sign-in panel and account dashboard refined; detail in
