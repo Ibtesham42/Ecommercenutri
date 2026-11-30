@@ -47,7 +47,7 @@ export default async function AuthLayout({
         {/* Brand positioning in the homepage's own words, with the festive
             accents: a saffron eyebrow + marigold and the gold kachni rule. */}
         <div className="max-w-md">
-          <p className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.2em] text-saffron uppercase">
+          <p className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.2em] text-haldi uppercase">
             <Marigold className="size-6" />
             From the heart of Mithila
           </p>
@@ -65,7 +65,7 @@ export default async function AuthLayout({
           <ul className="grid gap-3.5 border-t border-surface-deep-foreground/15 pt-7">
             {PROMISES.map(({ icon: Icon, label }) => (
               <li key={label} className="flex items-center gap-3 text-sm text-surface-deep-foreground/80">
-                <Icon className="size-4 text-saffron" strokeWidth={1.75} aria-hidden />
+                <Icon className="size-4 text-haldi" strokeWidth={1.75} aria-hidden />
                 {label}
               </li>
             ))}
@@ -94,7 +94,7 @@ export default async function AuthLayout({
         <main className="flex flex-1 items-start justify-center pt-8 pb-10 sm:items-center sm:py-14">
           <div className="w-full max-w-[25rem]">
             {/* Phones/tablets don't get the brand panel — carry its line here. */}
-            <p className="mb-6 flex items-center gap-2 text-xs font-semibold tracking-[0.2em] text-saffron-text uppercase lg:hidden">
+            <p className="mb-6 flex items-center gap-2 text-xs font-semibold tracking-[0.2em] text-haldi-text uppercase lg:hidden">
               <Marigold className="size-5" />
               From the heart of Mithila
             </p>

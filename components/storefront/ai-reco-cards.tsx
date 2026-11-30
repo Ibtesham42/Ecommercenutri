@@ -21,15 +21,15 @@ import type { AiRecoCard, AiRecoPayload } from "@/lib/ai/reco-types";
 function StockBadge({ card }: { card: AiRecoCard }) {
   if (card.stockState === "limited") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-xs bg-saffron-wash px-2 py-0.5 text-[11px] font-medium text-saffron-text">
-        <span aria-hidden className="size-1.5 rounded-full bg-saffron" /> Only {card.stockLeft} left — order soon
+      <span className="inline-flex items-center gap-1.5 rounded-xs bg-haldi-wash px-2 py-0.5 text-[11px] font-medium text-haldi-text">
+        <span aria-hidden className="size-1.5 rounded-full bg-haldi" /> Only {card.stockLeft} left — order soon
       </span>
     );
   }
   if (card.stockState === "popular") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-xs bg-teal-wash px-2 py-0.5 text-[11px] font-medium text-teal-text">
-        <span aria-hidden className="size-1.5 rounded-full bg-teal" /> Popular choice
+      <span className="inline-flex items-center gap-1.5 rounded-xs bg-leaf-wash px-2 py-0.5 text-[11px] font-medium text-leaf-text">
+        <span aria-hidden className="size-1.5 rounded-full bg-leaf" /> Popular choice
       </span>
     );
   }

@@ -119,7 +119,7 @@ export function CartView({
                   aria-valuenow={freeShippingProgress}
                 >
                   <div
-                    className="h-full rounded-full bg-saffron transition-[width] duration-500 motion-reduce:transition-none"
+                    className="h-full rounded-full bg-haldi transition-[width] duration-500 motion-reduce:transition-none"
                     style={{ width: `${freeShippingProgress}%` }}
                   />
                 </div>
@@ -140,7 +140,7 @@ export function CartView({
             >
               <Link
                 href={`/products/${item.slug}`}
-                className="relative aspect-[3/4] w-[5.25rem] shrink-0 self-start overflow-hidden rounded-xs bg-oat sm:w-24"
+                className="relative aspect-[3/4] w-[5.25rem] shrink-0 self-start overflow-hidden rounded-xs bg-(--tile) sm:w-24"
                 tabIndex={-1}
                 aria-hidden
               >

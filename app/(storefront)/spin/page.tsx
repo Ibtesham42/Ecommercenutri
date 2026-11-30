@@ -112,7 +112,7 @@ export default async function SpinPage() {
         <ol className="mt-8 hidden gap-x-7 gap-y-4 sm:grid sm:grid-cols-3 md:max-lg:text-left lg:mt-10 lg:max-w-xl lg:grid-cols-1 lg:gap-y-5 xl:max-w-none xl:grid-cols-3">
           {steps.map((step, i) => (
             <li key={step.title} className="flex items-start gap-3">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-(--spin-forest) font-heading text-[15px] text-(--spin-cream) tabular-nums">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-(--spin-rim) font-heading text-[15px] text-(--spin-cream) tabular-nums">
                 {i + 1}
               </span>
               <span className="pt-0.5 text-sm leading-snug">

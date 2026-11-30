@@ -1,8 +1,6 @@
 import { Fragment, type ReactNode } from "react";
-import Link from "next/link";
 import { ProductGrid, ProductRail } from "@/components/storefront/product-card";
 import { SectionHeading } from "@/components/storefront/section-heading";
-import { BlurImage } from "@/components/storefront/blur-image";
 import { Reveal } from "@/components/storefront/reveal";
 import { StoriesRail } from "@/components/storefront/stories-rail";
 import { EditorialHero } from "@/components/storefront/home/editorial-hero";
@@ -14,6 +12,7 @@ import { BannerStrip } from "@/components/storefront/banner-strip";
 import { RecommendedProducts } from "@/components/storefront/recommended-products";
 import { RecoClickArea } from "@/components/storefront/reco-click-area";
 import { HomeHero, type HeroSpotlight } from "@/components/storefront/home/home-hero";
+import { CategoryShowcase } from "@/components/storefront/home/category-showcase";
 import { HomeAiBanner } from "@/components/storefront/home/home-ai-banner";
 import { HomeWhyChooseUs } from "@/components/storefront/home/home-why-choose-us";
 import { HomeTestimonials } from "@/components/storefront/home/home-testimonials";
@@ -100,23 +99,34 @@ export default async function HomePage() {
 
   // Hero arch photo: the first in-stock best seller (then featured) product
   // with a photo — always a real catalogue item, so the caption's price is live.
-  const spotlightProduct = [...bestSellers, ...featured].find(
-    (p) => p.images[0] && !productCardView(p).outOfStock,
+  const heroCandidates = [...bestSellers, ...featured].filter(
+    (p, i, all) => p.images[0] && !productCardView(p).outOfStock && all.findIndex((q) => q.id === p.id) === i,
   );
-  const spotlight: HeroSpotlight | null = spotlightProduct
-    ? (() => {
-        const v = productCardView(spotlightProduct);
-        return {
-          slug: spotlightProduct.slug,
-          name: spotlightProduct.name,
-          image: spotlightProduct.images[0].url,
-          imageAlt: spotlightProduct.images[0].alt ?? null,
-          sizeLabel: v.sizeLabel,
-          price: v.price,
-          fromPrice: v.fromPrice,
-        };
-      })()
-    : null;
+  const toSpotlight = (p: (typeof heroCandidates)[number]): HeroSpotlight => {
+    const v = productCardView(p);
+    return {
+      slug: p.slug,
+      name: p.name,
+      image: p.images[0].url,
+      imageAlt: p.images[0].alt ?? null,
+      sizeLabel: v.sizeLabel,
+      price: v.price,
+      fromPrice: v.fromPrice,
+    };
+  };
+  const spotlight: HeroSpotlight | null = heroCandidates[0] ? toSpotlight(heroCandidates[0]) : null;
+  // Two more real best sellers for the hero's price cards, each from a
+  // different category than the spotlight and each other, so the first screen
+  // shows range (falls back to any remaining candidates).
+  const pickedCats = new Set(heroCandidates[0] ? [heroCandidates[0].category.slug] : []);
+  const diverse = heroCandidates.slice(1).filter((p) => {
+    if (pickedCats.has(p.category.slug)) return false;
+    pickedCats.add(p.category.slug);
+    return true;
+  });
+  const heroPicks = [...diverse, ...heroCandidates.slice(1).filter((p) => !diverse.includes(p))]
+    .slice(0, 2)
+    .map(toSpotlight);
 
   // Categories with nothing to buy yet would open an empty page — leave them out.
   const shopCategories = categories.filter((c) => c._count.products > 0);
@@ -178,7 +188,7 @@ export default async function HomePage() {
       );
     })(),
 
-    hero: <HomeHero content={content.hero} spotlight={spotlight} showPromises={!growth.trustEnabled} />,
+    hero: <HomeHero content={content.hero} spotlight={spotlight} picks={heroPicks} showPromises={!growth.trustEnabled} />,
 
     categories: (
       <section className="shop-container shop-section" data-plain data-heat="categories">
@@ -189,36 +199,14 @@ export default async function HomePage() {
           ctaHref={content.categories.ctaHref}
         />
         <Reveal>
-          {/* Circular photo tiles with the name underneath. Phones scroll a rail
-              of ~3.5 arches; from sm up one centred row (five fit on a tablet,
-              more wrap evenly). Built from utilities, not `.scroll-rail` — that
-              class is unlayered and would beat the sm: overrides. */}
-          <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-x-3 sm:gap-y-8 sm:overflow-visible sm:px-0 md:gap-x-4 lg:justify-between">
-            {shopCategories.slice(0, content.categories.limit ?? 8).map((c) => (
-              <li key={c.slug} className="w-[24vw] max-w-28 shrink-0 snap-start text-center sm:w-[6.75rem] sm:max-w-none md:w-[7.75rem] lg:w-[8.5rem]">
-                <Link href={`/categories/${c.slug}`} className="group block">
-                  <span className="relative mx-auto grid aspect-[4/5] place-items-center overflow-hidden rounded-t-full bg-oat ring-1 ring-border transition-shadow group-hover:ring-2 group-hover:ring-saffron">
-                    {c.image ? (
-                      <BlurImage
-                        src={c.image}
-                        alt=""
-                        fill
-                        sizes="(min-width: 640px) 136px, 24vw"
-                        className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <span aria-hidden className="font-heading text-4xl text-oat-foreground">
-                        {c.name.charAt(0)}
-                      </span>
-                    )}
-                  </span>
-                  <span className="mt-2.5 block font-heading text-[15px] leading-snug text-foreground transition-colors group-hover:text-primary sm:mt-3 sm:text-[17px]">
-                    {c.name}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <CategoryShowcase
+            categories={shopCategories.slice(0, content.categories.limit ?? 8).map((c) => ({
+              slug: c.slug,
+              name: c.name,
+              image: c.image,
+              count: c._count.products,
+            }))}
+          />
         </Reveal>
       </section>
     ),
@@ -227,8 +215,8 @@ export default async function HomePage() {
       featured.length > 0 ? (
         // Deeper-cream band: its own composition, so it never reads as a
         // second Best sellers grid — a browsable rail with the heading as a side
-        // column on desktop. Photos sit on paper here, not on the band colour.
-        <section className="bg-oat [--pcard-media:var(--card)]">
+        // column on desktop.
+        <section className="bg-oat">
          <div className="shop-container shop-section">
           <div className="lg:grid lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:items-start lg:gap-12 xl:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] xl:gap-16">
             <SectionHeading

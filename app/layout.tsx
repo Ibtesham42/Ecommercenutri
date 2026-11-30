@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, Geist_Mono, Fraunces, Newsreader } from "next/font/google";
+import { Hanken_Grotesk, Geist_Mono, Fraunces } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { organizationSchema, websiteSchema, jsonLd } from "@/lib/seo";
@@ -21,20 +21,20 @@ const fontSans = Hanken_Grotesk({
   weight: ["400", "500", "600", "700"],
 });
 const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
-// Admin/JNV headings — Fraunces. Not preloaded: the customer surfaces use the
-// editorial serif below, so storefront pages never download it.
+// Headings — Fraunces: a soft, warm display serif with real personality at
+// large sizes. Admin/JNV use it as --font-heading (not preloaded there); the
+// shop scope maps --font-heading onto --font-display, the same face with the
+// SOFT axis and italics for the storefront voice.
 const fontHeading = Fraunces({
   subsets: ["latin"],
   variable: "--font-heading",
   axes: ["opsz"],
   preload: false,
 });
-// Customer-surface headings — Newsreader, an optical-sized editorial serif.
-// [data-surface="shop"] maps --font-heading onto it (app/globals.css).
-const fontEditorial = Newsreader({
+const fontDisplay = Fraunces({
   subsets: ["latin"],
-  variable: "--font-editorial",
-  axes: ["opsz"],
+  variable: "--font-display",
+  axes: ["opsz", "SOFT"],
   style: ["normal", "italic"],
 });
 
@@ -153,7 +153,7 @@ export default function RootLayout({
       <body
         className={cn(
           fontSans.variable,
-          fontEditorial.variable,
+          fontDisplay.variable,
           fontMono.variable,
           fontHeading.variable,
           "min-h-dvh bg-background font-sans antialiased",

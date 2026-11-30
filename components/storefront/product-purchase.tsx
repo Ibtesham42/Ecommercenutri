@@ -353,7 +353,7 @@ export function ProductPurchase({
       >
         <div className="mx-auto flex max-w-3xl items-center gap-2.5">
           {(variant?.images?.[0] ?? image) && (
-            <span aria-hidden className="relative hidden h-12 w-9 shrink-0 overflow-hidden rounded-xs bg-oat min-[400px]:block">
+            <span aria-hidden className="relative hidden h-12 w-9 shrink-0 overflow-hidden rounded-xs bg-(--tile) min-[400px]:block">
               <ProductPhoto src={variant?.images?.[0] ?? image ?? ""} alt="" sizes="36px" />
             </span>
           )}

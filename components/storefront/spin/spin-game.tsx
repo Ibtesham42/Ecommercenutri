@@ -229,7 +229,7 @@ export function SpinGame({
         <div className="mt-8 flex h-14 w-full max-w-[19rem] items-center justify-center sm:mt-10 sm:max-w-[22rem]">
           {view ? (
             <p className="flex items-center gap-2 text-sm font-medium text-(--spin-fg-muted)">
-              <CheckCircle2 className="size-4 text-(--spin-forest)" aria-hidden /> Spin used — one per account
+              <CheckCircle2 className="size-4 text-(--spin-rim)" aria-hidden /> Spin used — one per account
             </p>
           ) : (
             // Native button: the shared Button's unlayered elevation would
@@ -239,7 +239,7 @@ export function SpinGame({
               onClick={spin}
               disabled={busy}
               aria-describedby="spin-rules"
-              className="inline-flex h-full w-full items-center justify-center gap-2.5 rounded-md bg-(--spin-cta) text-[17px] font-semibold tracking-[0.01em] text-(--spin-cta-fg) shadow-[0_4px_0_var(--spin-cta-edge),0_14px_24px_-14px_oklch(0.45_0.14_50/0.8)] transition-[transform,box-shadow,background-color] duration-150 outline-none select-none hover:bg-(--spin-cta-hover) focus-visible:ring-[3px] focus-visible:ring-(--spin-forest) focus-visible:ring-offset-2 focus-visible:ring-offset-(--spin-ground) active:translate-y-[3px] active:shadow-[0_1px_0_var(--spin-cta-edge)] disabled:cursor-progress disabled:translate-y-[3px] disabled:shadow-[0_1px_0_var(--spin-cta-edge)] motion-reduce:transition-none"
+              className="inline-flex h-full w-full items-center justify-center gap-2.5 rounded-md bg-(--spin-cta) text-[17px] font-semibold tracking-[0.01em] text-(--spin-cta-fg) shadow-[0_4px_0_var(--spin-cta-edge),0_14px_24px_-14px_oklch(0.45_0.14_50/0.8)] transition-[transform,box-shadow,background-color] duration-150 outline-none select-none hover:bg-(--spin-cta-hover) focus-visible:ring-[3px] focus-visible:ring-(--spin-rim) focus-visible:ring-offset-2 focus-visible:ring-offset-(--spin-ground) active:translate-y-[3px] active:shadow-[0_1px_0_var(--spin-cta-edge)] disabled:cursor-progress disabled:translate-y-[3px] disabled:shadow-[0_1px_0_var(--spin-cta-edge)] motion-reduce:transition-none"
             >
               {busy ? (
                 <Loader2 className="size-[18px] animate-spin" aria-hidden />
@@ -396,7 +396,7 @@ function ResultPanel({
           {view.image && (
             <div
               className={cn(
-                "relative aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-sm bg-oat sm:w-[4.5rem]",
+                "relative aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-sm bg-(--tile) sm:w-[4.5rem]",
                 (expired || used) && "opacity-60 grayscale",
               )}
             >

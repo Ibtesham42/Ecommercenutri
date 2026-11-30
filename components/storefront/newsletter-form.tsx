@@ -103,7 +103,7 @@ export function NewsletterForm({
         className={cn(
           "inline-flex h-12 shrink-0 items-center justify-center gap-2 px-5 text-sm transition-transform motion-safe:active:scale-95 disabled:opacity-70",
           footer
-            ? "rounded-[2px] bg-saffron font-semibold text-saffron-foreground shadow-[0_3px_0_var(--saffron-deep)] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            ? "rounded-[2px] bg-haldi font-semibold text-haldi-foreground shadow-[0_3px_0_var(--haldi-deep)] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             : light
             ? "rounded-xl font-bold bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             : "rounded-xl font-bold bg-gold text-gold-foreground hover:brightness-105",

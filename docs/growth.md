@@ -76,9 +76,10 @@ Opt-in discount wheel at **`/spin`** (noindex). Entry points are explicit only �
 a quiet band on the homepage (under the top banner) and on `/offers`, rendered by
 `components/storefront/spin/spin-entry.tsx` only while a campaign is live. **Never a popup.**
 
-**Presentation (2026-11-29).** "Indian festive editorial": a fixed cream `.spin-stage`
-surface (tokens in `globals.css`, same in light/dark; saffron, teal, coral, forest,
-restrained gold, every text pair ≥4.5:1) with a toran edge and marigold
+**Presentation (2026-11-29; colours 2026-11-30).** "Indian festive editorial": a fixed cream
+`.spin-stage` surface (tokens in `globals.css`, same in light/dark; saffron, teal, coral,
+restrained gold, with brand-indigo ink and `--spin-rim` for rim/pointer/hub; every text pair
+≥4.5:1) with a toran edge and marigold
 (`spin-motifs.tsx`). The wheel (`spin-wheel.tsx`) is presentational only: labels
 counter-rotate so they stay upright, the pointer ticks per segment (rAF reads the live
 transform; reduced motion = no spin, no tick), losers wash out once it lands, and

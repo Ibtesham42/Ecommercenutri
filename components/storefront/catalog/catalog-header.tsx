@@ -48,7 +48,7 @@ export function CatalogHeader({
             fill
             priority
             sizes="(max-width: 640px) 88px, (max-width: 768px) 128px, 24rem"
-            className="object-cover"
+            className="object-cover mix-blend-darken dark:mix-blend-normal"
           />
         </div>
       </header>

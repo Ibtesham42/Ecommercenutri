@@ -1,8 +1,15 @@
 # Nutriyet — Progress Tracker
 
-_Last updated: 2026-11-29 · Auto-maintained. Update at the end of every milestone._
+_Last updated: 2026-11-30 · Auto-maintained. Update at the end of every milestone._
 
-## Latest: Website visual identity from the Spin & Win palette (2026-11-29, complete)
+## Latest: Mithila redesign — indigo/haldi/sindoor identity (2026-11-30, complete)
+
+New storefront palette (indigo brand on rice-paper white, haldi/sindoor/leaf accents), Fraunces
+headings, new hero, category bento, product cards and Spin entry; detail in `CHANGELOG.md`.
+Verified: typecheck/lint/build (shared JS 103 kB), 280-load sweep (8 widths + dark), clip check,
+shopping smoke 17/17, spin → sign-in → claim on a local copy.
+
+## Previous: Website visual identity from the Spin & Win palette (2026-11-29, complete)
 
 Colour roles (cream/forest/saffron/coral/turquoise/gold) applied across the storefront; detail
 in `CHANGELOG.md`. Verified: typecheck/lint/build (shared JS 103 kB), 246-load sweep

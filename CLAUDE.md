@@ -86,10 +86,11 @@ lowercase with `[slug]`/`(group)` · server actions verb-first (`createOrder`).
   `aria-*` on icon buttons), theme tokens only (`bg-primary`, `text-muted-foreground`,
   `border`, `accent`) — never hard-code hex. Dark mode via `next-themes`.
 - **Two token contexts.** The customer storefront uses the editorial design system scoped to
-  `[data-surface="shop"]` — colour ROLES from the Spin & Win palette: warm cream ground, deep forest
-  text/actions `--primary oklch(0.38 0.066 158)`, saffron = attention (promo CTAs, eyebrows), coral =
-  savings/discounts only, turquoise = icons + one section ground (`--sage*` aliases it), gold =
-  ornament only; quiet radius + elevation (roles comment in `globals.css`) — set by the shared
+  `[data-surface="shop"]` — "Mithila kitchen" colour ROLES: rice-paper white ground, deep indigo
+  brand text/actions `--primary oklch(0.36 0.11 268)`, haldi = attention (promo CTAs, eyebrows),
+  sindoor = savings/discounts only (text), leaf = reassurance, gold = ornament only (legacy
+  `saffron*`/`coral*`/`sage*` alias these); Fraunces headings; quiet radius + elevation (roles
+  comment in `globals.css`) — set by the shared
   `StorefrontChrome` wrapper (used by the `(storefront)` AND `(account)` layouts; the `(auth)`
   layout sets the same scope) and mirrored onto `<html>` by `SurfaceScope` (portals). Admin and
   JNV keep the `:root`/`.dark` tokens (jade `oklch(0.55 0.15 168)`) and must stay untouched by

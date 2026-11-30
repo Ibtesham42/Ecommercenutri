@@ -3,6 +3,27 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [Mithila redesign] — 2026-11-30
+
+A new storefront identity chosen from the measured colours of the product photos (mostly
+saffron/turmeric): a cool deep indigo brand so the food stands out. Presentational only — no
+schema, checkout, payment, auth, stock, coupon or Spin logic touched; admin and JNV untouched.
+
+### Changed
+- **Tokens (`[data-surface="shop"]`, + dark):** rice-paper white ground, indigo text/actions,
+  haldi for attention, sindoor for savings (text only), leaf for reassurance, gold ornament only.
+  New colours `brand-wash`, `haldi*`, `sindoor*`, `leaf*`; legacy `saffron*`/`coral*`/`sage*`
+  aliased; warm-neutral `--tile` photo ground; `--radius` 0.5rem. All text pairs ≥4.5:1.
+- **Type:** Newsreader dropped; Fraunces (opsz + SOFT, italics) is the shop heading face.
+- **Homepage:** new indigo hero (haldi CTA, italic highlight, arch photo, two real best-sellers
+  with prices) and a new category bento (`category-showcase.tsx`) using the brand-doc taglines.
+- **Product cards:** white bordered card, haldi Bestseller chip, size pill, filled indigo Add.
+- **Spin & Win entry:** rebuilt so the whole wheel shows in its halo; wheel rim/pointer/ink use
+  the indigo `--spin-rim`.
+
+### Fixed
+- Spin entry wheel was cut off (and squeezed at 320px); hero clipped at 320px.
+
 ## [Website visual identity] — 2026-11-29
 
 The approved Spin & Win palette extended across the customer storefront as colour roles

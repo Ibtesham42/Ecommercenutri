@@ -57,16 +57,16 @@ export function QuickAddButton({
       addedLabel="Added"
       srContext={product.name}
       icon={outOfStock ? "none" : "plus"}
-      variant="outline"
+      variant={outOfStock ? "outline" : "default"}
       size="sm"
       iconClassName="size-3.5 max-[359px]:hidden"
       className={cn(
-        // Quiet outline so the photo leads; fills forest on hover. 44px tall on
-        // touch, 36px where there's a precise pointer.
-        "h-11 w-full gap-1.5 rounded-xs px-3.5 text-[13px] font-semibold sm:w-auto [@media(hover:hover)_and_(pointer:fine)]:h-9",
+        // Filled indigo — the one action every card exists for, easy to find.
+        // 44px tall on touch, 36px where there's a precise pointer.
+        "h-11 w-full gap-1.5 rounded-md px-4 text-[13px] font-semibold sm:w-auto [@media(hover:hover)_and_(pointer:fine)]:h-9",
         outOfStock
           ? "border-border bg-transparent text-muted-foreground disabled:opacity-100"
-          : "border-foreground bg-transparent text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground",
+          : "border-primary bg-primary text-primary-foreground hover:border-primary hover:bg-primary/90 hover:text-primary-foreground",
         className,
       )}
     />

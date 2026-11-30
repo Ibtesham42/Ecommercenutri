@@ -19,10 +19,11 @@ import type { ProductCardData } from "@/lib/queries/products";
 const BADGE_LABEL = { soldOut: "Sold out", bestSeller: "Bestseller" } as const;
 
 /**
- * The storefront product card: no box — a portrait 3:4 photo on top (adaptive
- * fit: fills the frame only when that trims background, never the pack), one
- * badge at most, then name → size · rating → price beside a quiet outline "Add"
- * (stacked on phones). `listOnMobile` turns it into a row below `sm`: photo
+ * The storefront product card: a white card with a hairline border — a
+ * portrait 3:4 photo on a quiet warm-neutral tile (adaptive fit: fills the
+ * frame only when that trims background, never the pack; the tile only shows
+ * beside very tall photos), one badge at most (haldi chip), then name → size
+ * pill · rating → price beside a filled indigo "Add" (stacked on phones). `listOnMobile` turns it into a row below `sm`: photo
  * left, details right with price above a full-width "Add".
  * The name link is stretched over the whole card (one tab stop to the PDP);
  * wishlist, quick view and add-to-cart sit above it on their own layer.
@@ -50,9 +51,9 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "pcard group relative flex h-full flex-col has-[.pcard-link:focus-visible]:outline-2 has-[.pcard-link:focus-visible]:outline-offset-4 has-[.pcard-link:focus-visible]:outline-ring",
+        "pcard group relative flex h-full flex-col rounded-xl border border-border bg-card p-2 transition-[box-shadow,border-color] duration-200 hover:border-transparent hover:shadow-elev-2 sm:p-2.5 has-[.pcard-link:focus-visible]:outline-2 has-[.pcard-link:focus-visible]:outline-offset-2 has-[.pcard-link:focus-visible]:outline-ring",
         row &&
-          "max-sm:grid max-sm:grid-cols-[38%_minmax(0,1fr)] max-sm:grid-rows-[auto_1fr] max-sm:gap-x-4 max-sm:border-b max-sm:border-border max-sm:pb-4",
+          "max-sm:grid max-sm:grid-cols-[38%_minmax(0,1fr)] max-sm:grid-rows-[auto_1fr] max-sm:gap-x-3.5",
       )}
       data-heat="product-card"
     >
@@ -60,8 +61,8 @@ export function ProductCard({
           readers meet the product name before the image's controls. */}
       <h3
         className={cn(
-          "order-2 pt-3 font-sans text-sm font-medium leading-snug text-foreground sm:text-[15px]",
-          row && "max-sm:col-start-2 max-sm:row-start-1 max-sm:pt-0.5 max-sm:pr-9 max-sm:text-[15px]",
+          "order-2 px-1 pt-3 font-sans text-sm font-semibold leading-snug text-foreground sm:text-[15px]",
+          row && "max-sm:col-start-2 max-sm:row-start-1 max-sm:px-0 max-sm:pt-1 max-sm:pr-9 max-sm:text-[15px]",
         )}
       >
         <Link
@@ -73,7 +74,7 @@ export function ProductCard({
       </h3>
       <div
         className={cn(
-          "pcard-media relative order-1 overflow-hidden rounded-xs bg-(--pcard-media)",
+          "pcard-media relative order-1 overflow-hidden rounded-lg bg-(--pcard-media)",
           PRODUCT_FRAME_CLASS,
           row && "max-sm:col-start-1 max-sm:row-span-2 max-sm:row-start-1 max-sm:self-start",
         )}
@@ -93,8 +94,8 @@ export function ProductCard({
         {view.badge && (
           <span
             className={cn(
-              "pointer-events-none absolute left-0 top-2.5 z-10 bg-background px-2.5 py-1.5 text-[10px] font-semibold uppercase leading-none tracking-[0.14em]",
-              view.badge === "bestSeller" ? "text-saffron-text" : "text-muted-foreground",
+              "pointer-events-none absolute left-2 top-2 z-10 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase leading-none tracking-[0.1em]",
+              view.badge === "bestSeller" ? "bg-haldi text-haldi-foreground" : "bg-card/95 text-muted-foreground",
             )}
           >
             {BADGE_LABEL[view.badge]}
@@ -106,22 +107,23 @@ export function ProductCard({
           <QuickViewButton productId={product.id} productName={product.name} wishlisted={wishlisted} />
         </div>
       </div>
-      <div className="absolute right-1 top-1 z-20">
+      <div className="absolute right-2.5 top-2.5 z-20 sm:right-3 sm:top-3">
         <WishlistButton productId={product.id} initial={wishlisted} appearance="overlay" />
       </div>
 
       <div
         className={cn(
-          "order-3 flex flex-1 flex-col",
-          row && "max-sm:col-start-2 max-sm:row-start-2",
+          "order-3 flex flex-1 flex-col px-1 pb-0.5",
+          row && "max-sm:col-start-2 max-sm:row-start-2 max-sm:px-0 max-sm:pb-0",
         )}
       >
         {(view.sizeLabel || view.lowStock || product.ratingCount > 0) && (
           <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground sm:text-[13px]">
-            {view.sizeLabel && <span>{view.sizeLabel}</span>}
+            {view.sizeLabel && (
+              <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground/80">{view.sizeLabel}</span>
+            )}
             {product.ratingCount > 0 && (
               <span className="inline-flex items-center gap-1">
-                {view.sizeLabel && <span aria-hidden>·</span>}
                 <Star aria-hidden className="size-3 fill-gold text-gold" />
                 <span aria-hidden>
                   {product.ratingAvg.toFixed(1)} ({product.ratingCount})
@@ -133,7 +135,7 @@ export function ProductCard({
               </span>
             )}
             {view.lowStock ? (
-              <span className="basis-full font-medium text-foreground/80">Only {view.lowStock} left</span>
+              <span className="basis-full font-medium text-haldi-text">Only {view.lowStock} left</span>
             ) : null}
           </p>
         )}

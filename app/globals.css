@@ -27,17 +27,19 @@
   --color-sage: var(--sage);
   --color-sage-foreground: var(--sage-foreground);
   --color-sage-deep: var(--sage-deep);
-  /* Festive accents (from Spin & Win), storefront scope only — see the roles
-     comment on [data-surface="shop"]. */
-  --color-saffron: var(--saffron);
-  --color-saffron-foreground: var(--saffron-foreground);
-  --color-saffron-text: var(--saffron-text);
-  --color-saffron-wash: var(--saffron-wash);
-  --color-coral: var(--coral);
-  --color-coral-text: var(--coral-text);
-  --color-teal: var(--teal);
-  --color-teal-text: var(--teal-text);
-  --color-teal-wash: var(--teal-wash);
+  /* Mithila palette accents — storefront scope only (see the roles comment on
+     [data-surface="shop"]). Brand indigo itself is --primary / --brand. */
+  --color-brand-wash: var(--brand-wash);
+  --color-haldi: var(--haldi);
+  --color-haldi-foreground: var(--haldi-foreground);
+  --color-haldi-text: var(--haldi-text);
+  --color-haldi-wash: var(--haldi-wash);
+  --color-sindoor: var(--sindoor);
+  --color-sindoor-text: var(--sindoor-text);
+  --color-sindoor-wash: var(--sindoor-wash);
+  --color-leaf: var(--leaf);
+  --color-leaf-text: var(--leaf-text);
+  --color-leaf-wash: var(--leaf-wash);
   /* Editorial type scale — fluid, so no breakpoint variants are needed.
      text-display 36→68px · text-title 28→46 · text-heading 24→34 · text-subheading 18→22.
      Phone minimums are deliberately modest: headings must never dominate a 360px screen. */
@@ -360,7 +362,7 @@
    name turning forest — no lift or border. */
 .pcard,
 .pcard-price {
-  --pcard-media: var(--oat, var(--muted));
+  --pcard-media: var(--tile, var(--muted));
   --pcard-accent: var(--terracotta, var(--destructive));
   /* Small-text variant nudged toward the ink so 12px copy clears WCAG AA
      (raw terracotta is ~4.4:1 on cream); mixing with foreground works in dark too. */
@@ -815,105 +817,129 @@
    Appended last on purpose: equal-specificity rules here win on source order.
    ========================================================================= */
 [data-surface="shop"] {
-  /* COLOUR ROLES (2026-11-29) — the Spin & Win palette, used with restraint.
-     · Grounds: warm cream page; paper-white cards/fields; a deeper cream
-       (oat) for secondary sections. The /spin stage keeps its richer cream.
-     · Forest: text, navigation, primary actions, focus rings.
-     · Saffron: warmth + attention — promotional CTAs, progress, rare emphasis.
-     · Coral: product highlights (savings, discounts) and editorial eyebrows.
-     · Turquoise: occasional variety — one section ground (teal-wash), icons.
-     · Gold: ornament only (stars, Mithila hairlines) — never body text.
-     Every text pairing is ≥4.5:1 on its intended grounds (checked). */
-  --background: oklch(0.974 0.016 84); /* warm cream ≈ #FAF5EA */
-  --foreground: oklch(0.25 0.035 160); /* forest ink */
-  --card: oklch(0.992 0.007 85);
-  --card-foreground: oklch(0.25 0.035 160);
-  --popover: oklch(0.992 0.007 85);
-  --popover-foreground: oklch(0.25 0.035 160);
-  --primary: oklch(0.38 0.066 158); /* forest ≈ #234A39 */
+  /* NUTRIYET COLOUR SYSTEM — "Mithila kitchen" (2026-11-30).
+     Measured: product photography is ~70% saffron/turmeric/red and the logo is
+     gold — so the brand colour is the cool counterpoint, deep INDIGO (Mithila
+     painting's indigo; the navy makhana pouch), which makes the warm food glow
+     instead of melting into a warm page. Accents come from the same painting
+     tradition, each with one job:
+     · Rice-paper white page; white cards; cool tile behind product photos.
+     · Indigo: brand, navigation, heading ink, primary buttons, footer.
+     · Haldi (turmeric): attention — promos, badges, the cart count, highlights.
+     · Sindoor (vermilion): savings and discounts only — as text, never a fill.
+     · Leaf green: freshness and reassurance — veg, in stock, success, icons.
+     · Gold (logo): ornament only.
+     Every text pairing is >=4.5:1 on its intended ground (checked numerically). */
+  --background: oklch(0.985 0.006 85); /* rice paper ≈ #FCFAF6 */
+  --foreground: oklch(0.23 0.045 268); /* indigo ink ≈ #141C32 */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.23 0.045 268);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.23 0.045 268);
+  --primary: oklch(0.36 0.11 268); /* indigo ≈ #253776 */
   --primary-foreground: oklch(0.985 0.012 88);
-  --brand: oklch(0.38 0.066 158);
+  --brand: oklch(0.36 0.11 268);
   --brand-foreground: oklch(0.985 0.012 88);
-  --secondary: oklch(0.948 0.03 82);
-  --secondary-foreground: oklch(0.3 0.03 70);
-  --muted: oklch(0.955 0.02 84);
-  --muted-foreground: oklch(0.46 0.03 150); /* ≥6:1 on every ground */
-  --accent: oklch(0.945 0.028 82); /* hover wash: deeper cream */
-  --accent-foreground: oklch(0.28 0.045 158);
-  --surface-deep: oklch(0.285 0.045 158); /* utility bar / footer chrome */
-  --surface-deep-foreground: oklch(0.96 0.015 88);
-  --gold: oklch(0.69 0.085 78); /* ornament + rating stars only — never text */
-  --gold-foreground: oklch(0.3 0.05 65);
-  --gold-line: oklch(0.78 0.075 82); /* Mithila hairline ornament */
-  --font-heading: var(--font-editorial);
-  --oat: oklch(0.948 0.03 82); /* secondary section ground */
-  --oat-foreground: oklch(0.3 0.03 70);
-  /* Legacy "sage" roles now carry turquoise: pale accent ground + small icons. */
-  --sage: var(--teal-wash);
-  --sage-foreground: oklch(0.25 0.035 160);
-  --sage-deep: var(--teal-text);
-  --saffron: oklch(0.78 0.15 65);
-  --saffron-deep: oklch(0.62 0.15 52); /* pressed edge of saffron buttons */
-  --saffron-foreground: oklch(0.25 0.05 160);
-  --saffron-text: oklch(0.5 0.13 55); /* saffron as text, on cream/wash */
-  --saffron-wash: oklch(0.952 0.045 78);
-  --coral: oklch(0.555 0.155 32);
-  --coral-text: oklch(0.52 0.15 32);
-  --teal: oklch(0.47 0.085 200);
-  --teal-text: oklch(0.45 0.085 200);
-  --teal-wash: oklch(0.945 0.022 200);
-  --terracotta: var(--coral-text); /* sale prices + savings (legacy name) */
-  --border: oklch(0.895 0.02 82); /* warm hairline */
-  --input: oklch(0.87 0.022 82);
-  --ring: oklch(0.38 0.066 158);
-  --radius: 0.25rem; /* heritage editorial: sm≈2px · lg≈4px · xl≈6px · 2xl≈7px */
-  --elev-1: 0 1px 2px oklch(0.3 0.04 70 / 0.07);
-  --elev-2: 0 1px 2px oklch(0.3 0.04 70 / 0.06), 0 6px 16px oklch(0.3 0.04 70 / 0.08);
-  --elev-3: 0 2px 6px oklch(0.3 0.04 70 / 0.07), 0 14px 32px oklch(0.3 0.04 70 / 0.11);
+  --brand-wash: oklch(0.955 0.016 268); /* pale indigo section ground ≈ #EBF0FB */
+  --tile: oklch(0.955 0.008 80); /* quiet warm-neutral ground behind product photos: shows only as the
+     side bands of a contained (very tall) photo, so it must sit with the photos' warm
+     backgrounds rather than against them */
+  --secondary: oklch(0.962 0.04 90);
+  --secondary-foreground: oklch(0.3 0.05 70);
+  --muted: oklch(0.965 0.006 268);
+  --muted-foreground: oklch(0.48 0.03 268); /* >=5.7:1 on every ground */
+  --accent: oklch(0.955 0.016 268); /* hover wash */
+  --accent-foreground: oklch(0.26 0.07 268);
+  --surface-deep: oklch(0.25 0.075 268); /* utility bar / footer ≈ #121E45 */
+  --surface-deep-foreground: oklch(0.97 0.012 88);
+  --gold: oklch(0.74 0.12 80); /* logo gold: stars + ornament, never text */
+  --gold-foreground: oklch(0.3 0.06 65);
+  --gold-line: oklch(0.8 0.09 82);
+  --font-heading: var(--font-display);
+  --oat: oklch(0.962 0.04 90); /* warm haldi-wash section ground */
+  --oat-foreground: oklch(0.3 0.05 70);
+  --sage: var(--leaf-wash);
+  --sage-foreground: oklch(0.23 0.045 268);
+  --sage-deep: var(--leaf-text);
+  --haldi: oklch(0.84 0.15 84); /* turmeric ≈ #F8C143 */
+  --haldi-deep: oklch(0.7 0.15 70); /* pressed edge of haldi buttons */
+  --haldi-foreground: oklch(0.23 0.045 268);
+  --haldi-text: oklch(0.5 0.11 68); /* turmeric as text ≈ #8B5500 */
+  --haldi-wash: oklch(0.962 0.04 90);
+  --sindoor: oklch(0.58 0.19 32); /* vermilion ≈ #D33E25 — accents only */
+  --sindoor-text: oklch(0.53 0.18 32);
+  --sindoor-wash: oklch(0.955 0.03 35);
+  --leaf: oklch(0.52 0.12 150);
+  --leaf-text: oklch(0.46 0.1 152);
+  --leaf-wash: oklch(0.958 0.03 150);
+  --terracotta: var(--sindoor-text); /* sale prices + savings (legacy name) */
+  /* Legacy accent names (previous palette) -> their Mithila equivalents. */
+  --saffron: var(--haldi);
+  --saffron-deep: var(--haldi-deep);
+  --saffron-foreground: var(--haldi-foreground);
+  --saffron-text: var(--haldi-text);
+  --coral: var(--sindoor);
+  --coral-text: var(--sindoor-text);
+  --border: oklch(0.905 0.01 268);
+  --input: oklch(0.87 0.014 268);
+  --ring: oklch(0.36 0.11 268);
+  --radius: 0.5rem; /* approachable, not bubbly: sm≈4px · md≈6px · lg≈8px · xl≈12px */
+  --elev-1: 0 1px 2px oklch(0.25 0.06 268 / 0.06);
+  --elev-2: 0 1px 2px oklch(0.25 0.06 268 / 0.05), 0 8px 20px -6px oklch(0.25 0.06 268 / 0.12);
+  --elev-3: 0 2px 6px oklch(0.25 0.06 268 / 0.06), 0 18px 40px -12px oklch(0.25 0.06 268 / 0.18);
   background-color: var(--background);
   color: var(--foreground);
 }
 .dark[data-surface="shop"],
 .dark [data-surface="shop"] {
-  --background: oklch(0.18 0.01 155);
-  --foreground: oklch(0.945 0.008 90);
-  --card: oklch(0.215 0.012 155);
-  --card-foreground: oklch(0.945 0.008 90);
-  --popover: oklch(0.215 0.012 155);
-  --popover-foreground: oklch(0.945 0.008 90);
-  --primary: oklch(0.76 0.07 155); /* sage — readable on the dark ground */
-  --primary-foreground: oklch(0.18 0.02 155);
-  --brand: oklch(0.76 0.07 155);
-  --brand-foreground: oklch(0.18 0.02 155);
-  --secondary: oklch(0.255 0.012 120);
+  --background: oklch(0.17 0.025 268);
+  --foreground: oklch(0.95 0.01 88);
+  --card: oklch(0.21 0.03 268);
+  --card-foreground: oklch(0.95 0.01 88);
+  --popover: oklch(0.21 0.03 268);
+  --popover-foreground: oklch(0.95 0.01 88);
+  --primary: oklch(0.84 0.15 84); /* haldi leads on the dark ground */
+  --primary-foreground: oklch(0.2 0.045 268);
+  --brand: oklch(0.84 0.15 84);
+  --brand-foreground: oklch(0.2 0.045 268);
+  --brand-wash: oklch(0.22 0.04 268);
+  --tile: oklch(0.24 0.03 268);
+  --secondary: oklch(0.25 0.03 80);
   --secondary-foreground: oklch(0.93 0.01 90);
-  --muted: oklch(0.245 0.011 150);
-  --muted-foreground: oklch(0.74 0.012 100);
-  --accent: oklch(0.28 0.014 150);
-  --accent-foreground: oklch(0.945 0.008 90);
-  --surface-deep: oklch(0.23 0.028 158);
-  --surface-deep-foreground: oklch(0.945 0.008 90);
-  --gold: oklch(0.8 0.095 80);
+  --muted: oklch(0.23 0.03 268);
+  --muted-foreground: oklch(0.75 0.02 268);
+  --accent: oklch(0.26 0.04 268);
+  --accent-foreground: oklch(0.95 0.01 88);
+  --surface-deep: oklch(0.21 0.05 268);
+  --surface-deep-foreground: oklch(0.95 0.01 88);
+  --gold: oklch(0.8 0.11 82);
   --gold-foreground: oklch(0.22 0.04 65);
-  --oat: oklch(0.245 0.012 110);
+  --oat: oklch(0.23 0.035 75);
   --oat-foreground: oklch(0.93 0.01 90);
-  --sage: var(--teal-wash);
+  --sage: var(--leaf-wash);
   --sage-foreground: oklch(0.93 0.015 150);
-  --sage-deep: var(--teal-text);
-  --saffron: oklch(0.78 0.14 65);
-  --saffron-deep: oklch(0.6 0.14 52);
-  --saffron-foreground: oklch(0.2 0.04 160);
-  --saffron-text: oklch(0.8 0.12 70);
-  --saffron-wash: oklch(0.26 0.03 70);
-  --coral: oklch(0.64 0.14 32);
-  --coral-text: oklch(0.74 0.12 35);
-  --teal: oklch(0.62 0.08 200);
-  --teal-text: oklch(0.76 0.07 200);
-  --teal-wash: oklch(0.245 0.02 200);
-  --terracotta: var(--coral-text);
-  --border: oklch(0.31 0.012 150);
-  --input: oklch(0.33 0.012 150);
-  --ring: oklch(0.76 0.07 155);
+  --sage-deep: var(--leaf-text);
+  --haldi: oklch(0.84 0.14 84);
+  --haldi-deep: oklch(0.66 0.14 70);
+  --haldi-foreground: oklch(0.2 0.045 268);
+  --haldi-text: oklch(0.84 0.13 84);
+  --haldi-wash: oklch(0.25 0.04 80);
+  --sindoor: oklch(0.66 0.17 34);
+  --sindoor-text: oklch(0.75 0.13 36);
+  --sindoor-wash: oklch(0.25 0.04 35);
+  --leaf: oklch(0.7 0.12 150);
+  --leaf-text: oklch(0.8 0.1 150);
+  --leaf-wash: oklch(0.23 0.035 150);
+  --terracotta: var(--sindoor-text);
+  --saffron: var(--haldi);
+  --saffron-deep: var(--haldi-deep);
+  --saffron-foreground: var(--haldi-foreground);
+  --saffron-text: var(--haldi-text);
+  --coral: var(--sindoor);
+  --coral-text: var(--sindoor-text);
+  --border: oklch(0.31 0.03 268);
+  --input: oklch(0.34 0.03 268);
+  --ring: oklch(0.84 0.15 84);
   --elev-1: 0 1px 3px oklch(0 0 0 / 0.35);
   --elev-2: 0 6px 18px oklch(0 0 0 / 0.4);
   --elev-3: 0 14px 36px oklch(0 0 0 / 0.5);
@@ -1093,7 +1119,7 @@
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--saffron-text, var(--sage-deep, var(--primary)));
+  color: var(--haldi-text, var(--primary));
 }
 /* Spin & Win — "Indian festive editorial": a warm cream stage (fixed, the same
    in light and dark mode, like the footer chrome) with saffron, coral, teal,
@@ -1105,8 +1131,9 @@
   /* A touch richer than the storefront cream so the promotional stage stays distinct. */
   --spin-ground: oklch(0.95 0.038 82);
   --spin-ground-deep: oklch(0.92 0.045 80);
-  --spin-fg: oklch(0.27 0.055 160);
-  --spin-fg-muted: oklch(0.43 0.04 150);
+  --spin-fg: oklch(0.24 0.05 268); /* brand indigo ink */
+  --spin-fg-muted: oklch(0.44 0.04 268);
+  --spin-rim: oklch(0.28 0.085 268); /* wheel rim, pointer, hub ring — brand indigo */
   --spin-accent: oklch(0.53 0.15 32); /* coral text: eyebrows, small accents (5:1) */
   --spin-saffron: oklch(0.78 0.15 65);
   --spin-saffron-deep: oklch(0.62 0.15 52);
@@ -1116,7 +1143,7 @@
   --spin-gold: oklch(0.82 0.12 82);
   --spin-gold-deep: oklch(0.64 0.11 74);
   --spin-cream: oklch(0.975 0.02 85);
-  --spin-ink: oklch(0.27 0.055 160);
+  --spin-ink: oklch(0.24 0.05 268);
   /* The Spin button: saffron with a deeper "edge" that presses in. */
   --spin-cta: var(--spin-saffron);
   --spin-cta-hover: oklch(0.81 0.145 68);

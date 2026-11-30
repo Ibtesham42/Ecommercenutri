@@ -148,7 +148,7 @@ export function SpinWheel({
         </svg>
       )}
 
-      {/* Pointer — a forest teardrop with a saffron jewel, pivoting from its top. */}
+      {/* Pointer — an indigo teardrop with a saffron jewel, pivoting from its top. */}
       <div
         ref={pointerRef}
         className="absolute top-0 left-1/2 z-10 w-[11%] -translate-x-1/2 -translate-y-[34%] origin-[50%_30%]"
@@ -156,7 +156,7 @@ export function SpinWheel({
         <svg viewBox="0 0 30 36" className="block w-full drop-shadow-[0_3px_3px_oklch(0.3_0.06_60/0.35)]">
           <path
             d="M15 34.5 L3.6 12.2 A12.4 12.4 0 1 1 26.4 12.2 Z"
-            fill="var(--spin-forest)"
+            fill="var(--spin-rim)"
             stroke="var(--spin-gold)"
             strokeWidth={1.8}
             strokeLinejoin="round"
@@ -175,9 +175,9 @@ export function SpinWheel({
           className="size-full motion-reduce:!transition-none"
           style={{ transform: `rotate(${rotation}deg)`, transition }}
         >
-          {/* Rim: forest band between two gold lines. */}
+          {/* Rim: indigo band between two gold lines. */}
           <circle cx={c} cy={c} r={100} fill="var(--spin-gold-deep)" />
-          <circle cx={c} cy={c} r={98.6} fill="var(--spin-forest)" />
+          <circle cx={c} cy={c} r={98.6} fill="var(--spin-rim)" />
           <circle cx={c} cy={c} r={R + 2.4} fill="var(--spin-gold)" />
 
           {percents.map((p, i) => {
@@ -290,7 +290,7 @@ export function SpinWheel({
       </div>
 
       {/* Hub — static and decorative (the spin control is the button below). */}
-      <div className="absolute top-1/2 left-1/2 grid size-[24%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-(--spin-gold) bg-(--spin-cream) shadow-[0_0_0_3px_var(--spin-forest),0_6px_14px_-4px_oklch(0.3_0.06_60/0.45)]">
+      <div className="absolute top-1/2 left-1/2 grid size-[24%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-(--spin-gold) bg-(--spin-cream) shadow-[0_0_0_3px_var(--spin-rim),0_6px_14px_-4px_oklch(0.3_0.06_60/0.45)]">
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={cldUrl(logoUrl, { h: 160 })} alt="" className="size-[70%] object-contain" />

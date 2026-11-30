@@ -126,7 +126,7 @@ export function OfferBar({
             onClick={getCoupon}
             disabled={loading}
             // after: pads the hit area to ~44px without growing the strip.
-            className="relative shrink-0 font-semibold text-saffron underline decoration-saffron/50 underline-offset-4 transition-colors after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] hover:decoration-saffron disabled:opacity-70"
+            className="relative shrink-0 font-semibold text-haldi underline decoration-haldi/50 underline-offset-4 transition-colors after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] hover:decoration-haldi disabled:opacity-70"
           >
             Get coupon
           </button>

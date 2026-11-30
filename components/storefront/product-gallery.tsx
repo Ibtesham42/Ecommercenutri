@@ -141,7 +141,7 @@ export function ProductGallery({
         <div
           ref={trackRef}
           onScroll={onTrackScroll}
-          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-xs bg-oat [scrollbar-width:none] max-sm:-mx-4 max-sm:rounded-none min-[480px]:max-sm:-mx-5 md:overflow-hidden [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-xs bg-(--tile) [scrollbar-width:none] max-sm:-mx-4 max-sm:rounded-none min-[480px]:max-sm:-mx-5 md:overflow-hidden [&::-webkit-scrollbar]:hidden"
         >
           {shots.map((img, i) => (
             <button
@@ -201,7 +201,7 @@ export function ProductGallery({
                 aria-label={`View image ${i + 1}`}
                 aria-current={i === active ? "true" : undefined}
                 className={cn(
-                  "relative h-24 w-[4.5rem] shrink-0 overflow-hidden rounded-xs bg-oat transition outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative h-24 w-[4.5rem] shrink-0 overflow-hidden rounded-xs bg-(--tile) transition outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   i === active ? "ring-1 ring-foreground ring-offset-2 ring-offset-background" : "opacity-70 hover:opacity-100",
                 )}
               >
@@ -271,7 +271,7 @@ function Lightbox({
       >
         <DialogTitle className="sr-only">{name} — image gallery</DialogTitle>
 
-        <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-oat sm:aspect-[4/3]">
+        <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-(--tile) sm:aspect-[4/3]">
           {current && (
             <button
               type="button"
@@ -335,7 +335,7 @@ function Lightbox({
                 aria-label={`View image ${i + 1}`}
                 aria-current={i === active ? "true" : undefined}
                 className={cn(
-                  "relative size-14 shrink-0 overflow-hidden rounded-lg border bg-oat transition",
+                  "relative size-14 shrink-0 overflow-hidden rounded-lg border bg-(--tile) transition",
                   i === active ? "border-foreground/70" : "border-transparent opacity-60 hover:opacity-100",
                 )}
               >
