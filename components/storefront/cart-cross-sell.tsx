@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/lib/store/cart";
-import { ProductGrid } from "@/components/storefront/product-card";
+import { ProductRail } from "@/components/storefront/product-card";
 import { SectionHeading } from "@/components/storefront/section-heading";
 import { cartCrossSell, type CartCrossSellResult } from "@/lib/actions/recommendations";
 
@@ -37,7 +37,7 @@ export function CartCrossSell({ title = "Goes well with your cart" }: { title?: 
   return (
     <section>
       <SectionHeading title={title} />
-      <ProductGrid products={data.products} wishlistedIds={new Set(data.wishlistedIds)} />
+      <ProductRail products={data.products} wishlistedIds={new Set(data.wishlistedIds)} />
     </section>
   );
 }

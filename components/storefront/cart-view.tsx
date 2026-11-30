@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Minus, Plus, Trash2, ShieldCheck, ArrowLeft, ArrowRight, Gift, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CartEmpty } from "@/components/storefront/cart/cart-empty";
+import { CartEmpty, type EmptyCartCategory } from "@/components/storefront/cart/cart-empty";
 import { OrderTotals } from "@/components/storefront/cart/order-totals";
 import { StickyTotalBar } from "@/components/storefront/cart/sticky-total-bar";
 import { useViewportPosition } from "@/components/storefront/use-viewport-position";
@@ -23,14 +23,17 @@ import { previewOrderPricing } from "@/lib/actions/checkout";
 type PublicCoupon = { code: string; type: "PERCENT" | "FIXED"; value: number };
 
 const stepBtn =
-  "grid size-11 place-items-center rounded-xs text-foreground/80 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground/40";
+  "grid size-11 place-items-center rounded-full text-foreground/80 outline-none transition-colors hover:bg-brand-wash hover:text-primary focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground/40 disabled:hover:bg-transparent [-webkit-tap-highlight-color:transparent] motion-safe:active:scale-90 motion-safe:transition-[color,background-color,transform]";
 
 export function CartView({
   settings = PRICING_DEFAULTS,
   publicCoupons = [],
+  categories = [],
 }: {
   settings?: PricingSettings;
   publicCoupons?: PublicCoupon[];
+  /** Real categories for the empty-cart shortcuts. */
+  categories?: EmptyCartCategory[];
 }) {
   const items = useCart((s) => s.items);
   const updateQty = useCart((s) => s.updateQty);
@@ -81,11 +84,16 @@ export function CartView({
     return <div className="h-64 animate-pulse rounded-xl bg-muted" />;
   }
 
-  if (items.length === 0) return <CartEmpty />;
+  if (items.length === 0) return <CartEmpty categories={categories} />;
 
   const breakdown = server?.key === payloadKey ? server.breakdown : optimistic;
   const { subtotal, shipping, total } = breakdown;
   const itemCount = items.reduce((n, i) => n + i.quantity, 0);
+  // Savings against the printed MRP, from lines that know it (display only).
+  const mrpSavings = items.reduce(
+    (n, i) => n + (i.mrp && i.mrp > i.price ? (i.mrp - i.price) * i.quantity : 0),
+    0,
+  );
   const freeShippingProgress =
     settings.freeShippingEnabled && settings.freeShippingThreshold > 0
       ? Math.min(100, Math.round((subtotal / settings.freeShippingThreshold) * 100))
@@ -96,8 +104,8 @@ export function CartView({
       <div className="min-w-0">
         {/* Free-delivery progress nudge */}
         {freeShippingProgress !== null && (
-          <div className="flex gap-3 border-t border-foreground py-4 text-sm">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sage text-sage-deep">
+          <div className="mb-2 flex gap-3 rounded-xl bg-leaf-wash px-4 py-3.5 text-sm">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-leaf-text">
               <Truck aria-hidden className="size-4" strokeWidth={1.75} />
             </span>
             <div className="min-w-0 flex-1 self-center">
@@ -132,7 +140,7 @@ export function CartView({
         )}
 
         <h2 className="sr-only">Items in your cart</h2>
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className="divide-y divide-border border-b border-border">
           {items.map((item) => (
             <li
               key={item.variantId}
@@ -140,12 +148,12 @@ export function CartView({
             >
               <Link
                 href={`/products/${item.slug}`}
-                className="relative aspect-[3/4] w-[5.25rem] shrink-0 self-start overflow-hidden rounded-xs bg-(--tile) sm:w-24"
+                className="relative aspect-[3/4] w-[5.5rem] shrink-0 self-start overflow-hidden rounded-lg bg-(--tile) sm:w-28"
                 tabIndex={-1}
                 aria-hidden
               >
                 {item.image && (
-                  <ProductPhoto src={item.image} alt="" sizes="(max-width: 640px) 84px, 96px" />
+                  <ProductPhoto src={item.image} alt="" sizes="(max-width: 640px) 88px, 112px" />
                 )}
               </Link>
 
@@ -158,17 +166,26 @@ export function CartView({
                     >
                       {item.name}
                     </Link>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {item.weightLabel} · {formatPrice(item.price)} each
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
+                      <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground/80">
+                        {item.weightLabel}
+                      </span>
+                      {item.quantity > 1 && <span className="tabular-nums">{formatPrice(item.price)} each</span>}
                     </p>
                   </div>
-                  <span className="shrink-0 text-[15px] font-semibold tabular-nums">
-                    {formatPrice(item.price * item.quantity)}
-                  </span>
+                  <p className="shrink-0 text-right tabular-nums">
+                    <span className="block text-[15px] font-semibold">{formatPrice(item.price * item.quantity)}</span>
+                    {item.mrp && item.mrp > item.price ? (
+                      <s className="block text-xs text-muted-foreground">
+                        <span className="sr-only">MRP </span>
+                        {formatPrice(item.mrp * item.quantity)}
+                      </s>
+                    ) : null}
+                  </p>
                 </div>
 
                 <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-                  <div className="flex items-center rounded-xs border border-input bg-background">
+                  <div className="flex items-center rounded-full border border-input bg-card">
                     <button
                       type="button"
                       className={stepBtn}
@@ -213,7 +230,7 @@ export function CartView({
         </Button>
       </div>
 
-      <aside className="h-fit rounded-xs bg-oat p-5 sm:p-6 lg:sticky lg:top-28">
+      <aside className="h-fit rounded-xl border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-28">
         <h2 className="font-heading text-subheading">Order summary</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {itemCount} {itemCount === 1 ? "item" : "items"}
@@ -222,8 +239,13 @@ export function CartView({
         <div className="mt-5">
           <OrderTotals breakdown={breakdown} />
         </div>
+        {mrpSavings > 0 && (
+          <p className="mt-3 rounded-lg bg-leaf-wash px-3 py-2 text-[13px] font-medium text-leaf-text">
+            You save {formatPrice(mrpSavings)} on MRP
+          </p>
+        )}
 
-        <Button asChild className="mt-6 h-12 w-full gap-2 rounded-xs text-[15px] font-semibold">
+        <Button asChild className="mt-5 h-12 w-full gap-2 rounded-md text-[15px] font-semibold">
           <Link href="/checkout" ref={ctaRef}>
             Proceed to checkout
             <ArrowRight className="size-4 transition-transform duration-200 group-hover/button:translate-x-0.5" />
@@ -233,6 +255,11 @@ export function CartView({
           <ShieldCheck className="size-3.5" strokeWidth={1.75} /> Secure checkout · easy returns
         </p>
 
+        {publicCoupons.length === 0 && (
+          <p className="mt-5 border-t border-border pt-4 text-[13px] text-muted-foreground">
+            Have a coupon code? You can apply it at checkout.
+          </p>
+        )}
         {publicCoupons.length > 0 && (
           <div className="mt-6 border-t border-border pt-5 text-sm">
             <p className="flex items-center gap-1.5 font-medium">
@@ -261,7 +288,7 @@ export function CartView({
       </aside>
 
       <StickyTotalBar show={showSticky} total={total}>
-        <Button asChild className="h-12 w-full gap-1.5 rounded-xs text-[15px] font-semibold">
+        <Button asChild className="h-12 w-full gap-1.5 rounded-md text-[15px] font-semibold">
           <Link href="/checkout">
             Checkout
             <ArrowRight className="size-4" />

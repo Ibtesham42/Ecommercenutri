@@ -11,6 +11,9 @@ export type CartItem = {
   image: string | null;
   weightLabel: string;
   price: number; // effective unit price in paise
+  /** Unit MRP in paise when known — display only (the struck price and "you
+   *  save" in the cart); checkout always re-prices on the server. */
+  mrp?: number | null;
   quantity: number;
   maxStock: number;
   // Pricing overrides (product-level); null/undefined = use the store default.

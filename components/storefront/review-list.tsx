@@ -52,7 +52,14 @@ function initials(name: string | null) {
     .toUpperCase();
 }
 
-export function ReviewList({ reviews }: { reviews: ReviewVM[] }) {
+export function ReviewList({
+  reviews,
+  rated = false,
+}: {
+  reviews: ReviewVM[];
+  /** The product has star ratings but no published write-ups yet. */
+  rated?: boolean;
+}) {
   const [sort, setSort] = useState<SortKey>("recent");
   const [photosOnly, setPhotosOnly] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
@@ -81,9 +88,11 @@ export function ReviewList({ reviews }: { reviews: ReviewVM[] }) {
     return (
       <div className="rounded-xl bg-oat px-6 py-12 text-center">
         <MessageSquare aria-hidden className="mx-auto size-8 text-muted-foreground/50" strokeWidth={1.5} />
-        <p className="mt-3 font-heading text-lg">No reviews yet</p>
+        <p className="mt-3 font-heading text-lg">{rated ? "No written reviews yet" : "No reviews yet"}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Be the first to share your experience with this product.
+          {rated
+            ? "Tried it? Tell other shoppers how you enjoy it."
+            : "Be the first to share your experience with this product."}
         </p>
       </div>
     );

@@ -164,6 +164,12 @@ tiny semi-implicit Euler integrator → hold → fade → loop).
 - `/track` — public guest order tracking: `trackOrder(orderNumber, email)` matches the
   checkout email, returns a trimmed DTO + status timeline (no auth).
 - `/support` — help hub. Footer "Track Order" points at `/track`.
+- `/about` — heritage story; copy is the brand's own wording (`Workflow/` brand docs), no
+  invented history/sourcing/claims. Imagery is live data via `lib/queries/about.ts`
+  (`getAboutStory`): the best-selling makhana product's first two gallery photos (later
+  slots are often label/FSSAI shots), journal posts tagged "Makhana" + a recipe post for the
+  pond → pop → kitchen steps, and in-stock products *named* makhana. Any missing piece is
+  dropped, never faked. `getBrandPhoto()` also feeds the desktop sign-in panel.
 
 ## Stories
 

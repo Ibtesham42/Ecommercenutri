@@ -44,6 +44,7 @@ export function QuickAddButton({
         image: product.images[0]?.url ?? null,
         weightLabel: variant.weightLabel,
         price: effectivePrice(variant.price, variant.discountPrice),
+        mrp: variant.price,
         maxStock: variant.stock,
       },
       1,

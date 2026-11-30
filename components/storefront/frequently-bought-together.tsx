@@ -83,6 +83,7 @@ export function FrequentlyBoughtTogether({
         image: i.product.images[0]?.url ?? null,
         weightLabel: i.variant.weightLabel,
         price: i.price,
+        mrp: i.variant.price,
         maxStock: i.variant.stock,
       });
       trackClient({ type: "CART_ADD", productId: i.product.id });

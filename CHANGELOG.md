@@ -3,6 +3,30 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [Customer pages redesign] — 2026-11-30
+
+UI/UX only — no schema, pricing, coupon, payment, auth or order logic changed.
+
+### Changed
+- **About:** rebuilt as a heritage story in the brand's own words — haldi hero with the
+  makhana arch photo, indigo "The crunch that comes from Bihar" (pond → pop → kitchen with
+  credited journal photos), philosophy quote + don't/believe lists, pantry bento, the six-step
+  quality commitment + per-product preservative note, makhana rail. New Madhubani border motif.
+- **Product page:** description opens on its first paragraph with "Read more"; "Why you'll
+  love it" starts closed; selected size uses the indigo wash.
+- **Cart:** struck MRP per line + "You save on MRP" (display-only optional `mrp` on cart
+  items; server pricing unchanged), coupon pointer to checkout, cross-sell as a rail,
+  generic suggestions only for an empty cart, new empty cart with real category shortcuts.
+- **Sign-in:** brand photograph in the desktop panel; Madhubani border on phones.
+- **Account dashboard:** shortcut tiles with the shopper's real counts.
+- **Empty states:** warm panel (no white card) with an optional second action.
+
+### Fixed
+- Reviews said "Based on 1 review" beside "No reviews yet" — now "rating(s)" and
+  "No written reviews yet"; the duplicate zero-state line is gone.
+- Cart showed the same products in two rails.
+- Contact showed the WhatsApp number unformatted.
+
 ## [Mobile shopping UX refinement] — 2026-11-30
 
 Mobile-first usability pass on the Mithila identity. No schema, pricing, payment, order,

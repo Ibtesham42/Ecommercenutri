@@ -54,7 +54,7 @@ export default async function ContactPage() {
     store.address ? { icon: MapPin, label: "Address", value: store.address } : null,
     store.businessHours ? { icon: Clock, label: "Hours", value: store.businessHours } : null,
     whatsappDigits
-      ? { icon: MessageCircle, label: "WhatsApp", value: store.whatsapp!, href: `https://wa.me/${whatsappDigits}` }
+      ? { icon: MessageCircle, label: "WhatsApp", value: formatIndianPhone(whatsappDigits), href: `https://wa.me/${whatsappDigits}` }
       : null,
   ].filter((d): d is { icon: typeof Mail; label: string; value: string; href?: string } => d != null);
 
@@ -156,4 +156,10 @@ export default async function ContactPage() {
       </div>
     </div>
   );
+}
+
+/** "917061374718" → "+91 70613 74718" (any other shape is shown as stored). */
+function formatIndianPhone(digits: string): string {
+  const local = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits.length === 10 ? digits : null;
+  return local ? `+91 ${local.slice(0, 5)} ${local.slice(5)}` : `+${digits}`;
 }

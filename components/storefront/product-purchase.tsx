@@ -135,6 +135,7 @@ export function ProductPurchase({
         image: variant.images?.[0] ?? image,
         weightLabel: variant.weightLabel,
         price,
+        mrp: variant.price,
         maxStock: variant.stock,
         gstRate,
         deliveryCharge,
@@ -212,14 +213,15 @@ export function ProductPurchase({
                 }}
                 aria-pressed={isActive}
                 className={cn(
-                  "flex min-h-12 min-w-[6.5rem] flex-col items-start justify-center rounded-xs border px-4 py-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex min-h-14 min-w-[6.75rem] flex-col items-start justify-center rounded-lg border px-4 py-2 text-left transition-[color,background-color,border-color] outline-none focus-visible:ring-2 focus-visible:ring-ring [-webkit-tap-highlight-color:transparent] motion-safe:active:scale-[0.98]",
+                  // Selected = the brand ink: indigo border + wash, so the pick reads at a glance.
                   isActive
-                    ? "border-foreground ring-1 ring-foreground"
-                    : "border-border bg-background hover:border-foreground/40",
+                    ? "border-primary bg-brand-wash ring-1 ring-primary"
+                    : "border-border bg-card hover:border-primary/40",
                   disabled && "cursor-not-allowed opacity-50",
                 )}
               >
-                <span className="text-sm font-medium">{v.weightLabel}</span>
+                <span className={cn("text-sm font-semibold", isActive && "text-primary")}>{v.weightLabel}</span>
                 <span className={cn("text-xs tabular-nums text-muted-foreground", disabled && "line-through")}>
                   {disabled ? "Sold out" : formatPrice(vPrice)}
                 </span>

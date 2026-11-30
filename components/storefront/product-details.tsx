@@ -30,7 +30,7 @@ export function ProductDetails({
         {description}
       </Detail>
       {benefitItems.length > 0 && (
-        <Detail title="Why you'll love it" open>
+        <Detail title="Why you'll love it">
           <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
             {benefitItems.map((b) => (
               <li key={b} className="flex gap-2.5 text-foreground/85">

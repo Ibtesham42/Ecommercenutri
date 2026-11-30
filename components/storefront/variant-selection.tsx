@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
+import { cn } from "@/lib/utils";
 
 /**
  * Shared PDP variant selection. The purchase panel drives it; the gallery,
@@ -45,14 +46,37 @@ export function VariantDescription({
   const selection = useVariantSelection();
   const active = variants.find((v) => v.id === selection?.variantId);
   const text = active?.description?.trim() ? active.description : fallback;
+  // Keyed by source so switching variants replays the fade-in (and re-collapses).
+  return <CollapsibleText key={active?.description?.trim() ? active.id : "product"} text={text} />;
+}
+
+/** Long copy shows its first few lines with "Read more" — the full text stays
+ *  in the DOM (crawlable, findable) and opens in place. */
+const COLLAPSE_AFTER = 420;
+function CollapsibleText({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const paragraphs = text.trim().split(/\n\s*\n/);
+  const long = text.length > COLLAPSE_AFTER;
+  // Collapsed = the opening paragraph (clamped if that alone runs long); the
+  // rest stays in the DOM, visually hidden until opened.
+  const rest = paragraphs.slice(1).join("\n\n");
   return (
-    // Keyed by source so switching variants replays the fade-in.
-    <p
-      key={active?.description?.trim() ? active.id : "product"}
-      className="whitespace-pre-line motion-safe:animate-fade-in"
-    >
-      {text}
-    </p>
+    <div className="motion-safe:animate-fade-in">
+      <p className={cn("whitespace-pre-line", long && !open && "line-clamp-5")}>{paragraphs[0]}</p>
+      {rest && (
+        <p className={cn("mt-4 whitespace-pre-line", long && !open && "sr-only")}>{rest}</p>
+      )}
+      {long && (
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {open ? "Show less" : "Read more"}
+        </button>
+      )}
+    </div>
   );
 }
 

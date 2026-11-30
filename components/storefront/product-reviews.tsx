@@ -48,13 +48,11 @@ export async function ProductReviews({
               <div className="pb-1">
                 <StarRating rating={ratingAvg} size="md" />
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Based on {ratingCount} {ratingCount === 1 ? "review" : "reviews"}
+                  Based on {ratingCount} {ratingCount === 1 ? "rating" : "ratings"}
                 </p>
               </div>
             </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">No ratings yet.</p>
-          )}
+          ) : null}
 
           {reviews.length > 0 && (
             <div className="mt-6 space-y-2">
@@ -76,7 +74,7 @@ export async function ProductReviews({
             </div>
           )}
 
-          <div className="mt-8 border-t border-border pt-6">
+          <div className={ratingCount > 0 ? "mt-8 border-t border-border pt-6" : undefined}>
             {user ? (
               <ReviewForm productId={productId} slug={slug} cloudinaryReady={cloudinaryReady} />
             ) : (
@@ -93,7 +91,7 @@ export async function ProductReviews({
           </div>
         </div>
 
-        <ReviewList reviews={reviews} />
+        <ReviewList reviews={reviews} rated={ratingCount > 0} />
       </div>
     </section>
   );

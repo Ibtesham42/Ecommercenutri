@@ -5,41 +5,60 @@ import { cn } from "@/lib/utils";
 
 /**
  * Consistent empty state used across the storefront (empty cart, wishlist, no
- * search results, no products). A bare icon and the same gold hairline accent
- * used under every page heading carry the moment — no decorative wash, no
- * icon-tile container.
+ * search results, no orders). A warm rice-paper panel — not another white
+ * card — with a bare icon, the gold hairline used under page headings, and up
+ * to two clear next steps.
  */
 export function EmptyState({
   icon: Icon,
   title,
   description,
   action,
+  secondaryAction,
   className,
+  children,
 }: {
   icon: LucideIcon;
   title: string;
   description?: string;
   action?: { label: string; href: string };
+  secondaryAction?: { label: string; href: string };
   className?: string;
+  /** Extra content under the actions (shortcuts, suggestions). */
+  children?: React.ReactNode;
 }) {
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-3xl border bg-card px-6 py-16 text-center shadow-elev-1",
+        "flex flex-col items-center justify-center rounded-2xl bg-oat px-6 py-12 text-center sm:py-16",
         className,
       )}
     >
-      <Icon className="size-9 text-muted-foreground/70" strokeWidth={1.5} />
+      <Icon className="size-9 text-primary/70" strokeWidth={1.5} />
       <span className="mt-4 block h-0.5 w-9 rounded-full bg-gold" />
-      <h2 className="mt-4 font-heading text-lg font-semibold tracking-tight">{title}</h2>
+      <h2 className="mt-4 font-heading text-xl font-medium tracking-tight">{title}</h2>
       {description && (
-        <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">{description}</p>
+        <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-muted-foreground">{description}</p>
       )}
-      {action && (
-        <Button asChild className="mt-6 h-11 rounded-xl px-6 font-semibold shadow-elev-1 max-sm:w-full max-sm:max-w-xs">
-          <Link href={action.href}>{action.label}</Link>
-        </Button>
+      {(action || secondaryAction) && (
+        <div className="mt-6 flex w-full flex-col items-center justify-center gap-2.5 sm:w-auto sm:flex-row">
+          {action && (
+            <Button asChild className="h-12 rounded-md px-6 text-[15px] font-semibold max-sm:w-full max-sm:max-w-xs">
+              <Link href={action.href}>{action.label}</Link>
+            </Button>
+          )}
+          {secondaryAction && (
+            <Button
+              asChild
+              variant="outline"
+              className="h-12 rounded-md border-foreground/25 bg-transparent px-6 text-[15px] font-medium max-sm:w-full max-sm:max-w-xs"
+            >
+              <Link href={secondaryAction.href}>{secondaryAction.label}</Link>
+            </Button>
+          )}
+        </div>
       )}
+      {children}
     </div>
   );
 }

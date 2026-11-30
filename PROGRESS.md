@@ -2,7 +2,15 @@
 
 _Last updated: 2026-11-30 · Auto-maintained. Update at the end of every milestone._
 
-## Latest: Mobile shopping UX refinement (2026-11-30, complete)
+## Latest: Customer pages redesign — About, product, cart, sign-in (2026-11-30, complete)
+
+About rebuilt as a makhana/Mithila heritage story from the brand docs and live photography;
+product page, cart, empty states, sign-in panel and account dashboard refined; detail in
+`CHANGELOG.md`. Verified: typecheck/lint/build (shared JS 103 kB), 180 public + 63 signed-in
+loads at 9 widths (0 overflow/errors), shopping journey 31/31, cart/PDP interactions 10/10.
+Not exercised locally: phone-OTP and Google sign-in UI (keyless build hides them; unchanged).
+
+## Previous: Mobile shopping UX refinement (2026-11-30, complete)
 
 De-duplicated homepage products, slider → spotlight band, Spin after Best sellers, category
 pill rail, PDP sticky bar on arrival, header search where the tab bar hides, wishlist tab
