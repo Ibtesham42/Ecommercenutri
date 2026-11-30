@@ -3,10 +3,12 @@
 import { ProductPhoto } from "@/components/storefront/product-photo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Minus, Plus, Trash2, ShieldCheck, ArrowLeft, ArrowRight, Gift, Truck } from "lucide-react";
+import { Minus, Plus, Trash2, ShieldCheck, ArrowLeft, ArrowRight, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CartEmpty, type EmptyCartCategory } from "@/components/storefront/cart/cart-empty";
 import { BuyingAssurances } from "@/components/storefront/buying-assurances";
+import { CartCoupon } from "@/components/storefront/cart/cart-coupon";
+import { readCartCoupon, saveCartCoupon } from "@/lib/cart-coupon";
 import type { Assurances } from "@/lib/assurances";
 import { OrderTotals } from "@/components/storefront/cart/order-totals";
 import { StickyTotalBar } from "@/components/storefront/cart/sticky-total-bar";
@@ -25,13 +27,14 @@ import { previewOrderPricing } from "@/lib/actions/checkout";
 type PublicCoupon = { code: string; type: "PERCENT" | "FIXED"; value: number };
 
 const stepBtn =
-  "grid size-11 place-items-center rounded-full text-foreground/80 outline-none transition-colors hover:bg-brand-wash hover:text-primary focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground/40 disabled:hover:bg-transparent [-webkit-tap-highlight-color:transparent] motion-safe:active:scale-90 motion-safe:transition-[color,background-color,transform]";
+  "grid size-10 place-items-center rounded-full text-foreground/80 sm:size-11 outline-none transition-colors hover:bg-brand-wash hover:text-primary focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground/40 disabled:hover:bg-transparent [-webkit-tap-highlight-color:transparent] motion-safe:active:scale-90 motion-safe:transition-[color,background-color,transform]";
 
 export function CartView({
   settings = PRICING_DEFAULTS,
   publicCoupons = [],
   categories = [],
   assurances,
+  signedIn = false,
 }: {
   settings?: PricingSettings;
   publicCoupons?: PublicCoupon[];
@@ -39,6 +42,8 @@ export function CartView({
   categories?: EmptyCartCategory[];
   /** The store's real terms (COD, returns, WhatsApp) under the checkout button. */
   assurances?: Assurances;
+  /** Coupons are validated for signed-in shoppers; guests' codes apply at checkout. */
+  signedIn?: boolean;
 }) {
   const items = useCart((s) => s.items);
   const updateQty = useCart((s) => s.updateQty);
@@ -60,7 +65,12 @@ export function CartView({
     () => items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
     [items],
   );
-  const payloadKey = JSON.stringify(payload);
+  // Coupon carried to checkout (session). For signed-in shoppers the server
+  // pricing preview applies it, so the discount shown is the server's.
+  const [couponCode, setCouponCode] = useState<string | null>(null);
+  useEffect(() => setCouponCode(readCartCoupon()), []);
+  const pricedCoupon = signedIn ? couponCode : null;
+  const payloadKey = JSON.stringify([payload, pricedCoupon]);
   // Keyed by the cart it priced: a response for an older cart must never
   // outrank the instant optimistic figures for the current one.
   const [server, setServer] = useState<{ key: string; breakdown: PriceBreakdown } | null>(null);
@@ -71,7 +81,7 @@ export function CartView({
       return;
     }
     let active = true;
-    void previewOrderPricing({ items: payload }).then((res) => {
+    void previewOrderPricing({ items: payload, ...(pricedCoupon ? { couponCode: pricedCoupon } : {}) }).then((res) => {
       if (active && res.ok) setServer({ key: payloadKey, breakdown: res.breakdown });
     });
     return () => {
@@ -109,8 +119,8 @@ export function CartView({
       <div className="min-w-0">
         {/* Free-delivery progress nudge */}
         {freeShippingProgress !== null && (
-          <div className="mb-2 flex gap-3 rounded-xl bg-leaf-wash px-4 py-3.5 text-sm">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-leaf-text">
+          <div className="mb-1 flex gap-3 rounded-xl bg-leaf-wash px-3 py-2.5 text-[13px] sm:mb-2 sm:px-4 sm:py-3.5 sm:text-sm">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-card text-leaf-text sm:size-9">
               <Truck aria-hidden className="size-4" strokeWidth={1.75} />
             </span>
             <div className="min-w-0 flex-1 self-center">
@@ -124,7 +134,7 @@ export function CartView({
                   more for Free Delivery
                 </p>
                 <div
-                  className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-foreground/10"
+                  className="mt-2 h-1.5 overflow-hidden rounded-full bg-foreground/10"
                   role="progressbar"
                   aria-label="Progress to Free Delivery"
                   aria-valuemin={0}
@@ -149,21 +159,21 @@ export function CartView({
           {items.map((item) => (
             <li
               key={item.variantId}
-              className="flex gap-3.5 py-4 sm:gap-5 sm:py-5"
+              className="flex gap-3 py-3 sm:gap-5 sm:py-5"
             >
               <Link
                 href={`/products/${item.slug}`}
-                className="relative aspect-[3/4] w-[5.5rem] shrink-0 self-start overflow-hidden rounded-lg bg-(--tile) sm:w-28"
+                className="relative aspect-[3/4] w-20 shrink-0 self-start overflow-hidden rounded-lg bg-(--tile) sm:w-28"
                 tabIndex={-1}
                 aria-hidden
               >
                 {item.image && (
-                  <ProductPhoto src={item.image} alt="" sizes="(max-width: 640px) 88px, 112px" />
+                  <ProductPhoto src={item.image} alt="" sizes="(max-width: 640px) 80px, 112px" />
                 )}
               </Link>
 
-              <div className="flex min-w-0 flex-1 flex-col py-0.5 pr-1">
-                <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-1 flex-col pr-0.5">
+                <div className="flex items-start justify-between gap-2.5">
                   <div className="min-w-0">
                     <Link
                       href={`/products/${item.slug}`}
@@ -171,7 +181,7 @@ export function CartView({
                     >
                       {item.name}
                     </Link>
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
                       <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground/80">
                         {item.weightLabel}
                       </span>
@@ -189,8 +199,8 @@ export function CartView({
                   </p>
                 </div>
 
-                <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-                  <div className="flex items-center rounded-full border border-input bg-card">
+                <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+                  <div role="group" aria-label={`Quantity of ${item.name}`} className="flex items-center rounded-full border border-input bg-card">
                     <button
                       type="button"
                       className={stepBtn}
@@ -217,7 +227,7 @@ export function CartView({
                     type="button"
                     onClick={() => removeItem(item.variantId)}
                     aria-label={`Remove ${item.name}`}
-                    className="inline-flex h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground outline-none transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
+                    className="-mr-1 inline-flex h-10 items-center gap-1.5 rounded-lg px-2 text-[13px] text-muted-foreground outline-none transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring sm:h-11 sm:text-sm"
                   >
                     <Trash2 className="size-4" strokeWidth={1.75} />
                     <span className="max-[359px]:sr-only">Remove</span>
@@ -228,21 +238,43 @@ export function CartView({
           ))}
         </ul>
 
-        <Button asChild variant="ghost" className="mt-3 h-11 gap-1.5 px-2 text-muted-foreground">
+        <Button asChild variant="ghost" className="mt-1 h-11 gap-1.5 px-2 text-muted-foreground sm:mt-3">
           <Link href="/products">
             <ArrowLeft className="size-4" /> Continue shopping
           </Link>
         </Button>
       </div>
 
-      <aside className="h-fit rounded-xl border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-28">
-        <h2 className="font-heading text-subheading">Order summary</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {itemCount} {itemCount === 1 ? "item" : "items"}
-        </p>
+      <aside className="h-fit rounded-xl border border-border bg-card p-4 sm:p-6 lg:sticky lg:top-28">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-heading text-lg sm:text-subheading">Order summary</h2>
+          <p className="text-sm text-muted-foreground tabular-nums">
+            {itemCount} {itemCount === 1 ? "item" : "items"}
+          </p>
+        </div>
 
-        <div className="mt-5">
-          <OrderTotals breakdown={breakdown} />
+        <div className="mt-3 sm:mt-5">
+          <CartCoupon
+            code={couponCode}
+            signedIn={signedIn}
+            items={payload}
+            publicCoupons={publicCoupons}
+            notApplicable={Boolean(pricedCoupon) && server?.key === payloadKey && breakdown.discount === 0}
+            onApply={(c) => {
+              setCouponCode(c);
+              saveCartCoupon(c);
+            }}
+            onRemove={() => {
+              setCouponCode(null);
+              saveCartCoupon(null);
+            }}
+          />
+        </div>
+
+        {/* Every amount stays itemised: subtotal, coupon discount, delivery,
+            COD fee and GST all come from the server breakdown. */}
+        <div className="mt-4">
+          <OrderTotals breakdown={breakdown} couponCode={pricedCoupon ?? undefined} />
         </div>
         {mrpSavings > 0 && (
           <p className="mt-3 rounded-lg bg-leaf-wash px-3 py-2 text-[13px] font-medium text-leaf-text">
@@ -250,53 +282,26 @@ export function CartView({
           </p>
         )}
 
-        <Button asChild className="mt-5 h-12 w-full gap-2 rounded-md text-[15px] font-semibold">
+        <Button asChild className="mt-4 h-12 w-full gap-2 rounded-md text-[15px] font-semibold sm:mt-5">
           <Link href="/checkout" ref={ctaRef}>
             Proceed to checkout
             <ArrowRight className="size-4 transition-transform duration-200 group-hover/button:translate-x-0.5" />
           </Link>
         </Button>
         {assurances ? (
-          <BuyingAssurances assurances={assurances} compact className="mt-5" />
+          <BuyingAssurances assurances={assurances} compact className="mt-4 sm:mt-5" />
         ) : (
           <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="size-3.5" strokeWidth={1.75} /> Secure checkout · easy returns
           </p>
         )}
-
-        {publicCoupons.length === 0 && (
-          <p className="mt-5 border-t border-border pt-4 text-[13px] text-muted-foreground">
-            Have a coupon code? You can apply it at checkout.
-          </p>
-        )}
-        {publicCoupons.length > 0 && (
-          <div className="mt-6 border-t border-border pt-5 text-sm">
-            <p className="flex items-center gap-1.5 font-medium">
-              <Gift className="size-4 text-sage-deep" strokeWidth={1.75} /> Offers you can use
-            </p>
-            <ul className="mt-2.5 space-y-1.5">
-              {publicCoupons.map((c) => (
-                <li key={c.code} className="flex items-center justify-between gap-2">
-                  <span className="rounded-xs border border-dashed border-foreground/30 bg-background px-2 py-0.5 font-mono text-xs font-semibold tracking-wide">
-                    {c.code}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {c.type === "PERCENT" ? `${c.value}% off` : `${formatPrice(c.value)} off`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2.5 text-xs text-muted-foreground">
-              Apply a code at checkout.{" "}
-              <Link href="/offers" className="font-medium text-foreground underline underline-offset-4">
-                View all offers
-              </Link>
-            </p>
-          </div>
-        )}
       </aside>
 
-      <StickyTotalBar show={showSticky} total={total}>
+      <StickyTotalBar
+        show={showSticky}
+        total={total}
+        note={`${itemCount} ${itemCount === 1 ? "item" : "items"}${breakdown.discount + mrpSavings > 0 ? ` · You save ${formatPrice(breakdown.discount + mrpSavings)}` : ""}`}
+      >
         <Button asChild className="h-12 w-full gap-1.5 rounded-md text-[15px] font-semibold">
           <Link href="/checkout">
             Checkout

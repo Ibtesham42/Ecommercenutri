@@ -1,5 +1,6 @@
 "use client";
 
+import { readCartCoupon, saveCartCoupon } from "@/lib/cart-coupon";
 import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -169,6 +170,20 @@ export function CheckoutClient({
   const ctaRef = useRef<HTMLButtonElement>(null);
   const showSticky = useViewportPosition(ctaRef, mounted && items.length > 0) !== "visible";
 
+  // A code carried from the cart's coupon panel: applied once on arrival via
+  // the same server-validated flow as typing it here.
+  const carried = useRef(false);
+  useEffect(() => {
+    if (carried.current || items.length === 0) return;
+    carried.current = true;
+    const code = readCartCoupon();
+    if (code && !coupon) {
+      setCouponInput(code);
+      onApplyCoupon(code);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.length]);
+
   if (!mounted) {
     return <div className="h-72 animate-pulse rounded-xl bg-muted" />;
   }
@@ -216,6 +231,7 @@ export function CheckoutClient({
     // COD or keyless / mock flow — order already placed server-side.
     if (res.cod || res.mock || !res.razorpay) {
       clearCart();
+      saveCartCoupon(null);
       router.push(`/checkout/success?order=${res.orderNumber}`);
       return;
     }
@@ -247,6 +263,7 @@ export function CheckoutClient({
           });
           if (verify.ok) {
             clearCart();
+      saveCartCoupon(null);
             router.push(`/checkout/success?order=${verify.orderNumber}`);
           } else {
             toast.error(verify.error);
@@ -449,6 +466,7 @@ export function CheckoutClient({
                   onClick={() => {
                     setCoupon(null);
                     setCouponInput("");
+                    saveCartCoupon(null);
                   }}
                   aria-label={`Remove coupon ${coupon.code}`}
                 >

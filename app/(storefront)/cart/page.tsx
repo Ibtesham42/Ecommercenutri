@@ -9,6 +9,7 @@ import { getPublicCoupons } from "@/lib/queries/offers";
 import { getCategoryTree } from "@/lib/queries/catalog";
 import { WhenCartEmpty } from "@/components/storefront/cart/when-cart-empty";
 import { getAssurances } from "@/lib/assurances";
+import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = buildMetadata({
   title: "Your cart",
@@ -17,20 +18,23 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function CartPage() {
-  const [settings, publicCoupons, tree, assurances] = await Promise.all([
+  const [settings, publicCoupons, tree, assurances, user] = await Promise.all([
     getPricingSettings(),
     getPublicCoupons(),
     getCategoryTree(),
     getAssurances(),
+    getCurrentUser(),
   ]);
   const categories = tree
     .filter((c) => c._count.products + c.children.reduce((n, ch) => n + ch._count.products, 0) > 0)
     .map((c) => ({ slug: c.slug, name: c.name, image: c.image }));
   return (
     <div className="shop-container pt-6 pb-28 sm:pt-8 lg:pb-24">
-      <header className="mb-6 sm:mb-8">
-        <p className="eyebrow">Cart</p>
-        <h1 className="mt-2 font-heading text-title text-foreground sm:mt-3">Your cart</h1>
+      {/* Phones: a one-line heading — the eyebrow repeats the title and costs
+          the first screen ~50px of cart. */}
+      <header className="mb-4 sm:mb-8">
+        <p className="eyebrow max-sm:hidden">Cart</p>
+        <h1 className="font-heading text-[1.75rem] leading-tight text-foreground sm:mt-3 sm:text-title">Your cart</h1>
       </header>
       <CartView
         settings={settings}
@@ -41,6 +45,7 @@ export default async function CartPage() {
         }))}
         categories={categories}
         assurances={assurances}
+        signedIn={Boolean(user)}
       />
 
       <div className="mt-16 space-y-16 lg:mt-24 lg:space-y-24">
