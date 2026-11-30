@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { Home, ShoppingBag, Search, User, Heart } from "lucide-react";
+import { Home, ShoppingBag, Search, User, Heart, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Same lazy-load + idle-prewarm pattern as `mobile-search-trigger.tsx` (the
@@ -19,20 +19,53 @@ function prewarm() {
   import("./search-overlay").then((m) => m.preloadOverlayData()).catch(() => {});
 }
 
+type TabKey = "home" | "shop" | "search" | "wishlist" | "account";
+
+const under = (pathname: string, base: string) =>
+  pathname === base || pathname.startsWith(base + "/");
+
+// Catalog listings + product pages all belong to Shop.
+const SHOP_ROUTES = ["/products", "/categories", "/new-arrivals", "/offers"];
+const ACCOUNT_ROUTES = ["/account", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email"];
+
+/** Which tab the current route belongs to — the single source of truth for the
+ *  active state (so refresh, direct URLs and back/forward are always right).
+ *  Unrelated pages (about, blog, spin, …) light no tab. */
+function tabForPath(pathname: string): TabKey | null {
+  if (pathname === "/") return "home";
+  if (under(pathname, "/search")) return "search";
+  if (under(pathname, "/account/wishlist")) return "wishlist";
+  if (SHOP_ROUTES.some((r) => under(pathname, r))) return "shop";
+  if (ACCOUNT_ROUTES.some((r) => under(pathname, r))) return "account";
+  return null;
+}
+
 /**
- * Sticky bottom tab bar — mobile only (`md:hidden`). Home/Shop/[Search]/
- * Wishlist/Account (Cart lives in the header): five equal, flat tabs — thin
- * line icons with labels, search as an ordinary tab (no raised button).
- * AI stays reachable (search overlay's "Ask Nutriyet AI" row, header nav,
- * drawer "Discover" group) without visually dominating primary navigation.
+ * Sticky bottom tab bar — mobile only (`md:hidden`). Home/Shop/Search/
+ * Wishlist/Account (Cart lives in the header). Rice-paper surface; the active
+ * tab gets an indigo capsule behind its icon (haldi icon) and an indigo label,
+ * inactive tabs stay calm muted ink.
  *
- * Hidden on product-detail pages, which render their own sticky add-to-cart
- * bar at the same screen edge (they would otherwise overlap).
+ * Hidden on product-detail, cart and checkout pages, which render their own
+ * sticky action bar at the same screen edge (they would otherwise overlap).
  */
 export function MobileBottomNav({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   const pathname = usePathname();
   const [searchOpen, setSearchOpen] = useState(false);
+  // Optimistic selection: lights the tapped tab at once instead of waiting for
+  // the next route to render. Always yields to the real route once it changes.
+  const [pending, setPending] = useState<{ tab: TabKey; from: string } | null>(null);
   const searchTriggerRef = useRef<HTMLButtonElement>(null);
+
+  // Any route change (tab tap landing, back/forward, in-page link) ends the
+  // optimistic state — otherwise going Back to the page it was tapped on would
+  // re-light the tapped tab. Reset during render (React's "adjust state on prop
+  // change" pattern), so no stale frame is painted.
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    setPending(null);
+  }
 
   useEffect(() => {
     const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
@@ -40,17 +73,28 @@ export function MobileBottomNav({ isLoggedIn = false }: { isLoggedIn?: boolean }
     else setTimeout(prewarm, 1500);
   }, []);
 
-  // Hidden on pages that render their own sticky bottom action bar at the same
-  // screen edge: product detail (/products/<slug>), cart and checkout.
+  // A navigation that never lands (offline, aborted) must not leave a stale tab lit.
+  useEffect(() => {
+    if (!pending) return;
+    const t = setTimeout(() => setPending(null), 8000);
+    return () => clearTimeout(t);
+  }, [pending]);
+
   const onProductDetail =
     pathname.startsWith("/products/") && pathname !== "/products";
   const onOwnBottomBar =
     onProductDetail || pathname === "/cart" || pathname.startsWith("/checkout");
 
-  const isActive = (href: string, exact?: boolean) =>
-    exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
-
   if (onOwnBottomBar) return null;
+
+  const routeTab = tabForPath(pathname);
+  const pendingTab = pending && pending.from === pathname ? pending.tab : null;
+  const active: TabKey | null = searchOpen ? "search" : (pendingTab ?? routeTab);
+
+  const select = (tab: TabKey) => (e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (tab !== routeTab) setPending({ tab, from: pathname });
+  };
 
   return (
     <>
@@ -61,17 +105,13 @@ export function MobileBottomNav({ isLoggedIn = false }: { isLoggedIn?: boolean }
         // element makes it scroll with the page instead of staying pinned. Solid
         // background (no backdrop-blur) avoids scroll repaint jitter; safe-area
         // padding fills the iPhone home-indicator gap so there's no white gap.
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-popover md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background shadow-[0_-6px_18px_-10px_oklch(0.25_0.06_268/0.18)] md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         data-heat="bottom-nav"
       >
-        <div className="mx-auto grid h-14 max-w-md grid-cols-5 items-stretch">
-          <Tab href="/" label="Home" active={isActive("/", true)}>
-            <Home className="size-[22px]" strokeWidth={1.5} />
-          </Tab>
-          <Tab href="/products" label="Shop" active={isActive("/products") || isActive("/categories")}>
-            <ShoppingBag className="size-[22px]" strokeWidth={1.5} />
-          </Tab>
+        <div className="mx-auto grid h-16 max-w-md grid-cols-5 items-stretch px-1">
+          <Tab href="/" label="Home" icon={Home} active={active === "home"} current={routeTab === "home"} onClick={select("home")} />
+          <Tab href="/products" label="Shop" icon={ShoppingBag} active={active === "shop"} current={routeTab === "shop"} onClick={select("shop")} />
 
           <button
             ref={searchTriggerRef}
@@ -80,23 +120,21 @@ export function MobileBottomNav({ isLoggedIn = false }: { isLoggedIn?: boolean }
             onPointerDown={prewarm}
             aria-label="Open search"
             aria-haspopup="dialog"
-            className={tabChrome(searchOpen).link}
+            aria-expanded={searchOpen}
+            className={tabClass(active === "search")}
           >
-            <span className={tabChrome(searchOpen).indicator} />
-            <Search className="size-[22px]" strokeWidth={1.5} />
-            <span>Search</span>
+            <TabBody label="Search" icon={Search} active={active === "search"} />
           </button>
 
-          <Tab href="/account/wishlist" label="Wishlist" active={isActive("/account/wishlist")}>
-            <Heart className="size-[22px]" strokeWidth={1.5} />
-          </Tab>
+          <Tab href="/account/wishlist" label="Wishlist" icon={Heart} active={active === "wishlist"} current={routeTab === "wishlist"} onClick={select("wishlist")} />
           <Tab
             href={isLoggedIn ? "/account" : "/login"}
             label="Account"
-            active={(isActive("/account") && !isActive("/account/wishlist")) || isActive("/login")}
-          >
-            <User className="size-[22px]" strokeWidth={1.5} />
-          </Tab>
+            icon={User}
+            active={active === "account"}
+            current={routeTab === "account"}
+            onClick={select("account")}
+          />
         </div>
       </nav>
 
@@ -112,39 +150,69 @@ export function MobileBottomNav({ isLoggedIn = false }: { isLoggedIn?: boolean }
   );
 }
 
-/** Shared tab chrome: icon, label, and a thin indicator bar (reserved space,
- *  so toggling it never shifts layout) instead of a filled pill behind the
- *  icon — calm/permanent rather than app-like. */
-function tabChrome(active: boolean) {
-  return {
-    link: cn(
-      "relative flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] tracking-[0.01em] transition-colors",
-      active ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground",
-    ),
-    indicator: cn(
-      "absolute inset-x-[30%] top-0 h-0.5 transition-colors",
-      active ? "bg-primary" : "bg-transparent",
-    ),
-  };
+function tabClass(active: boolean) {
+  return cn(
+    "group relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg outline-none",
+    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+    "[-webkit-tap-highlight-color:transparent]",
+    active ? "text-primary" : "text-muted-foreground",
+  );
+}
+
+/** Icon in a fixed 56×32 slot (capsule fades/grows in behind it, so nothing
+ *  moves) + a label whose weight change can't shift layout (fixed line box). */
+function TabBody({ label, icon: Icon, active }: { label: string; icon: LucideIcon; active: boolean }) {
+  return (
+    <>
+      <span className="relative flex h-8 w-14 items-center justify-center">
+        <span
+          aria-hidden
+          className={cn(
+            "absolute inset-0 rounded-full transition-[background-color,transform,opacity] duration-200 ease-out motion-reduce:transition-none",
+            active
+              ? "scale-100 bg-primary opacity-100"
+              : "scale-75 bg-accent opacity-0 group-hover:scale-100 group-hover:opacity-100",
+          )}
+        />
+        <Icon
+          aria-hidden
+          strokeWidth={active ? 2 : 1.6}
+          className={cn(
+            "relative size-[21px] transition-colors duration-200 motion-reduce:transition-none",
+            active ? "text-haldi dark:text-primary-foreground" : "group-hover:text-foreground",
+          )}
+        />
+      </span>
+      <span
+        className={cn(
+          "h-3.5 max-w-full truncate px-0.5 text-[11px] leading-[14px] tracking-[0.01em] transition-colors duration-200 motion-reduce:transition-none",
+          active ? "font-semibold" : "font-medium group-hover:text-foreground",
+        )}
+      >
+        {label}
+      </span>
+    </>
+  );
 }
 
 function Tab({
   href,
   label,
+  icon,
   active,
-  children,
+  current,
+  onClick,
 }: {
   href: string;
   label: string;
+  icon: LucideIcon;
   active: boolean;
-  children: React.ReactNode;
+  current: boolean;
+  onClick: (e: React.MouseEvent) => void;
 }) {
-  const chrome = tabChrome(active);
   return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={chrome.link}>
-      <span className={chrome.indicator} />
-      {children}
-      <span>{label}</span>
+    <Link href={href} aria-current={current ? "page" : undefined} onClick={onClick} className={tabClass(active)}>
+      <TabBody label={label} icon={icon} active={active} />
     </Link>
   );
 }

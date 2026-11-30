@@ -3,6 +3,19 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [Mobile bottom navigation] — 2026-11-30
+
+### Changed
+- **Bottom tab bar (phones):** rice-paper surface with a hairline + soft shadow; the active
+  tab gets an indigo capsule (haldi icon, indigo label), inactive tabs stay muted; subtle
+  reduced-motion-gated transition, visible focus ring, no layout shift.
+
+### Fixed
+- Active tab now comes from one route mapping (`tabForPath`): Shop covers products,
+  categories, new arrivals and offers; Account covers account and sign-in pages; the search
+  overlay lights Search. A tapped tab lights immediately and yields to the real route on any
+  navigation, so refresh, direct URLs and back/forward are always correct.
+
 ## [Mithila redesign] — 2026-11-30
 
 A new storefront identity chosen from the measured colours of the product photos (mostly
