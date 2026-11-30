@@ -100,10 +100,11 @@ export function ProductPurchase({
     selection ? selection.setVariantId(id) : setLocalVariantId(id);
   const [qty, setQty] = useState(1);
 
-  // The sticky bar appears once the inline actions have scrolled up out of
-  // view (below lg) — not before the shopper has reached them.
+  // The sticky bar shows whenever the inline actions are off-screen (below lg):
+  // on a phone the photo fills the first screen, so price + Add would otherwise
+  // be a scroll away on arrival; it steps aside while the buy box is in view.
   const actionsRef = useRef<HTMLDivElement>(null);
-  const showSticky = useViewportPosition(actionsRef) === "above";
+  const showSticky = useViewportPosition(actionsRef) !== "visible";
 
   const variant = variants.find((v) => v.id === variantId) ?? firstAvailable;
   const price = variant ? effectivePrice(variant.price, variant.discountPrice) : 0;
@@ -121,7 +122,7 @@ export function ProductPurchase({
     lineTotal >= settings.freeShippingThreshold;
   const lowStock = variant && variant.stock > 0 && variant.stock <= LOW_STOCK_THRESHOLD ? variant.stock : null;
 
-  function add() {
+  function add(viaBuyNow = false) {
     if (!variant) return;
     addItem(
       {
@@ -141,11 +142,15 @@ export function ProductPurchase({
       qty,
     );
     trackClient({ type: "CART_ADD", productId });
-    toast.success(`Added ${qty} × ${name} (${variant.weightLabel}) to cart`);
+    const size = sizeLabelUnlessInName(name, variant.weightLabel);
+    toast.success(
+      `Added ${qty} × ${name}${size ? ` (${size})` : ""} to cart`,
+      viaBuyNow ? undefined : { action: { label: "View cart", onClick: () => router.push("/cart") } },
+    );
   }
 
   function buyNow() {
-    add();
+    add(true);
     router.push("/cart");
   }
 
@@ -340,7 +345,7 @@ export function ProductPurchase({
 
       {variant?.sku && <p className="mt-4 text-xs text-muted-foreground/80">SKU {variant.sku}</p>}
 
-      {/* Sticky add-to-cart bar (below lg), once the inline actions are passed. */}
+      {/* Sticky add-to-cart bar (below lg) while the inline actions are off-screen. */}
       <div
         className={cn(
           "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-4 pt-3 transition-transform duration-300 motion-reduce:transition-none lg:hidden",

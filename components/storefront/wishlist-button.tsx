@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { toggleWishlist } from "@/lib/actions/wishlist";
+import { announceWishlistCount } from "@/lib/wishlist-events";
 import { cn } from "@/lib/utils";
 
 export function WishlistButton({
@@ -30,15 +31,27 @@ export function WishlistButton({
   function handleClick(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
+    // Optimistic: the heart fills (or empties) on tap, not after the round trip;
+    // the server's answer then settles it (and a signed-out tap is undone).
+    const optimistic = !active;
+    setActive(optimistic);
+    if (optimistic) setPop((n) => n + 1);
     startTransition(async () => {
       const res = await toggleWishlist(productId);
       if ("error" in res) {
+        setActive(!optimistic);
         router.push(`/login?callbackUrl=${encodeURIComponent("/account/wishlist")}`);
         return;
       }
       setActive(res.wishlisted);
-      if (res.wishlisted) setPop((n) => n + 1);
-      toast.success(res.wishlisted ? "Added to wishlist" : "Removed from wishlist");
+      announceWishlistCount(res.count);
+      if (res.wishlisted) {
+        toast.success("Saved to your wishlist", {
+          action: { label: "View", onClick: () => router.push("/account/wishlist") },
+        });
+      } else {
+        toast.success("Removed from wishlist");
+      }
     });
   }
 
@@ -53,8 +66,8 @@ export function WishlistButton({
             ? "fill-(--pcard-accent) text-(--pcard-accent)"
             : "text-foreground/80 group-hover/wl:text-(--pcard-accent)"
           : active
-            ? "scale-110 fill-rose-500 text-rose-500"
-            : "hover:text-rose-500",
+            ? "scale-110 fill-terracotta text-terracotta"
+            : "hover:text-terracotta",
         // `.animate-pop` lives inside the reduced-motion `no-preference` block,
         // so it's already suppressed for users who prefer reduced motion.
         pop > 0 && active && "animate-pop",

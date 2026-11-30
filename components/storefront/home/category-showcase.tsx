@@ -35,7 +35,9 @@ const washFor = (slug: string, i: number) =>
  * Category discovery as a bento of large photo tiles — never small circles in
  * empty space. Desktop (5 categories): the lead category is a 2×2 feature,
  * four tiles beside it. Tablet: a 3-column composition (lead spans two).
- * Phones: two columns with the lead full width. Category photos are on white
+ * Phones: two columns with the lead full width as a short side-by-side row
+ * (copy left, photo right) so the whole range fits in about one screen.
+ * Pressing a tile gives a slight sink (reduced-motion: none). Category photos are on white
  * grounds, so `mix-blend-darken` lets the tile colour show through instead
  * of a white box (display only; the photo itself is untouched). Dark mode
  * blends normally — on a dark ground darken would hide the photo. Darken (not multiply) keeps the food colours exactly as shot.
@@ -64,15 +66,19 @@ export function CategoryShowcase({ categories }: { categories: ShowcaseCategory[
             <Link
               href={`/categories/${c.slug}`}
               className={cn(
-                "group relative flex h-full flex-col overflow-hidden rounded-xl outline-none transition-shadow hover:shadow-elev-2 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                "group relative flex h-full flex-col overflow-hidden rounded-xl outline-none transition-[box-shadow,transform] duration-150 hover:shadow-elev-2 focus-visible:ring-[3px] focus-visible:ring-ring/50 [-webkit-tap-highlight-color:transparent] motion-safe:active:scale-[0.98]",
                 washFor(c.slug, i),
-                lead ? "min-h-[15rem] sm:min-h-[17rem] lg:min-h-0" : "min-h-[13.5rem] sm:min-h-[15rem]",
+                lead
+                  ? "max-sm:flex-row-reverse max-sm:items-center sm:min-h-[17rem] lg:min-h-0"
+                  : "min-h-[10.75rem] sm:min-h-[15rem]",
               )}
             >
               <span
                 className={cn(
                   "relative block flex-1",
-                  lead ? "min-h-[9.5rem] sm:min-h-[11rem] lg:min-h-[19rem]" : "min-h-[7.5rem] sm:min-h-[9rem]",
+                  lead
+                    ? "max-sm:min-h-[8.75rem] max-sm:w-[44%] max-sm:flex-none max-sm:self-stretch sm:min-h-[11rem] lg:min-h-[19rem]"
+                    : "min-h-[6.25rem] sm:min-h-[9rem]",
                 )}
               >
                 {c.image ? (
@@ -83,7 +89,7 @@ export function CategoryShowcase({ categories }: { categories: ShowcaseCategory[
                     sizes={lead ? "(min-width: 1024px) 45vw, (min-width: 768px) 60vw, 100vw" : "(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 50vw"}
                     className={cn(
                       "object-contain mix-blend-darken transition-transform dark:mix-blend-normal duration-500 ease-out motion-safe:group-hover:scale-[1.04]",
-                      lead ? "p-4 sm:p-6 lg:p-10" : "p-3 sm:p-4",
+                      lead ? "p-2.5 sm:p-6 lg:p-10" : "p-2.5 sm:p-4",
                     )}
                   />
                 ) : (
@@ -92,11 +98,16 @@ export function CategoryShowcase({ categories }: { categories: ShowcaseCategory[
                   </span>
                 )}
               </span>
-              <span className={cn("relative block", lead ? "p-4 pt-0 sm:p-6 sm:pt-0 lg:p-8 lg:pt-0" : "p-3 pt-0 sm:p-4 sm:pt-0")}>
+              <span
+                className={cn(
+                  "relative block",
+                  lead ? "min-w-0 flex-1 p-4 pr-1 sm:p-6 sm:pt-0 lg:p-8 lg:pt-0" : "p-3 pt-0 sm:p-4 sm:pt-0",
+                )}
+              >
                 <span
                   className={cn(
                     "block font-heading leading-tight font-semibold text-foreground",
-                    lead ? "text-[1.375rem] sm:text-[1.625rem] lg:text-[2rem]" : "text-[15px] sm:text-[17px] lg:text-lg",
+                    lead ? "text-[1.25rem] sm:text-[1.625rem] lg:text-[2rem]" : "text-[15px] sm:text-[17px] lg:text-lg",
                   )}
                 >
                   {c.name}

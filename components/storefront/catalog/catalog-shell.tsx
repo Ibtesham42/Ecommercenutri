@@ -42,6 +42,7 @@ export function CatalogShell({
   breadcrumb,
   beforeHeader,
   header,
+  categoryNav,
   total,
   page,
   pageCount,
@@ -59,6 +60,8 @@ export function CatalogShell({
   breadcrumb: Crumb[];
   beforeHeader?: React.ReactNode;
   header: React.ReactNode;
+  /** Category switcher under the header (phones/tablets — `CategoryChips`). */
+  categoryNav?: React.ReactNode;
   total: number;
   page: number;
   pageCount: number;
@@ -92,6 +95,7 @@ export function CatalogShell({
       <PageBreadcrumb items={breadcrumb} />
       {beforeHeader}
       <div className="mt-5 sm:mt-8">{header}</div>
+      {categoryNav && <div className="mt-5 sm:mt-6">{categoryNav}</div>}
 
       <CatalogTransitionProvider>
         <div className="mt-6 sm:mt-8 lg:mt-12 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 xl:gap-14">

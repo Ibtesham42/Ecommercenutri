@@ -1073,9 +1073,14 @@
     min-height: 7.5rem;
   }
 }
-/* Section rhythm: 56px mobile · 72px tablet · 104px desktop. */
+/* Section rhythm: 44px phones · 56px large phones · 72px tablet · 104px desktop.
+   Phones get the tightest gap: on a 360px screen every section's padding is
+   paid twice in scrolling, and the headings already separate the sections. */
 @utility shop-section {
-  padding-block: 3.5rem;
+  padding-block: 2.75rem;
+  @media (width >= 40rem) {
+    padding-block: 3.5rem;
+  }
   @media (width >= 48rem) {
     padding-block: 4.5rem;
   }

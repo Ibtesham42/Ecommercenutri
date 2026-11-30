@@ -130,7 +130,9 @@ export default async function SearchPage({
         breadcrumb={[{ name: "Home", href: "/" }, { name: "Search" }]}
         header={
           <CatalogHeader eyebrow="Search" title={`Results for “${term}”`}>
-            {usedAI && interpreted ? (
+            {/* The AI restatement only helps for a sentence-like query ("spicy
+                snacks under 200"); for a keyword it just echoes it back. */}
+            {usedAI && interpreted && term.split(/\s+/).length >= 3 ? (
               <p className="mt-3 flex items-start gap-1.5 text-sm text-muted-foreground">
                 <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
                 <span>

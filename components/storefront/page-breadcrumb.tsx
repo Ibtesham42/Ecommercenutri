@@ -6,11 +6,15 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { cn } from "@/lib/utils";
 
 export type Crumb = { name: string; href?: string };
 
-/** Shared storefront breadcrumb. The last item renders as the current page. */
+/** Shared storefront breadcrumb. The last item renders as the current page.
+ *  On phones a deep trail (product pages) drops that last crumb — it repeats the
+ *  heading right below and would wrap the trail onto a second line. */
 export function PageBreadcrumb({ items }: { items: Crumb[] }) {
+  const trimOnPhones = items.length > 3;
   return (
     <Breadcrumb>
       <BreadcrumbList>
@@ -18,7 +22,7 @@ export function PageBreadcrumb({ items }: { items: Crumb[] }) {
           const isLast = i === items.length - 1;
           return (
             <span key={item.name} className="contents">
-              <BreadcrumbItem>
+              <BreadcrumbItem className={cn(isLast && trimOnPhones && "max-sm:hidden")}>
                 {isLast || !item.href ? (
                   <BreadcrumbPage className="line-clamp-1">{item.name}</BreadcrumbPage>
                 ) : (
@@ -31,7 +35,9 @@ export function PageBreadcrumb({ items }: { items: Crumb[] }) {
                   </BreadcrumbLink>
                 )}
               </BreadcrumbItem>
-              {!isLast && <BreadcrumbSeparator />}
+              {!isLast && (
+                <BreadcrumbSeparator className={cn(i === items.length - 2 && trimOnPhones && "max-sm:hidden")} />
+              )}
             </span>
           );
         })}

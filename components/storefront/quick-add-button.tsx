@@ -1,10 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { AddToCartButton } from "@/components/storefront/add-to-cart-button";
 import { useCart } from "@/lib/store/cart";
 import { trackClient } from "@/components/storefront/behavior-tracker";
 import { effectivePrice } from "@/lib/format";
+import { sizeLabelUnlessInName } from "@/lib/product-card";
 import { cn } from "@/lib/utils";
 import type { ProductCardData } from "@/lib/queries/products";
 
@@ -22,6 +24,7 @@ export function QuickAddButton({
   className?: string;
 }) {
   const addItem = useCart((s) => s.addItem);
+  const router = useRouter();
 
   const variant =
     product.variants.find((v) => v.isDefault && v.stock > 0) ??
@@ -46,7 +49,10 @@ export function QuickAddButton({
       1,
     );
     trackClient({ type: "CART_ADD", productId: product.id });
-    toast.success(`Added ${product.name} (${variant.weightLabel}) to cart`);
+    const size = sizeLabelUnlessInName(product.name, variant.weightLabel);
+    toast.success(`Added ${product.name}${size ? ` (${size})` : ""} to cart`, {
+      action: { label: "View cart", onClick: () => router.push("/cart") },
+    });
   }
 
   return (

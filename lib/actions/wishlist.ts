@@ -6,7 +6,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { trackEvent } from "@/lib/recommendations/events";
 
 export type ToggleWishlistResult =
-  | { wishlisted: boolean }
+  /** `count`: the shopper's wishlist size afterwards (tab-bar badge). */
+  | { wishlisted: boolean; count: number }
   | { error: "UNAUTHENTICATED" };
 
 export async function toggleWishlist(
@@ -19,16 +20,18 @@ export async function toggleWishlist(
     where: { userId_productId: { userId: user.id, productId } },
   });
 
+  const count = () => prisma.wishlistItem.count({ where: { userId: user.id } });
+
   if (existing) {
     await prisma.wishlistItem.delete({ where: { id: existing.id } });
     revalidatePath("/account/wishlist");
-    return { wishlisted: false };
+    return { wishlisted: false, count: await count() };
   }
 
   await prisma.wishlistItem.create({ data: { userId: user.id, productId } });
   await trackEvent({ type: "WISHLIST_ADD", userId: user.id, productId });
   revalidatePath("/account/wishlist");
-  return { wishlisted: true };
+  return { wishlisted: true, count: await count() };
 }
 
 export async function removeFromWishlist(productId: string) {

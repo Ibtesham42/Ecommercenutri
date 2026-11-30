@@ -9,6 +9,7 @@ import { buildMetadata, breadcrumbSchema, itemListSchema, jsonLd } from "@/lib/s
 import { BannerStrip } from "@/components/storefront/banner-strip";
 import { BehaviorTracker } from "@/components/storefront/behavior-tracker";
 import { CatalogShell } from "@/components/storefront/catalog/catalog-shell";
+import { CategoryChips } from "@/components/storefront/catalog/category-chips";
 import { CatalogHeader } from "@/components/storefront/catalog/catalog-header";
 import { CATALOG_GRID_CLASS } from "@/lib/product-card";
 import { toCatalogQuery } from "@/lib/catalog-params";
@@ -118,6 +119,7 @@ export default async function CategoryPage({
             )}
           </CatalogHeader>
         }
+        categoryNav={<CategoryChips activeSlug={slug} />}
         total={result.total}
         page={result.page}
         pageCount={result.pageCount}

@@ -12,6 +12,8 @@ import { BannerStrip } from "@/components/storefront/banner-strip";
 import { RecommendedProducts } from "@/components/storefront/recommended-products";
 import { RecoClickArea } from "@/components/storefront/reco-click-area";
 import { HomeHero, type HeroSpotlight } from "@/components/storefront/home/home-hero";
+import { SpotlightBand } from "@/components/storefront/home/spotlight-band";
+import type { HeroSlideView } from "@/components/storefront/hero-slider";
 import { CategoryShowcase } from "@/components/storefront/home/category-showcase";
 import { HomeAiBanner } from "@/components/storefront/home/home-ai-banner";
 import { HomeWhyChooseUs } from "@/components/storefront/home/home-why-choose-us";
@@ -24,6 +26,7 @@ import {
   getFeaturedProducts,
   getBestSellers,
   getDealProducts,
+  type ProductCardData,
 } from "@/lib/queries/products";
 import { trending, productCombos } from "@/lib/recommendations/service";
 import { getCategories, getPublishedStories } from "@/lib/queries/catalog";
@@ -46,6 +49,10 @@ export const dynamic = "force-dynamic";
 /** A product rail with fewer items than this reads as broken (a lone card in
  *  an empty row), so data-driven rails below it are skipped. */
 const MIN_RAIL_ITEMS = 3;
+
+/** Extra candidates fetched for sections that drop products already shown
+ *  higher on the page, so they still fill their limit after de-duplication. */
+const DEDUPE_HEADROOM = 8;
 
 /** Best sellers show whole rows only (the grid's column count follows its
  *  container: 2 below @xl, 3 to @4xl, then 4). */
@@ -71,9 +78,9 @@ export default async function HomePage() {
     growth,
     heroReveal,
   ] = await Promise.all([
-    getFeaturedProducts(content.featured.limit ?? 8),
+    getFeaturedProducts((content.featured.limit ?? 8) + DEDUPE_HEADROOM),
     getBestSellers(content.bestSellers.limit ?? 8),
-    getDealProducts(content.deals.limit ?? 8),
+    getDealProducts((content.deals.limit ?? 8) + DEDUPE_HEADROOM),
     getCategories(),
     getPublishedStories(),
     getActiveHeroSlides(),
@@ -93,8 +100,29 @@ export default async function HomePage() {
     (s) => s.enabled && (s.key === "featured" || s.key === "bestSellers"),
   )?.key;
 
-  // Trending excludes what's already shown in featured/best-sellers above.
-  const shownIds = new Set([...featured, ...bestSellers].map((p) => p.id));
+  // One product, one appearance: walking the admin's section order, each
+  // product section drops what an earlier one already shows (best sellers,
+  // offers and favourites otherwise repeat the same jars). The data-driven
+  // offers rail just loses repeats (and hides below MIN_RAIL_ITEMS); the
+  // admin-curated favourites keep their full list rather than thin to a stub.
+  const productLists = {
+    bestSellers,
+    featured: featured.slice(0, content.featured.limit ?? 8),
+    deals: deals.slice(0, content.deals.limit ?? 8),
+  };
+  const candidates = { bestSellers, featured, deals };
+  const shownIds = new Set<string>();
+  for (const s of sectionOrder) {
+    if (!s.enabled || !(s.key in productLists)) continue;
+    const key = s.key as keyof typeof productLists;
+    const limit = productLists[key].length;
+    const unseen = candidates[key].filter((p) => !shownIds.has(p.id)).slice(0, limit);
+    const list: ProductCardData[] =
+      key === "featured" && unseen.length < MIN_RAIL_ITEMS ? productLists[key] : unseen;
+    productLists[key] = list;
+    for (const p of list) shownIds.add(p.id);
+  }
+  // Trending and "Picked for you" exclude everything shown above as well.
   const trendingFresh = trendingProducts.filter((p) => !shownIds.has(p.id));
 
   // Hero arch photo: the first in-stock best seller (then featured) product
@@ -139,6 +167,27 @@ export default async function HomePage() {
   const revealSide = heroSlides.some((s) => s.textAlign === "right") ? "left" : "right";
   // The legacy static hero block owns the page <h1> when an admin enables it.
   const heroBlockOn = sectionOrder.some((s) => s.key === "hero" && s.enabled);
+  const slideViews: HeroSlideView[] = heroSlides.map((s) => ({
+    id: s.id,
+    mediaType: s.mediaType,
+    videoUrl: s.videoUrl,
+    videoPoster: s.videoPoster,
+    videoQuality: s.videoQuality,
+    title: s.title,
+    subtitle: s.subtitle,
+    description: s.description,
+    desktopImage: s.desktopImage,
+    mobileImage: s.mobileImage,
+    ctaText: s.ctaText,
+    overlay: s.overlay,
+    buttonColor: s.buttonColor,
+    textAlign: s.textAlign,
+    href: heroSlideHref(s),
+  }));
+  // With the brand hero on, the Hero Slider would be a second hero repeating
+  // the same headline — its media becomes a compact spotlight band lower down.
+  const sliderAsSpotlight =
+    heroBlockOn && heroSlides.length > 0 && sectionOrder.some((s) => s.key === "heroSlider" && s.enabled);
 
   // Each homepage section keyed for the admin Section Builder. Content comes from
   // the editable defaults (lib/home-content.ts) merged with admin edits, so the
@@ -160,30 +209,14 @@ export default async function HomePage() {
     ),
 
     heroSlider: (() => {
-      if (heroSlides.length === 0) return null;
+      if (heroSlides.length === 0 || sliderAsSpotlight) return null;
       return (
         <EditorialHero
           content={content.hero}
-          headingAs={heroBlockOn ? "h2" : "h1"}
+          headingAs="h1"
           showPromises={!growth.trustEnabled}
           overlay={revealLive ? <HeroRevealOverlay settings={heroReveal} side={revealSide} /> : undefined}
-          slides={heroSlides.map((s) => ({
-            id: s.id,
-            mediaType: s.mediaType,
-            videoUrl: s.videoUrl,
-            videoPoster: s.videoPoster,
-            videoQuality: s.videoQuality,
-            title: s.title,
-            subtitle: s.subtitle,
-            description: s.description,
-            desktopImage: s.desktopImage,
-            mobileImage: s.mobileImage,
-            ctaText: s.ctaText,
-            overlay: s.overlay,
-            buttonColor: s.buttonColor,
-            textAlign: s.textAlign,
-            href: heroSlideHref(s),
-          }))}
+          slides={slideViews}
         />
       );
     })(),
@@ -212,7 +245,7 @@ export default async function HomePage() {
     ),
 
     featured:
-      featured.length > 0 ? (
+      productLists.featured.length > 0 ? (
         // Deeper-cream band: its own composition, so it never reads as a
         // second Best sellers grid — a browsable rail with the heading as a side
         // column on desktop.
@@ -228,7 +261,7 @@ export default async function HomePage() {
             />
             <Reveal className="min-w-0">
               <ProductRail
-                products={featured}
+                products={productLists.featured}
                 wishlistedIds={wishlistIds}
                 priorityCount={firstProductSectionKey === "featured" ? 2 : 0}
                 desktopColumns={3}
@@ -263,7 +296,7 @@ export default async function HomePage() {
       ) : null,
 
     deals:
-      deals.length >= MIN_RAIL_ITEMS ? (
+      productLists.deals.length >= MIN_RAIL_ITEMS ? (
         <section className="shop-container shop-section" data-plain>
           <SectionHeading
             title={content.deals.title}
@@ -272,7 +305,7 @@ export default async function HomePage() {
             ctaHref={content.deals.ctaHref}
           />
           <Reveal>
-            <ProductRail products={deals} wishlistedIds={wishlistIds} />
+            <ProductRail products={productLists.deals} wishlistedIds={wishlistIds} />
           </Reveal>
         </section>
       ) : null,
@@ -286,7 +319,8 @@ export default async function HomePage() {
       <RecommendedProducts
         title={content.recommended.title}
         subtitle={content.recommended.subtitle}
-        excludeProductIds={[...featured, ...bestSellers].map((p) => p.id)}
+        excludeProductIds={[...shownIds]}
+        layout="rail"
         className="shop-container shop-section"
       />
     ),
@@ -355,14 +389,19 @@ export default async function HomePage() {
       visible[0]?.key
     : null;
 
-  // The Spin & Win teaser follows the hero when one is shown (a promo strip
-  // above the brand hero reads as an ad, not a homepage); otherwise it keeps
-  // its place at the top.
+  // Promotions come after the shopper has met the range: Spin & Win follows
+  // Best sellers (else the hero, else the top of the page), and the slider
+  // spotlight follows the last product section. The homeTop banner stays under
+  // the brand hero, so the first screen is the brand, not a promotion.
   const heroKey = visible.find((s) => s.key === "hero" || s.key === "heroSlider")?.key;
-  const spinBand = <SpinEntryBand source="home" className="py-4 sm:py-6" />;
-  // The homeTop banner follows the same rule: under the brand hero when one is
-  // shown, so the first screen is the brand, not a promotion.
+  const spinAfterKey = visible.some((s) => s.key === "bestSellers") ? "bestSellers" : heroKey;
+  const spinBand = (
+    <SpinEntryBand source="home" className={spinAfterKey === heroKey ? "py-4 sm:py-6" : undefined} />
+  );
   const bannerNode = <BannerStrip position="homeTop" fullBleed className="py-6" />;
+  const spotlightNode = sliderAsSpotlight ? <SpotlightBand slides={slideViews} /> : null;
+  const productKeys = new Set<HomeSectionKey>(["bestSellers", "deals", "featured"]);
+  const spotlightAfterKey = visible.filter((s) => productKeys.has(s.key)).at(-1)?.key ?? heroKey;
 
   const showcaseNode = showcase.enabled ? (
     <Showcase3D items={showcase.items} />
@@ -384,7 +423,7 @@ export default async function HomePage() {
         <>
           {showcaseNode}
           {!heroKey && bannerNode}
-          {!heroKey && spinBand}
+          {!spinAfterKey && spinBand}
         </>
       )}
       {visible.map((s) => (
@@ -393,10 +432,11 @@ export default async function HomePage() {
           {/* Stories stay on top; the 3D showcase sits right below them. */}
           {s.key === "stories" && showcaseNode}
           {s.key === "stories" && !heroKey && bannerNode}
-          {s.key === "stories" && !heroKey && spinBand}
+          {s.key === "stories" && !spinAfterKey && spinBand}
           {s.key === trustAfterKey && <TrustSection />}
           {s.key === heroKey && bannerNode}
-          {s.key === heroKey && spinBand}
+          {s.key === spinAfterKey && spinBand}
+          {s.key === spotlightAfterKey && spotlightNode}
         </Fragment>
       ))}
     </>

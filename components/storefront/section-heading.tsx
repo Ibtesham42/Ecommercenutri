@@ -24,7 +24,7 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "mb-8 flex items-end justify-between gap-6 md:mb-10",
+        "mb-5 flex items-end justify-between gap-4 sm:mb-8 sm:gap-6 md:mb-10",
         aside && "lg:mb-0 lg:flex-col lg:items-start lg:justify-start lg:gap-5 lg:pt-1",
       )}
     >
@@ -32,14 +32,15 @@ export function SectionHeading({
         {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
         <h2 className="font-heading text-heading font-normal text-foreground">{title}</h2>
         {subtitle && (
-          <p className="mt-2 max-w-prose text-[15px] leading-relaxed text-muted-foreground">{subtitle}</p>
+          <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted-foreground sm:mt-2 sm:text-[15px]">{subtitle}</p>
         )}
       </div>
       {ctaHref && ctaLabel && (
         <Link
           href={ctaHref}
           className={cn(
-            "inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline",
+            // The section's way onward is an action, so it carries the brand ink.
+            "inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 transition-colors hover:underline",
             aside && "lg:underline lg:decoration-foreground/35 lg:underline-offset-[6px] lg:hover:decoration-current",
           )}
         >

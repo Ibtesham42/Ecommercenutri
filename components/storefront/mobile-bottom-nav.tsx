@@ -6,6 +6,8 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { Home, ShoppingBag, Search, User, Heart, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { hasOwnBottomBar } from "@/lib/bottom-nav";
+import { WISHLIST_CHANGE_EVENT } from "@/lib/wishlist-events";
 
 // Same lazy-load + idle-prewarm pattern as `mobile-search-trigger.tsx` (the
 // header's mobile search row) — opening search from either entry point reuses
@@ -49,8 +51,27 @@ function tabForPath(pathname: string): TabKey | null {
  * Hidden on product-detail, cart and checkout pages, which render their own
  * sticky action bar at the same screen edge (they would otherwise overlap).
  */
-export function MobileBottomNav({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
+export function MobileBottomNav({
+  isLoggedIn = false,
+  wishlistCount = 0,
+}: {
+  isLoggedIn?: boolean;
+  /** Saved products (signed-in shoppers) — badges the Wishlist tab when > 0. */
+  wishlistCount?: number;
+}) {
   const pathname = usePathname();
+  // Server count, then kept live by saves made on the page (absolute counts).
+  const [saved, setSaved] = useState(wishlistCount);
+  const [seenCount, setSeenCount] = useState(wishlistCount);
+  if (seenCount !== wishlistCount) {
+    setSeenCount(wishlistCount);
+    setSaved(wishlistCount);
+  }
+  useEffect(() => {
+    const onChange = (e: Event) => setSaved((e as CustomEvent<number>).detail);
+    window.addEventListener(WISHLIST_CHANGE_EVENT, onChange);
+    return () => window.removeEventListener(WISHLIST_CHANGE_EVENT, onChange);
+  }, []);
   const [searchOpen, setSearchOpen] = useState(false);
   // Optimistic selection: lights the tapped tab at once instead of waiting for
   // the next route to render. Always yields to the real route once it changes.
@@ -80,12 +101,7 @@ export function MobileBottomNav({ isLoggedIn = false }: { isLoggedIn?: boolean }
     return () => clearTimeout(t);
   }, [pending]);
 
-  const onProductDetail =
-    pathname.startsWith("/products/") && pathname !== "/products";
-  const onOwnBottomBar =
-    onProductDetail || pathname === "/cart" || pathname.startsWith("/checkout");
-
-  if (onOwnBottomBar) return null;
+  if (hasOwnBottomBar(pathname)) return null;
 
   const routeTab = tabForPath(pathname);
   const pendingTab = pending && pending.from === pathname ? pending.tab : null;
@@ -126,7 +142,15 @@ export function MobileBottomNav({ isLoggedIn = false }: { isLoggedIn?: boolean }
             <TabBody label="Search" icon={Search} active={active === "search"} />
           </button>
 
-          <Tab href="/account/wishlist" label="Wishlist" icon={Heart} active={active === "wishlist"} current={routeTab === "wishlist"} onClick={select("wishlist")} />
+          <Tab
+            href="/account/wishlist"
+            label="Wishlist"
+            icon={Heart}
+            badge={isLoggedIn ? saved : 0}
+            active={active === "wishlist"}
+            current={routeTab === "wishlist"}
+            onClick={select("wishlist")}
+          />
           <Tab
             href={isLoggedIn ? "/account" : "/login"}
             label="Account"
@@ -161,7 +185,17 @@ function tabClass(active: boolean) {
 
 /** Icon in a fixed 56×32 slot (capsule fades/grows in behind it, so nothing
  *  moves) + a label whose weight change can't shift layout (fixed line box). */
-function TabBody({ label, icon: Icon, active }: { label: string; icon: LucideIcon; active: boolean }) {
+function TabBody({
+  label,
+  icon: Icon,
+  active,
+  badge = 0,
+}: {
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
+  badge?: number;
+}) {
   return (
     <>
       <span className="relative flex h-8 w-14 items-center justify-center">
@@ -182,6 +216,14 @@ function TabBody({ label, icon: Icon, active }: { label: string; icon: LucideIco
             active ? "text-haldi dark:text-primary-foreground" : "group-hover:text-foreground",
           )}
         />
+        {badge > 0 && (
+          <span
+            aria-hidden
+            className="absolute -top-1 left-[calc(50%+0.25rem)] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-haldi px-1 text-[10px] leading-none font-bold tabular-nums text-haldi-foreground ring-2 ring-background"
+          >
+            {badge > 99 ? "99+" : badge}
+          </span>
+        )}
       </span>
       <span
         className={cn(
@@ -199,6 +241,7 @@ function Tab({
   href,
   label,
   icon,
+  badge = 0,
   active,
   current,
   onClick,
@@ -206,13 +249,20 @@ function Tab({
   href: string;
   label: string;
   icon: LucideIcon;
+  badge?: number;
   active: boolean;
   current: boolean;
   onClick: (e: React.MouseEvent) => void;
 }) {
   return (
-    <Link href={href} aria-current={current ? "page" : undefined} onClick={onClick} className={tabClass(active)}>
-      <TabBody label={label} icon={icon} active={active} />
+    <Link
+      href={href}
+      aria-current={current ? "page" : undefined}
+      aria-label={badge > 0 ? `${label}, ${badge} saved` : undefined}
+      onClick={onClick}
+      className={tabClass(active)}
+    >
+      <TabBody label={label} icon={icon} active={active} badge={badge} />
     </Link>
   );
 }

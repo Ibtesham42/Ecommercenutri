@@ -12,6 +12,7 @@ import { getGrowthSettings } from "@/lib/growth-settings";
 import { getPwaSettings } from "@/lib/pwa-settings";
 import { getCurrentUser } from "@/lib/auth";
 import { getNotifications, getUnreadCount } from "@/lib/queries/notifications";
+import { prisma } from "@/lib/prisma";
 import type { BellNotification } from "@/components/account/notification-bell";
 import type { CategoryNavNode } from "@/components/storefront/category-mega-menu";
 
@@ -25,11 +26,17 @@ export async function getChromeData() {
     getPwaSettings(),
   ]);
 
-  // Notification bell (signed-in users). Best-effort — never blocks the layout.
+  // Notification bell + wishlist tab count (signed-in users only).
   let notifications: BellNotification[] | undefined;
   let unreadCount = 0;
+  let wishlistCount = 0;
   if (user?.id) {
-    const [list, unread] = await Promise.all([getNotifications(user.id), getUnreadCount(user.id)]);
+    const [list, unread, saved] = await Promise.all([
+      getNotifications(user.id),
+      getUnreadCount(user.id),
+      prisma.wishlistItem.count({ where: { userId: user.id } }).catch(() => 0),
+    ]);
+    wishlistCount = saved;
     notifications = list.map((n) => ({
       id: n.id,
       title: n.title,
@@ -41,7 +48,7 @@ export async function getChromeData() {
     unreadCount = unread;
   }
 
-  return { settings, growth, categoryTree: toNavTree(categoryTree), user, notifications, unreadCount, pwa };
+  return { settings, growth, categoryTree: toNavTree(categoryTree), user, notifications, unreadCount, wishlistCount, pwa };
 }
 
 /** Nav shape with live counts. Categories (and subcategories) with no active
@@ -68,7 +75,7 @@ export type ChromeData = Awaited<ReturnType<typeof getChromeData>>;
  * prompt, welcome popup) are passed by the storefront layout as `extras`.
  */
 export function StorefrontChrome({
-  data: { settings, growth, categoryTree, user, notifications, unreadCount, pwa },
+  data: { settings, growth, categoryTree, user, notifications, unreadCount, wishlistCount, pwa },
   extras,
   children,
 }: {
@@ -115,7 +122,7 @@ export function StorefrontChrome({
       <div className="hidden lg:block">
         <WhatsAppButton number={settings.whatsapp} />
       </div>
-      <MobileBottomNav isLoggedIn={!!user} />
+      <MobileBottomNav isLoggedIn={!!user} wishlistCount={wishlistCount} />
       {extras}
     </div>
   );

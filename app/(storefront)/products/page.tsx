@@ -5,6 +5,7 @@ import { getWishlistProductIds } from "@/lib/queries/wishlist";
 import { ProductGrid, ProductRail } from "@/components/storefront/product-card";
 import { BannerStrip } from "@/components/storefront/banner-strip";
 import { CatalogShell } from "@/components/storefront/catalog/catalog-shell";
+import { CategoryChips } from "@/components/storefront/catalog/category-chips";
 import { CatalogHeader } from "@/components/storefront/catalog/catalog-header";
 import { CATALOG_GRID_CLASS } from "@/lib/product-card";
 import { toCatalogQuery } from "@/lib/catalog-params";
@@ -88,6 +89,7 @@ export default async function ProductsPage({
             }
           />
         }
+        categoryNav={<CategoryChips activeSlug={category ?? null} />}
         total={result.total}
         page={result.page}
         pageCount={result.pageCount}

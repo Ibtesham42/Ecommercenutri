@@ -96,7 +96,15 @@ tiny semi-implicit Euler integrator → hold → fade → loop).
   with a photo; its caption shows the live price. No spotlight → copy spans the band
   (the admin preview renders this way).
 - **Promotion order:** when a hero (`hero`/`heroSlider`) is shown, the `homeTop` banner
-  and the Spin & Win band render directly below it, never above the brand.
+  renders directly below it, never above the brand. Spin & Win follows Best sellers when
+  that section is visible (else the hero).
+- **Hero + Hero Slider both on:** the slider no longer renders as a second hero repeating
+  the same headline — its slides become `SpotlightBand` (portrait 3:4 tiles, uncropped
+  product videos; slide title/link used when set), placed after the last product section.
+- **No repeated products:** walking the admin order, `bestSellers` → `deals` → `featured`
+  each drop products an earlier section shows (fetched with `DEDUPE_HEADROOM` extra);
+  `deals` hides below 3, curated `featured` keeps its full list if de-duping leaves < 3.
+  Trending and "Picked for you" exclude everything shown.
 - **Testimonials render genuine reviews only** (`getHomeReviews` in
   `lib/queries/trust.ts`: approved, 4★+, comment ≥20 chars, verified purchases first,
   up to 6). Fewer than `MIN_HOME_REVIEWS` (3) → the section renders nothing. Stored

@@ -2,7 +2,14 @@
 
 _Last updated: 2026-11-30 · Auto-maintained. Update at the end of every milestone._
 
-## Latest: Mithila redesign — indigo/haldi/sindoor identity (2026-11-30, complete)
+## Latest: Mobile shopping UX refinement (2026-11-30, complete)
+
+De-duplicated homepage products, slider → spotlight band, Spin after Best sellers, category
+pill rail, PDP sticky bar on arrival, header search where the tab bar hides, wishlist tab
+count; detail in `CHANGELOG.md`. Verified: typecheck/lint/build (shared JS 103 kB), 72-load
+sweep (8 pages × 9 widths, 0 overflow/errors), signed-in journey on a local copy all pass.
+
+## Previous: Mithila redesign — indigo/haldi/sindoor identity (2026-11-30, complete)
 
 New storefront palette (indigo brand on rice-paper white, haldi/sindoor/leaf accents), Fraunces
 headings, new hero, category bento, product cards and Spin entry; detail in `CHANGELOG.md`.

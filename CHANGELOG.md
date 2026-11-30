@@ -3,6 +3,27 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [Mobile shopping UX refinement] — 2026-11-30
+
+Mobile-first usability pass on the Mithila identity. No schema, pricing, payment, order,
+stock, coupon or Spin logic changed.
+
+### Changed
+- **Homepage:** a product appears in one section only (best sellers → offers → favourites,
+  in admin order); with the brand hero on, the Hero Slider shows as an "In the spotlight"
+  band instead of a second hero; Spin & Win follows Best sellers; "Picked for you" is a rail;
+  tighter phone section rhythm + headings, indigo "View all".
+- **Categories:** compact phone bento (lead tile side-by-side) with press feedback; new
+  category pill rail (real photos) on `/products` and category pages below `lg`.
+- **Header:** search button on product/cart/checkout pages (where the tab bar hides), via
+  shared `lib/bottom-nav.ts`; cart badge sits on the icon.
+- **Product page:** sticky price/Add/Buy now bar whenever the buy box is off-screen
+  (including on arrival); phone breadcrumb drops the repeated product name.
+- **Wishlist:** optimistic heart, theme colour, "View" toast action; Wishlist tab shows the
+  saved count for signed-in shoppers (`toggleWishlist` returns the absolute count).
+- **Toasts:** "View cart" on add-to-cart; size no longer repeated when in the name.
+- **Search:** the AI restatement line shows only for sentence-like queries.
+
 ## [Mobile bottom navigation] — 2026-11-30
 
 ### Changed

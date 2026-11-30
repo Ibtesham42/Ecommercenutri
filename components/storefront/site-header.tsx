@@ -23,6 +23,7 @@ import { NotificationBell, type BellNotification } from "@/components/account/no
 import { SigninSpotlight } from "@/components/storefront/onboarding/signin-spotlight";
 import { useInstallApp, type InstallCopy } from "@/components/storefront/install-app";
 import { PWA_DEFAULTS } from "@/lib/pwa-config";
+import { hasOwnBottomBar } from "@/lib/bottom-nav";
 import { siteConfig } from "@/config/site";
 
 /** Inline nav after "Shop" (tablet + desktop). Collections join from xl. */
@@ -101,7 +102,8 @@ export function SiteHeader({
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
       {/* ----------------------------------------------------------- phone -- */}
-      {/* Menu · centred logo · cart. Search lives in the bottom tab bar. */}
+      {/* Menu · centred logo · cart. Search lives in the bottom tab bar; where
+          that bar steps aside (product, cart, checkout) search joins the cart. */}
       <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-1.5 min-[375px]:px-2 md:hidden">
         <div className="flex items-center">
           <Sheet open={open} onOpenChange={setOpen}>
@@ -252,6 +254,7 @@ export function SiteHeader({
         />
 
         <div className="flex items-center justify-end">
+          {hasOwnBottomBar(pathname) && <MobileSearchTrigger variant="icon" className={iconBtn} />}
           <Link href="/cart" className={iconBtn} aria-label="Cart">
             <CartIcon />
           </Link>
