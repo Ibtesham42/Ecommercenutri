@@ -60,8 +60,12 @@ export function jsonLd(data: Record<string, unknown>) {
   };
 }
 
-/** Organization schema for brand knowledge-panel eligibility. */
-export function organizationSchema() {
+/**
+ * Organization schema for brand knowledge-panel eligibility. `sameAs` = the
+ * store's own configured profile links (Admin → About page → Social links);
+ * omitted when none are set — never the code's placeholder handles.
+ */
+export function organizationSchema(sameAs: string[] = []) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -78,7 +82,7 @@ export function organizationSchema() {
       areaServed: "IN",
       availableLanguage: ["en", "hi"],
     },
-    sameAs: Object.values(siteConfig.social),
+    ...(sameAs.length ? { sameAs } : {}),
   };
 }
 

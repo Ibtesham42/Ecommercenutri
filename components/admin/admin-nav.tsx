@@ -37,8 +37,7 @@ import {
   Rocket,
   Settings,
   Menu,
-  GraduationCap,
-} from "lucide-react";
+  GraduationCap, BookHeart } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -76,6 +75,7 @@ const nav: NavItem[] = [
   { href: "/admin/homepage", label: "Homepage", icon: LayoutTemplate, permission: "appearance" },
   { href: "/admin/banners", label: "Banners", icon: Images, permission: "appearance" },
   { href: "/admin/blog", label: "Blog", icon: Newspaper, permission: "appearance" },
+  { href: "/admin/about", label: "About Page", icon: BookHeart, permission: "appearance" },
   { href: "/admin/legal", label: "Legal Pages", icon: ScrollText, permission: "appearance" },
   { href: "/admin/appearance", label: "Appearance", icon: Palette, permission: "appearance" },
   { href: "/admin/seo", label: "SEO & Social Share", icon: Search, permission: "appearance" },

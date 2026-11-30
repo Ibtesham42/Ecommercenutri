@@ -348,14 +348,12 @@ export function SeoManager({
 
           {tab === "links" && (
             <Row>
-              <Field label="Instagram"><Input value={form.instagram} onChange={(e) => set("instagram", e.target.value)} placeholder="https://instagram.com/…" /></Field>
-              <Field label="Facebook"><Input value={form.facebook} onChange={(e) => set("facebook", e.target.value)} /></Field>
-              <Field label="YouTube"><Input value={form.youtube} onChange={(e) => set("youtube", e.target.value)} /></Field>
-              <Field label="X (Twitter)"><Input value={form.twitter} onChange={(e) => set("twitter", e.target.value)} /></Field>
-              <Field label="LinkedIn"><Input value={form.linkedin} onChange={(e) => set("linkedin", e.target.value)} /></Field>
-              <Field label="Pinterest"><Input value={form.pinterest} onChange={(e) => set("pinterest", e.target.value)} /></Field>
-              <Field label="WhatsApp"><Input value={form.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} placeholder="+91…" /></Field>
-              <Field label="Telegram"><Input value={form.telegram} onChange={(e) => set("telegram", e.target.value)} /></Field>
+              <p className="text-sm text-muted-foreground sm:col-span-2">
+                Instagram, Facebook, YouTube, LinkedIn and other profile links are managed in{" "}
+                <a href="/admin/about" className="font-medium text-primary underline underline-offset-4">About page → Social</a>
+                {" "}— they feed the footer, the About page and your search-engine profile data.
+              </p>
+              <Field label="WhatsApp number"><Input value={form.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} placeholder="+91…" /></Field>
             </Row>
           )}
         </div>

@@ -172,12 +172,46 @@ tiny semi-implicit Euler integrator → hold → fade → loop).
 - `/track` — public guest order tracking: `trackOrder(orderNumber, email)` matches the
   checkout email, returns a trimmed DTO + status timeline (no auth).
 - `/support` — help hub. Footer "Track Order" points at `/track`.
-- `/about` — heritage story; copy is the brand's own wording (`Workflow/` brand docs), no
-  invented history/sourcing/claims. Imagery is live data via `lib/queries/about.ts`
-  (`getAboutStory`): the best-selling makhana product's first two gallery photos (later
-  slots are often label/FSSAI shots), journal posts tagged "Makhana" + a recipe post for the
-  pond → pop → kitchen steps, and in-stock products *named* makhana. Any missing piece is
-  dropped, never faked. `getBrandPhoto()` also feeds the desktop sign-in panel.
+- `/about` — CMS-managed brand story (see **About page CMS** below). Automatic imagery is
+  live data via `lib/queries/about.ts` (`getAboutStory`): the best-selling makhana
+  product's first two gallery photos (later slots are often label/FSSAI shots), journal
+  posts tagged "Makhana" + a recipe post for the pond → pop → kitchen steps, and in-stock
+  products *named* makhana. Any missing piece is dropped, never faked. `getBrandPhoto()`
+  also feeds the desktop sign-in panel.
+
+## About page CMS + social links
+
+**Admin** `/admin/about` (`guardSection("appearance")`; actions
+`lib/actions/admin/about.ts`, all `requirePermission("appearance")`). Catalog
+`lib/about-content.ts` (client-safe single source: section registry, defaults = the
+brand's approved copy, Zod schema, readiness rules); view
+`components/storefront/about/about-view.tsx` renders both the live page and the preview.
+
+- **Storage — no migration.** Rows in the existing section-CMS table `HomeSection` under
+  keys the homepage registry never uses: `page:about` = `{ published, publishedAt, draft,
+  draftSavedAt }` (ISO strings — cache-safe) and `site:social-links` = `{ links }`. The
+  homepage reader excludes `page:`/`site:` keys. Writes invalidate the `home` cache tag.
+- **Draft → preview → publish.** Save draft never touches `/about`; `/about/preview`
+  (admin-only, 404 for anyone else, noindex) renders the draft with placeholders; Publish
+  copies the editor content to `published` and clears the draft; Discard drops the draft.
+- **Sections** (hero fixed first): story, mithila, founder, team, mission, philosophy,
+  quality, gallery, social, pantry, products, cta — reorder + on/off. Owner-only content
+  (founder message, team, mission/vision, behind-the-brand photos) starts EMPTY and an
+  enabled section stays off the live page until filled (`sectionBlocker`); a team profile
+  is public only with a name + visible. Nothing about real people is invented.
+- **Images** go through `ImageUploadField` (direct signed Cloudinary upload, folder
+  `about`); alt text required for hero/Mithila/gallery photos, defaulted from the name for
+  portraits. Text is plain (blank line = paragraph) — no HTML stored or rendered. Links:
+  `/path`, `#anchor` or `https://` only.
+- **Social links** (`lib/social-links.ts`, editor in the About page's Social tab) are the
+  single place profiles are managed: platform, display name, URL (https + platform host
+  checked), on/off, order. Saved live; standard platforms are mirrored into
+  `StoreSetting.instagram/facebook/youtube/twitter` + `seo.linkedin/pinterest/telegram` so
+  existing readers stay in step; Appearance and SEO → Links now point here and no longer
+  write those fields. Until first saved, the list is seeded from those saved fields (never
+  `siteConfig.social` placeholders). Consumers: footer icons (WhatsApp excluded — the
+  contact block has it), the About "Follow our journey" section (Instagram card + chips),
+  and `organizationSchema(sameAs)` in the root layout and About page.
 
 ## Stories
 

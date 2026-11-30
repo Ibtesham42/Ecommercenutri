@@ -3,6 +3,36 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [About page CMS, team profiles & social links] — 2026-11-30
+
+No schema change or migration; no production data touched.
+
+### Added
+- **Admin → About page** (`/admin/about`): edit every section's copy, hero and Mithila
+  photos, founder message, team profiles (photo, name, designation, description, order,
+  show/hide, add more), mission & vision, philosophy, quality steps, behind-the-brand
+  photos, closing CTA; reorder and switch sections; **Save draft → Preview → Publish** and
+  Discard. Admin-only `/about/preview` shows the draft with placeholders.
+- **Social links manager**: platform, display name, validated URL, on/off, order — one
+  place for the footer, the About page and search-engine profile data.
+- About page sections: Why we exist, Founder message, Meet the team (Mithila arch
+  portraits), Mission & vision, Behind the brand, Follow our journey (Instagram card).
+- Team profiles supplied by the owner — Khalid Reza (CEO), Ibtesham Akhtar (CTO),
+  Iftekhar Alam (Founder & CSO) — as default content with cropped 4:5 portraits in
+  `public/team/` (editable/replaceable in the admin).
+- Mission, vision and "What guides us" (the eight core brand ideas), a richer "Why we
+  exist" story and two more quality steps — all written from the `Workflow/` brand docs.
+
+### Changed
+- `/about` renders the published CMS content; defaults are the existing approved copy.
+  Founder, team, mission and photo sections stay hidden until the owner adds real content.
+- Footer social icons come from the managed list (adds LinkedIn etc. when enabled).
+- Appearance and SEO → Links no longer edit profile URLs (pointer to the new manager).
+
+### Fixed
+- Organization structured data listed placeholder handles (`instagram.com/nutriyet`…)
+  instead of the store's saved profiles.
+
 ## [Admin brand theme & Marketing Hub consent] — 2026-11-30
 
 No schema, pricing, coupon, order, payment or auth changes; nothing sent to customers.

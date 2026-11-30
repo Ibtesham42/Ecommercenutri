@@ -93,6 +93,8 @@ export type HomeSectionOrderItem = { key: HomeSectionKey; enabled: boolean };
 const readHomeSectionRows = cachedQuery(
   () =>
     prisma.homeSection.findMany({
+      // Other pages' CMS rows share this table ("page:about", "site:social-links").
+      where: { NOT: [{ key: { startsWith: "page:" } }, { key: { startsWith: "site:" } }] },
       orderBy: { sortOrder: "asc" },
       select: { key: true, enabled: true, content: true },
     }),

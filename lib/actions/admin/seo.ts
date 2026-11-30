@@ -36,6 +36,12 @@ export async function updateSeoSettings(input: unknown): Promise<AdminResult> {
   }
   const d = parsed.data;
 
+  // Profile links are owned by Admin → About page → Social links (which keeps
+  // the columns + blob keys in sync); keep whatever is stored.
+  const current = await prisma.storeSetting.findUnique({ where: { id: "singleton" }, select: { seo: true } });
+  const prev = (current?.seo ?? {}) as Record<string, unknown>;
+  const kept = (k: string) => (typeof prev[k] === "string" ? (prev[k] as string) : undefined);
+
   const blob: SeoBlob = {
     brandName: d.brandName,
     shortName: d.shortName,
@@ -57,9 +63,9 @@ export async function updateSeoSettings(input: unknown): Promise<AdminResult> {
     shareTitle: d.shareTitle,
     shareDescription: d.shareDescription,
     shareImage: d.shareImage,
-    linkedin: d.linkedin,
-    pinterest: d.pinterest,
-    telegram: d.telegram,
+    linkedin: kept("linkedin"),
+    pinterest: kept("pinterest"),
+    telegram: kept("telegram"),
     googleVerification: d.googleVerification,
     bingVerification: d.bingVerification,
     pinterestVerification: d.pinterestVerification,
@@ -77,10 +83,6 @@ export async function updateSeoSettings(input: unknown): Promise<AdminResult> {
     metaDescription: d.metaDescription || null,
     ogImage: d.ogImage || null,
     favicon: d.favicon || null,
-    instagram: d.instagram || null,
-    facebook: d.facebook || null,
-    youtube: d.youtube || null,
-    twitter: d.twitter || null,
     whatsapp: d.whatsapp || null,
     seo: compactBlob(blob),
   };

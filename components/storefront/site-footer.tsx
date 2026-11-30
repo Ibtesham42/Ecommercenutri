@@ -6,10 +6,12 @@ import { FooterSection } from "@/components/storefront/footer-section";
 import { FooterInstallLink } from "@/components/storefront/footer-install-link";
 import { PaymentMarks } from "@/components/storefront/payment-marks";
 import { KachniRule } from "@/components/storefront/mithila-fish";
-import { InstagramIcon, FacebookIcon, YoutubeIcon } from "@/components/storefront/social-icons";
+import { SocialIcon } from "@/components/storefront/social-icons";
 import { siteConfig } from "@/config/site";
 import { getStoreSettings } from "@/lib/queries/settings";
 import { getPwaSettings } from "@/lib/pwa-settings";
+import { getSocialLinks } from "@/lib/queries/about-cms";
+import { socialLabel } from "@/lib/social-links";
 
 /** Brand statement — from the Nutriyet brand documents (no product claims). */
 const BRAND_LINE =
@@ -66,13 +68,11 @@ const socialClass =
   "grid size-11 place-items-center rounded-full border border-surface-deep-foreground/20 text-surface-deep-foreground/80 transition-colors hover:border-surface-deep-foreground/60 hover:text-surface-deep-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold/60";
 
 export async function SiteFooter() {
-  const [store, pwa] = await Promise.all([getStoreSettings(), getPwaSettings()]);
+  const [store, pwa, links] = await Promise.all([getStoreSettings(), getPwaSettings(), getSocialLinks()]);
   const waDigits = store.whatsapp?.replace(/[^\d]/g, "");
-  const socials = [
-    { href: store.instagram, label: "Instagram", Icon: InstagramIcon },
-    { href: store.facebook, label: "Facebook", Icon: FacebookIcon },
-    { href: store.youtube, label: "YouTube", Icon: YoutubeIcon },
-  ].filter((s) => s.href);
+  // Admin → About page → Social links (enabled only). WhatsApp has its own
+  // "Chat with us" line in the contact block, so it isn't repeated as an icon.
+  const socials = links.filter((l) => l.platform !== "whatsapp");
 
   return (
     <footer
@@ -118,10 +118,17 @@ export async function SiteFooter() {
               </div>
             )}
             {socials.length > 0 && (
-              <div className="flex items-center gap-2.5">
-                {socials.map(({ href, label, Icon }) => (
-                  <a key={label} href={href!} aria-label={label} className={socialClass}>
-                    <Icon className="size-[18px]" />
+              <div className="flex flex-wrap items-center gap-2.5">
+                {socials.map((l) => (
+                  <a
+                    key={l.id}
+                    href={l.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${socialLabel(l)} (opens in a new tab)`}
+                    className={socialClass}
+                  >
+                    <SocialIcon platform={l.platform} className="size-[18px]" />
                   </a>
                 ))}
               </div>

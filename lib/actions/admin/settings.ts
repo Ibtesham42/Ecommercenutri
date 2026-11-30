@@ -95,10 +95,8 @@ export async function updateStoreSettings(input: unknown): Promise<AdminResult> 
     address: d.address || null,
     businessHours: d.businessHours || null,
     mapsEmbedUrl: d.mapsEmbedUrl || null,
-    instagram: d.instagram || null,
-    facebook: d.facebook || null,
-    twitter: d.twitter || null,
-    youtube: d.youtube || null,
+    // instagram / facebook / twitter / youtube are written only by
+    // Admin → About page → Social links (saveSocialLinks), never from here.
     metaTitle: d.metaTitle || null,
     metaDescription: d.metaDescription || null,
     ogImage: d.ogImage || null,

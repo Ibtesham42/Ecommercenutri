@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller, type Control } from "react-hook-form";
@@ -38,10 +39,6 @@ export type AppearanceValues = {
   address: string;
   businessHours: string;
   mapsEmbedUrl: string;
-  instagram: string;
-  facebook: string;
-  twitter: string;
-  youtube: string;
   metaTitle: string;
   metaDescription: string;
   ogImage: string;
@@ -330,24 +327,13 @@ export function AppearanceForm({
       </Section>
 
       <Section title="Social links" icon={Share2}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="instagram">Instagram URL</Label>
-            <Input id="instagram" {...register("instagram")} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="facebook">Facebook URL</Label>
-            <Input id="facebook" {...register("facebook")} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="twitter">Twitter/X URL</Label>
-            <Input id="twitter" {...register("twitter")} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="youtube">YouTube URL</Label>
-            <Input id="youtube" {...register("youtube")} />
-          </div>
-        </div>
+        <p className="text-sm text-muted-foreground">
+          Instagram, Facebook, YouTube and your other profiles are managed in one place:{" "}
+          <Link href="/admin/about" className="font-medium text-primary underline underline-offset-4">
+            About page → Social
+          </Link>
+          . You can switch links on or off and add new platforms there.
+        </p>
       </Section>
 
       <Section title="SEO defaults" icon={Search}>

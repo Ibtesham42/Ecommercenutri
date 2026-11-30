@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { organizationSchema, websiteSchema, jsonLd } from "@/lib/seo";
 import { siteConfig } from "@/config/site";
 import { getStoreSettings } from "@/lib/queries/settings";
+import { getSocialLinks } from "@/lib/queries/about-cms";
 import { getSeoSettings } from "@/lib/seo-settings";
 import { cldFavicon } from "@/lib/cld";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -135,15 +136,17 @@ export async function generateViewport(): Promise<Viewport> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Profile links for structured data (cached; [] on any failure).
+  const profiles = (await getSocialLinks()).filter((l) => l.platform !== "whatsapp").map((l) => l.url);
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={jsonLd(organizationSchema())}
+          dangerouslySetInnerHTML={jsonLd(organizationSchema(profiles))}
         />
         <script
           type="application/ld+json"

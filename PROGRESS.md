@@ -2,7 +2,14 @@
 
 _Last updated: 2026-11-30 · Auto-maintained. Update at the end of every milestone._
 
-## Latest: Admin brand theme + Marketing Hub consent & insight (2026-11-30, awaiting approval)
+## Latest: About page CMS, team profiles & social links (2026-11-30, awaiting approval)
+
+`/admin/about` editor (draft → preview → publish, section order/visibility, team, photos,
+founder message, mission/vision) + one social-links manager feeding footer, About page and
+structured data; no migration (rows in `HomeSection`). Owner to supply: founder message,
+team names/photos/bios, mission & vision, behind-the-scenes photos, verified social URLs.
+
+## Previous: Admin brand theme + Marketing Hub consent & insight (2026-11-30, complete)
 
 Full admin audit (66 routes × 3 widths), admin on brand tokens, unsubscribe/consent
 enforcement, honest Marketing Hub metrics + health panel, segment refinements, email
