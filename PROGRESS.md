@@ -2,7 +2,14 @@
 
 _Last updated: 2026-11-30 · Auto-maintained. Update at the end of every milestone._
 
-## Latest: Journal editorial redesign (2026-11-30, complete)
+## Latest: Admin brand theme + Marketing Hub consent & insight (2026-11-30, awaiting approval)
+
+Full admin audit (66 routes × 3 widths), admin on brand tokens, unsubscribe/consent
+enforcement, honest Marketing Hub metrics + health panel, segment refinements, email
+preview, rebranded emails; detail in `CHANGELOG.md`. Owner actions pending: live popup copy,
+email provider status, consent policy for existing customers.
+
+## Previous: Journal editorial redesign (2026-11-30, complete)
 
 Journal index + article pages rebuilt as an editorial publication on the real posts (topics
 = tags, search incl. article text, recipe blocks, prev/next); scheduled-post visibility bug

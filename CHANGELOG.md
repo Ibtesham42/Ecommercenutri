@@ -3,6 +3,30 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [Admin brand theme & Marketing Hub consent] — 2026-11-30
+
+No schema, pricing, coupon, order, payment or auth changes; nothing sent to customers.
+
+### Added
+- **Unsubscribe & consent:** signed unsubscribe link + RFC 8058 one-click headers on every
+  campaign/automation email; public `/unsubscribe` confirm page + `POST
+  /api/marketing/unsubscribe`; unsubscribed addresses (existing `NewsletterSubscriber
+  .unsubscribedAt`) are skipped by campaigns and automations.
+- **Marketing health** panel: channel readiness, reachable customers, subscribers,
+  unsubscribes, popup claims/views, coupon-order share, repeat-purchase rate, automation
+  outcomes (real counts; untracked metrics labelled).
+- **Segment refinements:** first-time / repeat / high-value customers; new sign-ups /
+  never ordered (JSON config, no migration). **Preview email** in Compose.
+
+### Changed
+- Admin uses the Mithila brand tokens (indigo actions, haldi markers, rice-paper ground).
+- All emails rebranded (indigo header, gold rule); campaign template rebuilt with a footer
+  (address, contact, unsubscribe). Popup subtitle default no longer claims "thousands".
+
+### Fixed
+- Campaign "Delivered" counted keyless console stubs as delivered.
+- Admin customer page overflowed horizontally on phones.
+
 ## [Journal editorial redesign] — 2026-11-30
 
 ### Changed

@@ -1,5 +1,5 @@
 import "server-only";
-import type { Prisma, CampaignStatus, CampaignChannel } from "@prisma/client";
+import type { Prisma, CampaignStatus, CampaignChannel, OrderStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ensureBuiltInTemplates } from "@/lib/marketing/templates";
 import { isConfigured } from "@/lib/env";
@@ -125,4 +125,77 @@ export async function getComposeData() {
     prisma.campaignTemplate.findMany({ orderBy: [{ isBuiltIn: "desc" }, { name: "asc" }] }),
   ]);
   return { products, coupons, categories, segments, templates, channelConfig: getChannelConfig() };
+}
+
+const DAY = 86_400_000;
+const LIVE_ORDER = { notIn: ["CANCELLED", "REFUNDED", "RETURNED"] as OrderStatus[] };
+
+/**
+ * Real, verifiable marketing-health figures for the Hub overview — every value is
+ * a count over existing rows (no estimates). Metrics that need data we don't
+ * collect (provider bounces/confirmed delivery) are NOT computed here; the page
+ * labels them "not tracked" instead of inventing them.
+ */
+export async function getMarketingHealth() {
+  const since30 = new Date(Date.now() - 30 * DAY);
+  const [
+    subsActive,
+    subsNew30,
+    unsubscribed,
+    customersWithEmail,
+    suppressedCustomers,
+    popupViews,
+    popupConverts,
+    orders30,
+    couponOrders30,
+    buyerGroups,
+    autoGroups,
+  ] = await Promise.all([
+    prisma.newsletterSubscriber.count({ where: { unsubscribedAt: null } }),
+    prisma.newsletterSubscriber.count({ where: { unsubscribedAt: null, createdAt: { gte: since30 } } }),
+    prisma.newsletterSubscriber.count({ where: { unsubscribedAt: { not: null } } }),
+    prisma.user.count({ where: { role: "USER", isActive: true, email: { not: "" } } }),
+    prisma.$queryRaw<{ n: bigint }[]>`
+      SELECT COUNT(*)::bigint AS n FROM "User" u
+      JOIN "NewsletterSubscriber" s ON lower(s.email) = lower(u.email)
+      WHERE u.role = 'USER' AND u."isActive" = true AND s."unsubscribedAt" IS NOT NULL`,
+    prisma.userEvent.count({ where: { type: "POPUP_VIEW", createdAt: { gte: since30 } } }),
+    prisma.userEvent.count({ where: { type: "POPUP_CONVERT", createdAt: { gte: since30 } } }),
+    prisma.order.count({ where: { createdAt: { gte: since30 }, status: LIVE_ORDER } }),
+    prisma.order.count({ where: { createdAt: { gte: since30 }, status: LIVE_ORDER, couponCode: { not: null } } }),
+    prisma.order.groupBy({ by: ["userId"], where: { status: LIVE_ORDER }, _count: { _all: true } }),
+    prisma.automationLog.groupBy({ by: ["status"], where: { createdAt: { gte: since30 } }, _count: { _all: true } }),
+  ]);
+
+  const buyers = buyerGroups.length;
+  const repeatBuyers = buyerGroups.filter((g) => g._count._all >= 2).length;
+  const auto = Object.fromEntries(autoGroups.map((g) => [g.status, g._count._all])) as Record<string, number>;
+
+  return {
+    channels: {
+      email: isConfigured.email(),
+      push: isConfigured.webPush(),
+      whatsapp: isConfigured.whatsapp(),
+      sms: isConfigured.sms(),
+    },
+    audience: {
+      subscribersActive: subsActive,
+      subscribersNew30: subsNew30,
+      unsubscribed,
+      customersReachable: Math.max(0, customersWithEmail - Number(suppressedCustomers[0]?.n ?? 0)),
+    },
+    conversion: {
+      popupViews30: popupViews,
+      popupConverts30: popupConverts,
+      orders30,
+      couponOrders30,
+      buyers,
+      repeatBuyers,
+    },
+    automations30: {
+      sent: auto.SENT ?? 0,
+      partial: auto.PARTIAL ?? 0,
+      failed: auto.FAILED ?? 0,
+    },
+  };
 }

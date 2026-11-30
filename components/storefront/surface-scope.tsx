@@ -9,13 +9,13 @@ import { useEffect } from "react";
  * wrapper — so without this they'd render in the admin/root palette. Removed on
  * unmount, so client navigation to account/auth/admin drops back to root tokens.
  */
-export function SurfaceScope() {
+export function SurfaceScope({ surface = "shop" }: { surface?: "shop" | "admin" }) {
   useEffect(() => {
     const html = document.documentElement;
-    html.dataset.surface = "shop";
+    html.dataset.surface = surface;
     return () => {
-      delete html.dataset.surface;
+      if (html.dataset.surface === surface) delete html.dataset.surface;
     };
-  }, []);
+  }, [surface]);
   return null;
 }

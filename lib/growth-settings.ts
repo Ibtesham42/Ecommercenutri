@@ -32,7 +32,8 @@ export const GROWTH_DEFAULTS: GrowthSettings = {
   couponCode: "WELCOME20",
   couponPercent: 20,
   popupTitle: "Welcome to Nutriyet",
-  popupSubtitle: "Unlock your welcome perks — join thousands eating better.",
+  // No customer-count claims here: say what the shopper gets, not how many others did.
+  popupSubtitle: "A little taste of Mithila, delivered to your door.",
   stickyText: "Get 20% OFF your first order • Take your FREE AI Health Assessment",
 };
 

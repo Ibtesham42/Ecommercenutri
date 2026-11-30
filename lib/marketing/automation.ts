@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { notify } from "@/lib/notifications";
 import { sendEmail } from "@/lib/email";
 import { marketingEmail } from "@/lib/emails";
+import { isSuppressed, unsubscribeHeaders, unsubscribeUrl } from "./consent";
 import { isConfigured } from "@/lib/env";
 import { CHANNEL_LABEL } from "./channels";
 import { sendPush, sendWhatsApp, sendSMS, type ChannelMessage } from "./providers";
@@ -313,8 +314,16 @@ export async function deliverToOne(spec: MessageSpec, c: OneRecipient): Promise<
           outcomes.push({ channel, status: "SKIPPED", reason: "Recipient has no email address." });
           break;
         }
+        if (await isSuppressed(c.email)) {
+          outcomes.push({ channel, status: "SKIPPED", reason: "Recipient unsubscribed from marketing emails." });
+          break;
+        }
         try {
-          const res = await sendEmail({ to: c.email, ...marketingEmail({ ...msg, name: c.name }) });
+          const res = await sendEmail({
+            to: c.email,
+            headers: unsubscribeHeaders(c.email),
+            ...marketingEmail({ ...msg, name: c.name, unsubscribeUrl: unsubscribeUrl(c.email) }),
+          });
           outcomes.push(
             res.stubbed
               ? {

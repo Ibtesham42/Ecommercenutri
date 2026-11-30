@@ -13,20 +13,21 @@ function shell(opts: {
   const { heading, intro, ctaLabel, ctaUrl, outro } = opts;
   return `<!doctype html>
 <html>
-  <body style="margin:0;background:#f4f7f6;font-family:Arial,Helvetica,sans-serif;color:#172b26">
+  <body style="margin:0;background:#f6f1e7;font-family:Arial,Helvetica,sans-serif;color:#141c32">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 0">
       <tr><td align="center">
-        <table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2ece8">
-          <tr><td style="background:#00835b;padding:20px 28px">
+        <table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e7e1d3">
+          <tr><td style="background:#253776;padding:20px 28px">
             <!--NUTRIYET_BRAND-->
           </td></tr>
+          <tr><td style="height:3px;background:#c99a3f;line-height:3px;font-size:0">&nbsp;</td></tr>
           <tr><td style="padding:28px">
-            <h1 style="margin:0 0 12px;font-size:20px;color:#10241f">${heading}</h1>
-            <p style="margin:0 0 20px;font-size:14px;line-height:22px;color:#475851">${intro}</p>
-            <a href="${ctaUrl}" style="display:inline-block;background:#00835b;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-size:14px;font-weight:600">${ctaLabel}</a>
-            <p style="margin:20px 0 0;font-size:12px;line-height:20px;color:#899791">${outro ?? "If the button doesn't work, copy and paste this link into your browser:"}<br><a href="${ctaUrl}" style="color:#00835b;word-break:break-all">${ctaUrl}</a></p>
+            <h1 style="margin:0 0 12px;font-size:20px;color:#141c32">${heading}</h1>
+            <p style="margin:0 0 20px;font-size:14px;line-height:22px;color:#4a5068">${intro}</p>
+            <a href="${ctaUrl}" style="display:inline-block;background:#253776;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-size:14px;font-weight:600">${ctaLabel}</a>
+            <p style="margin:20px 0 0;font-size:12px;line-height:20px;color:#7d8196">${outro ?? "If the button doesn't work, copy and paste this link into your browser:"}<br><a href="${ctaUrl}" style="color:#253776;word-break:break-all">${ctaUrl}</a></p>
           </td></tr>
-          <tr><td style="padding:18px 28px;border-top:1px solid #eef3f1;font-size:12px;color:#99a7a1">
+          <tr><td style="padding:18px 28px;border-top:1px solid #efe9dc;font-size:12px;color:#7d8196">
             © ${new Date().getFullYear()} ${siteConfig.name} · ${siteConfig.contact.email}
           </td></tr>
         </table>
@@ -95,30 +96,30 @@ export function b2bAdminAlertEmail(d: {
   const table = rows
     .map(
       ([k, v]) =>
-        `<tr><td style="padding:6px 12px;font-size:13px;color:#899791;width:130px">${k}</td>` +
-        `<td style="padding:6px 12px;font-size:13px;color:#172b26;font-weight:600">${esc(v)}</td></tr>`,
+        `<tr><td style="padding:6px 12px;font-size:13px;color:#7d8196;width:130px">${k}</td>` +
+        `<td style="padding:6px 12px;font-size:13px;color:#141c32;font-weight:600">${esc(v)}</td></tr>`,
     )
     .join("");
   return {
     subject: `New B2B inquiry — ${d.purpose} (${d.businessType})`,
-    html: `<!doctype html><html><body style="margin:0;background:#f4f7f6;font-family:Arial,Helvetica,sans-serif;color:#172b26">
+    html: `<!doctype html><html><body style="margin:0;background:#f6f1e7;font-family:Arial,Helvetica,sans-serif;color:#141c32">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 0"><tr><td align="center">
-        <table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e2ece8">
-          <tr><td style="background:#00835b;padding:20px 28px"><!--NUTRIYET_BRAND--></td></tr>
+        <table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e7e1d3">
+          <tr><td style="background:#253776;padding:20px 28px"><!--NUTRIYET_BRAND--></td></tr>
           <tr><td style="padding:24px 28px">
-            <h1 style="margin:0 0 6px;font-size:18px;color:#10241f">New B2B business inquiry</h1>
-            <p style="margin:0 0 16px;font-size:13px;color:#475851">A new wholesale/business inquiry was submitted.</p>
-            <table role="presentation" width="100%" style="border:1px solid #eef3f1;border-radius:10px;border-collapse:separate;overflow:hidden">${table}</table>
-            <p style="margin:16px 0 6px;font-size:13px;color:#899791">Message</p>
-            <p style="margin:0;font-size:13px;line-height:20px;color:#172b26;white-space:pre-wrap">${esc(d.message)}</p>
+            <h1 style="margin:0 0 6px;font-size:18px;color:#141c32">New B2B business inquiry</h1>
+            <p style="margin:0 0 16px;font-size:13px;color:#4a5068">A new wholesale/business inquiry was submitted.</p>
+            <table role="presentation" width="100%" style="border:1px solid #efe9dc;border-radius:10px;border-collapse:separate;overflow:hidden">${table}</table>
+            <p style="margin:16px 0 6px;font-size:13px;color:#7d8196">Message</p>
+            <p style="margin:0;font-size:13px;line-height:20px;color:#141c32;white-space:pre-wrap">${esc(d.message)}</p>
             ${
               d.businessCardUrl
-                ? `<p style="margin:14px 0 0;font-size:13px"><a href="${esc(d.businessCardUrl)}" style="color:#00835b;font-weight:600">View visiting / business card →</a></p>`
+                ? `<p style="margin:14px 0 0;font-size:13px"><a href="${esc(d.businessCardUrl)}" style="color:#253776;font-weight:600">View visiting / business card →</a></p>`
                 : ""
             }
-            <p style="margin:18px 0 0;font-size:12px;color:#899791">Reply directly to this email to respond to ${esc(d.fullName)}.</p>
+            <p style="margin:18px 0 0;font-size:12px;color:#7d8196">Reply directly to this email to respond to ${esc(d.fullName)}.</p>
           </td></tr>
-          <tr><td style="padding:16px 28px;border-top:1px solid #eef3f1;font-size:12px;color:#99a7a1">© ${new Date().getFullYear()} ${siteConfig.name}</td></tr>
+          <tr><td style="padding:16px 28px;border-top:1px solid #efe9dc;font-size:12px;color:#7d8196">© ${new Date().getFullYear()} ${siteConfig.name}</td></tr>
         </table>
       </td></tr></table></body></html>`,
     text:
@@ -212,26 +213,26 @@ export function orderConfirmationEmail(order: OrderEmailData): Email {
   const rows = order.items
     .map(
       (i) =>
-        `<tr><td style="padding:6px 0;font-size:13px;color:#475851">${i.productName} <span style="color:#99a7a1">(${i.variantLabel}) × ${i.quantity}</span></td><td align="right" style="padding:6px 0;font-size:13px;color:#10241f;font-weight:600">${formatPrice(i.price * i.quantity)}</td></tr>`,
+        `<tr><td style="padding:6px 0;font-size:13px;color:#4a5068">${i.productName} <span style="color:#7d8196">(${i.variantLabel}) × ${i.quantity}</span></td><td align="right" style="padding:6px 0;font-size:13px;color:#141c32;font-weight:600">${formatPrice(i.price * i.quantity)}</td></tr>`,
     )
     .join("");
   const summary = `
-    <table role="presentation" width="100%" style="margin:16px 0;border-top:1px solid #eef3f1;border-bottom:1px solid #eef3f1;padding:8px 0">
+    <table role="presentation" width="100%" style="margin:16px 0;border-top:1px solid #efe9dc;border-bottom:1px solid #efe9dc;padding:8px 0">
       ${rows}
     </table>
-    <table role="presentation" width="100%" style="font-size:13px;color:#475851">
+    <table role="presentation" width="100%" style="font-size:13px;color:#4a5068">
       <tr><td>Subtotal</td><td align="right">${formatPrice(order.subtotal)}</td></tr>
-      ${order.discount > 0 ? `<tr><td>Discount</td><td align="right" style="color:#00835b">−${formatPrice(order.discount)}</td></tr>` : ""}
-      <tr><td>Delivery</td><td align="right"${order.shipping === 0 ? ' style="color:#00835b;font-weight:600"' : ""}>${order.shipping === 0 ? "Free Delivery" : formatPrice(order.shipping)}</td></tr>
-      ${order.shipping === 0 && order.shippingSaved > 0 ? `<tr><td colspan="2" align="right" style="font-size:11px;color:#00835b">You saved ${formatPrice(order.shippingSaved)} on shipping</td></tr>` : ""}
+      ${order.discount > 0 ? `<tr><td>Discount</td><td align="right" style="color:#253776">−${formatPrice(order.discount)}</td></tr>` : ""}
+      <tr><td>Delivery</td><td align="right"${order.shipping === 0 ? ' style="color:#253776;font-weight:600"' : ""}>${order.shipping === 0 ? "Free Delivery" : formatPrice(order.shipping)}</td></tr>
+      ${order.shipping === 0 && order.shippingSaved > 0 ? `<tr><td colspan="2" align="right" style="font-size:11px;color:#253776">You saved ${formatPrice(order.shippingSaved)} on shipping</td></tr>` : ""}
       ${order.codFee > 0 ? `<tr><td>Cash on Delivery fee</td><td align="right">${formatPrice(order.codFee)}</td></tr>` : ""}
-      <tr><td style="padding-top:8px;font-weight:700;color:#10241f">Total</td><td align="right" style="padding-top:8px;font-weight:700;color:#10241f">${formatPrice(order.total)}</td></tr>
-      ${order.tax > 0 ? `<tr><td colspan="2" style="padding-top:4px;font-size:11px;color:#99a7a1">Inclusive of GST ${formatPrice(order.tax)}</td></tr>` : ""}
-      ${order.paymentMethod === "COD" ? `<tr><td colspan="2" style="padding-top:4px;font-size:11px;color:#99a7a1">Payment: Cash on Delivery — pay ${formatPrice(order.total)} at delivery</td></tr>` : ""}
+      <tr><td style="padding-top:8px;font-weight:700;color:#141c32">Total</td><td align="right" style="padding-top:8px;font-weight:700;color:#141c32">${formatPrice(order.total)}</td></tr>
+      ${order.tax > 0 ? `<tr><td colspan="2" style="padding-top:4px;font-size:11px;color:#7d8196">Inclusive of GST ${formatPrice(order.tax)}</td></tr>` : ""}
+      ${order.paymentMethod === "COD" ? `<tr><td colspan="2" style="padding-top:4px;font-size:11px;color:#7d8196">Payment: Cash on Delivery — pay ${formatPrice(order.total)} at delivery</td></tr>` : ""}
     </table>`;
 
   const invoiceNote = order.invoiceNumber
-    ? `<p style="margin:16px 0 0;font-size:12px;color:#899791">Tax invoice <strong>${order.invoiceNumber}</strong> is attached to this email. You can also download it from your order page.</p>`
+    ? `<p style="margin:16px 0 0;font-size:12px;color:#7d8196">Tax invoice <strong>${order.invoiceNumber}</strong> is attached to this email. You can also download it from your order page.</p>`
     : "";
 
   return {
@@ -522,39 +523,55 @@ export function marketingEmail(data: {
   ctaUrl?: string | null;
   openUrl?: string | null;
   name?: string | null;
+  /** Signed one-click unsubscribe link (`lib/marketing/consent.ts`). Marketing
+   *  email must always carry one; omitted only for admin test sends. */
+  unsubscribeUrl?: string | null;
+  /** Store address line for the footer (from settings), when known. */
+  address?: string | null;
 }): Email {
+  const greeting = data.name ? `<p style="margin:0 0 14px;font-size:15px;line-height:24px;color:#3b4159">Hi ${escapeBasic(data.name.split(" ")[0])},</p>` : "";
   const bodyHtml = data.body
     .split(/\n{2,}/)
-    .map((p) => `<p style="margin:0 0 14px;font-size:15px;line-height:24px;color:#394a43">${escapeBasic(p).replace(/\n/g, "<br>")}</p>`)
+    .map((p) => `<p style="margin:0 0 14px;font-size:15px;line-height:24px;color:#3b4159">${escapeBasic(p).replace(/\n/g, "<br>")}</p>`)
     .join("");
   const image = data.imageUrl
-    ? `<tr><td><img src="${data.imageUrl}" alt="" width="480" style="display:block;width:100%;max-width:480px;height:auto"></td></tr>`
+    ? `<tr><td style="background:#f6f1e7"><img src="${data.imageUrl}" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0"></td></tr>`
     : "";
+  // Turmeric button with indigo ink — the storefront's primary promo action.
   const cta =
     data.ctaText && data.ctaUrl
-      ? `<a href="${data.ctaUrl}" style="display:inline-block;margin-top:6px;background:#00835b;color:#ffffff;text-decoration:none;padding:13px 26px;border-radius:10px;font-size:15px;font-weight:700">${escapeBasic(data.ctaText)}</a>`
+      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:8px"><tr><td style="background:#f8c143;border-radius:10px;border-bottom:3px solid #d99a1e"><a href="${data.ctaUrl}" style="display:inline-block;padding:14px 28px;color:#141c32;text-decoration:none;font-size:15px;font-weight:700;font-family:Arial,Helvetica,sans-serif">${escapeBasic(data.ctaText)} &rarr;</a></td></tr></table>`
       : "";
   const pixel = data.openUrl
     ? `<img src="${data.openUrl}" alt="" width="1" height="1" style="display:block;width:1px;height:1px;opacity:0">`
     : "";
+  const unsub = data.unsubscribeUrl
+    ? `You're receiving this because you have an account with ${siteConfig.name}. <a href="${data.unsubscribeUrl}" style="color:#4a5068;text-decoration:underline">Unsubscribe from marketing emails</a> — order and delivery updates will still reach you.`
+    : `Test send — not delivered to customers.`;
 
   const html = `<!doctype html>
-<html>
-  <body style="margin:0;background:#f4f7f6;font-family:Arial,Helvetica,sans-serif;color:#172b26">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 0">
+<html lang="en">
+  <head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"></head>
+  <body style="margin:0;background:#f6f1e7;font-family:Arial,Helvetica,sans-serif;color:#141c32">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:28px 12px">
       <tr><td align="center">
-        <table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2ece8">
-          <tr><td style="background:#00835b;padding:18px 28px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fcfaf6;border-radius:16px;overflow:hidden;border:1px solid #e7e1d3">
+          <tr><td style="background:#253776;padding:20px 28px">
             <!--NUTRIYET_BRAND-->
           </td></tr>
+          <tr><td style="height:3px;background:#c99a3f;line-height:3px;font-size:0">&nbsp;</td></tr>
           ${image}
-          <tr><td style="padding:28px">
-            <h1 style="margin:0 0 14px;font-size:22px;color:#10241f">${escapeBasic(data.title)}</h1>
+          <tr><td style="padding:30px 28px 32px">
+            <p style="margin:0 0 10px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#8b5500">From the Mithila kitchen</p>
+            <h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:32px;font-weight:normal;color:#141c32">${escapeBasic(data.title)}</h1>
+            ${greeting}
             ${bodyHtml}
             ${cta}
           </td></tr>
-          <tr><td style="padding:18px 28px;border-top:1px solid #eef3f1;font-size:12px;color:#99a7a1">
-            © ${new Date().getFullYear()} ${siteConfig.name} · ${siteConfig.contact.email}
+          <tr><td style="padding:20px 28px 24px;border-top:1px solid #efe9dc;background:#f6f1e7;font-size:12px;line-height:19px;color:#7d8196">
+            <strong style="color:#4a5068">${siteConfig.name}</strong> · Rooted in tradition. Made for today.<br>
+            ${data.address ? `${escapeBasic(data.address)} · ` : ""}<a href="mailto:${siteConfig.contact.email}" style="color:#4a5068">${siteConfig.contact.email}</a><br><br>
+            ${unsub}
           </td></tr>
         </table>
       </td></tr>
@@ -563,7 +580,13 @@ export function marketingEmail(data: {
   </body>
 </html>`;
 
-  return { subject: data.title, html, text: `${data.title}\n\n${data.body}${data.ctaUrl ? `\n\n${data.ctaUrl}` : ""}` };
+  const textFooter = data.unsubscribeUrl ? `\n\n—\nUnsubscribe from marketing emails: ${data.unsubscribeUrl}` : "";
+  const textCta = data.ctaUrl ? `\n\n${data.ctaText ?? "Shop now"}: ${data.ctaUrl}` : "";
+  return {
+    subject: data.title,
+    html,
+    text: `${data.title}\n\n${data.body}${textCta}${textFooter}`,
+  };
 }
 
 function escapeBasic(s: string): string {

@@ -35,6 +35,8 @@ type SendEmailArgs = {
   replyTo?: string;
   /** Optional file attachments (e.g. the invoice PDF). */
   attachments?: EmailAttachment[];
+  /** Extra MIME headers (e.g. List-Unsubscribe on marketing mail). */
+  headers?: Record<string, string>;
 };
 
 export async function sendEmail({
@@ -44,6 +46,7 @@ export async function sendEmail({
   text,
   replyTo,
   attachments,
+  headers,
 }: SendEmailArgs) {
   const hasAttachments = !!attachments && attachments.length > 0;
 
@@ -68,6 +71,7 @@ export async function sendEmail({
       ...(text ? { text } : {}),
       ...(replyTo ? { replyTo } : {}),
       ...(hasAttachments ? { attachments } : {}),
+      ...(headers ? { headers } : {}),
     });
     return { id: info.messageId, stubbed: false as const };
   }
@@ -83,6 +87,7 @@ export async function sendEmail({
       ...(hasAttachments
         ? { attachments: attachments!.map((a) => ({ filename: a.filename, content: a.content })) }
         : {}),
+      ...(headers ? { headers } : {}),
     });
     if (error) throw new Error(error.message);
     return { id: data?.id ?? "", stubbed: false as const };

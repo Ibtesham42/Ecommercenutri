@@ -379,3 +379,40 @@ export async function sendAutomationTest(
     return { ok: false, error: err instanceof Error ? err.message : "Test send failed." };
   }
 }
+
+/**
+ * Render the campaign email exactly as a customer would receive it (same
+ * template, brand header and footer, a sample unsubscribe link) for the Compose
+ * preview. Nothing is sent and nothing is stored.
+ */
+export async function previewCampaignEmail(input: unknown): Promise<AdminResult<{ html: string; subject: string }>> {
+  const admin = await requirePermission("marketing");
+  const parsed = campaignTestSchema.omit({ channels: true }).safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Add a title and message." };
+  const d = parsed.data;
+  try {
+    const [{ marketingEmail }, { getEmailBrandHtml, EMAIL_BRAND_MARKER }, { getStoreSettings }, { unsubscribeUrl }] =
+      await Promise.all([
+        import("@/lib/emails"),
+        import("@/lib/email-brand"),
+        import("@/lib/queries/settings"),
+        import("@/lib/marketing/consent"),
+      ]);
+    const store = await getStoreSettings();
+    const email = marketingEmail({
+      title: d.title,
+      body: d.body,
+      imageUrl: d.imageUrl || null,
+      ctaText: d.ctaText || null,
+      ctaUrl: d.ctaUrl || null,
+      name: admin.name ?? "Asha",
+      unsubscribeUrl: unsubscribeUrl(admin.email ?? "preview@example.com"),
+      address: store.address,
+    });
+    const brand = await getEmailBrandHtml().catch(() => "");
+    return { ok: true, data: { subject: email.subject, html: email.html.split(EMAIL_BRAND_MARKER).join(brand) } };
+  } catch (err) {
+    console.error("[marketing] preview failed:", err);
+    return { ok: false, error: "Couldn't render the preview." };
+  }
+}

@@ -130,11 +130,12 @@ export function AdminNav({
             aria-current={active ? "page" : undefined}
             className={cn(
               "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-all duration-200 hover:bg-accent hover:text-foreground",
-              active && "bg-primary/10 font-medium text-primary hover:bg-primary/15 hover:text-primary",
+              // Brand selected state: pale indigo wash + indigo ink, haldi marker bar.
+              active && "bg-brand-wash font-semibold text-primary hover:bg-brand-wash hover:text-primary",
             )}
           >
             {active && (
-              <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+              <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-haldi" />
             )}
             <item.icon className="size-4 shrink-0 transition-transform duration-200 motion-safe:group-hover:scale-110" />
             {item.label}

@@ -14,18 +14,56 @@ export type SegmentConfig = {
   categoryId?: string | null;
   userIds?: string[];
   inactiveDays?: number | null;
+  /** CUSTOMERS: first-time (exactly 1 order), repeat (2+), high-value (spend ≥ minSpend). */
+  buyerType?: "any" | "first" | "repeat" | "high" | null;
+  /** Lifetime spend threshold for "high", in paise. */
+  minSpend?: number | null;
+  /** ALL_USERS: signed up within N days. */
+  joinedWithinDays?: number | null;
+  /** ALL_USERS: never placed an order. */
+  neverOrdered?: boolean | null;
 };
+
+/** Orders that count as a real purchase for segmentation. */
+const LIVE_ORDER = { notIn: ["CANCELLED", "REFUNDED", "RETURNED"] } as const;
+
+/** Customer ids matching a buyer type, from live-order counts/spend. */
+async function buyerIds(type: "first" | "repeat" | "high", minSpend: number): Promise<string[]> {
+  const groups = await prisma.order.groupBy({
+    by: ["userId"],
+    where: { status: { notIn: [...LIVE_ORDER.notIn] } },
+    _count: { _all: true },
+    _sum: { total: true },
+  });
+  return groups
+    .filter((g) =>
+      type === "first" ? g._count._all === 1 : type === "repeat" ? g._count._all >= 2 : (g._sum.total ?? 0) >= minSpend,
+    )
+    .map((g) => g.userId);
+}
 
 const DAY_MS = 86_400_000;
 
 /** Build the Prisma `where` (scoped to active customer accounts) for a segment. */
-function segmentWhere(type: SegmentType, config: SegmentConfig): Prisma.UserWhereInput {
+async function segmentWhere(type: SegmentType, config: SegmentConfig): Promise<Prisma.UserWhereInput> {
   const base: Prisma.UserWhereInput = { role: "USER", isActive: true };
   switch (type) {
-    case "ALL_USERS":
-      return base;
-    case "CUSTOMERS":
+    case "ALL_USERS": {
+      const where: Prisma.UserWhereInput = { ...base };
+      if (config.joinedWithinDays && config.joinedWithinDays > 0) {
+        where.createdAt = { gte: new Date(Date.now() - config.joinedWithinDays * DAY_MS) };
+      }
+      if (config.neverOrdered) where.orders = { none: {} };
+      return where;
+    }
+    case "CUSTOMERS": {
+      const t = config.buyerType;
+      if (t === "first" || t === "repeat" || t === "high") {
+        const ids = await buyerIds(t, Math.max(0, config.minSpend ?? 0));
+        return { ...base, id: { in: ids.length ? ids : ["__none__"] } };
+      }
       return { ...base, orders: { some: {} } };
+    }
     case "AFFILIATES":
       return { ...base, affiliate: { is: { status: "APPROVED" } } };
     case "PRODUCT_BUYERS":
@@ -61,7 +99,7 @@ export async function resolveAudience(
   config: SegmentConfig = {},
 ): Promise<Recipient[]> {
   const users = await prisma.user.findMany({
-    where: segmentWhere(type, config),
+    where: await segmentWhere(type, config),
     select: {
       id: true,
       email: true,
@@ -81,5 +119,5 @@ export async function resolveAudience(
 
 /** Fast count for the audience preview (no row fetch). */
 export async function countAudience(type: SegmentType, config: SegmentConfig = {}): Promise<number> {
-  return prisma.user.count({ where: segmentWhere(type, config) });
+  return prisma.user.count({ where: await segmentWhere(type, config) });
 }

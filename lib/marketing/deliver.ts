@@ -9,6 +9,8 @@ import { env } from "@/lib/env";
 import { resolveAudience, type Recipient, type SegmentConfig } from "./audience";
 import { CHANNEL_LIVE } from "./channels";
 import { sendPush, sendWhatsApp, sendSMS, type ChannelMessage } from "./providers";
+import { suppressedEmails, unsubscribeHeaders, unsubscribeUrl } from "./consent";
+import { getStoreSettings } from "@/lib/queries/settings";
 
 function trackingUrls(campaignId: string, userId: string, ctaUrl: string | null) {
   const base = env.appUrl.replace(/\/$/, "");
@@ -37,14 +39,24 @@ const inAppAdapter: Adapter = async (c, recipients) => {
   return delivered;
 };
 
+/**
+ * Email adapter. Skips addresses that unsubscribed (consent ledger), counts only
+ * messages a real provider accepted — a keyless console "stub" is NOT delivered —
+ * and gives every message a signed unsubscribe link + RFC 8058 one-click headers.
+ */
 const emailAdapter: Adapter = async (c, recipients) => {
   let delivered = 0;
+  const suppressed = await suppressedEmails(recipients.map((r) => r.email ?? ""));
+  const address = await getStoreSettings()
+    .then((s) => s.address)
+    .catch(() => null);
   for (const r of recipients) {
-    if (!r.email) continue;
+    if (!r.email || suppressed.has(r.email.trim().toLowerCase())) continue;
     const { open, click } = trackingUrls(c.id, r.userId, c.ctaUrl);
     try {
-      await sendEmail({
+      const res = await sendEmail({
         to: r.email,
+        headers: unsubscribeHeaders(r.email),
         ...marketingEmail({
           title: c.title,
           body: c.body,
@@ -53,9 +65,11 @@ const emailAdapter: Adapter = async (c, recipients) => {
           ctaUrl: click ?? c.ctaUrl,
           openUrl: open,
           name: r.name,
+          unsubscribeUrl: unsubscribeUrl(r.email),
+          address,
         }),
       });
-      delivered++;
+      if (!res.stubbed) delivered++;
     } catch (e) {
       console.error("[marketing] email send failed:", e);
     }

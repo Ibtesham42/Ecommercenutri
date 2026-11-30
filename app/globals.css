@@ -816,7 +816,10 @@
    terracotta + muted gold, warm hairlines, quieter radius and elevation.
    Appended last on purpose: equal-specificity rules here win on source order.
    ========================================================================= */
-[data-surface="shop"] {
+/* Admin shares the storefront colour tokens (same brand, one source of truth);
+   admin-only extras (sidebar, charts) follow in [data-surface="admin"] below. */
+[data-surface="shop"],
+[data-surface="admin"] {
   /* NUTRIYET COLOUR SYSTEM — "Mithila kitchen" (2026-11-30).
      Measured: product photography is ~70% saffron/turmeric/red and the logo is
      gold — so the brand colour is the cool counterpoint, deep INDIGO (Mithila
@@ -891,7 +894,8 @@
   color: var(--foreground);
 }
 .dark[data-surface="shop"],
-.dark [data-surface="shop"] {
+.dark [data-surface="shop"],
+.dark [data-surface="admin"] {
   --background: oklch(0.17 0.025 268);
   --foreground: oklch(0.95 0.01 88);
   --card: oklch(0.21 0.03 268);
@@ -946,6 +950,42 @@
 }
 /* Editorial type on the storefront: balanced heading lines, readable body
    measure, lining figures for prices. */
+/* Admin-only tokens on top of the shared brand palette: an indigo-ink sidebar
+   with a haldi-wash active row, and chart colours in the brand's roles (indigo,
+   haldi, leaf, sindoor, gold) so analytics read as one family. Radius a touch
+   larger than the storefront's for dense data UIs. */
+[data-surface="admin"] {
+  --radius: 0.625rem;
+  --sidebar: oklch(0.975 0.008 85);
+  --sidebar-foreground: oklch(0.23 0.045 268);
+  --sidebar-primary: oklch(0.36 0.11 268);
+  --sidebar-primary-foreground: oklch(0.985 0.006 85);
+  --sidebar-accent: oklch(0.962 0.04 90);
+  --sidebar-accent-foreground: oklch(0.23 0.045 268);
+  --sidebar-border: oklch(0.905 0.01 268);
+  --sidebar-ring: oklch(0.36 0.11 268);
+  --chart-1: oklch(0.42 0.12 268);
+  --chart-2: oklch(0.78 0.15 80);
+  --chart-3: oklch(0.55 0.12 152);
+  --chart-4: oklch(0.58 0.18 32);
+  --chart-5: oklch(0.7 0.1 240);
+}
+.dark [data-surface="admin"] {
+  --sidebar: oklch(0.19 0.03 268);
+  --sidebar-foreground: oklch(0.95 0.01 88);
+  --sidebar-primary: oklch(0.78 0.11 268);
+  --sidebar-primary-foreground: oklch(0.17 0.025 268);
+  --sidebar-accent: oklch(0.28 0.05 268);
+  --sidebar-accent-foreground: oklch(0.95 0.01 88);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.78 0.11 268);
+  --chart-1: oklch(0.72 0.12 268);
+  --chart-2: oklch(0.84 0.14 84);
+  --chart-3: oklch(0.7 0.12 152);
+  --chart-4: oklch(0.7 0.16 32);
+  --chart-5: oklch(0.78 0.08 240);
+}
+
 [data-surface="shop"] :is(h1, h2, h3) {
   text-wrap: balance;
 }

@@ -21,6 +21,13 @@ export const segmentConfigSchema = z.object({
   categoryId: z.string().optional().nullable(),
   userIds: z.array(z.string()).optional(),
   inactiveDays: z.coerce.number().int().min(1).max(3650).optional().nullable(),
+  /** CUSTOMERS refinement: first-time (1 order), repeat (2+), high-value (spend ≥ minSpend). */
+  buyerType: z.enum(["any", "first", "repeat", "high"]).optional().nullable(),
+  /** High-value threshold, lifetime spend in paise. */
+  minSpend: z.coerce.number().int().min(0).max(100_000_000).optional().nullable(),
+  /** ALL_USERS refinements: signed up within N days / never placed an order. */
+  joinedWithinDays: z.coerce.number().int().min(1).max(3650).optional().nullable(),
+  neverOrdered: z.boolean().optional().nullable(),
 });
 
 export const campaignSchema = z.object({

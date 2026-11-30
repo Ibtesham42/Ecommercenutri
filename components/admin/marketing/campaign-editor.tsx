@@ -1,5 +1,7 @@
 "use client";
 
+import { EmailPreview } from "@/components/admin/marketing/email-preview";
+import { SegmentRefinements, refineFromConfig, refineToConfig, type Refine } from "@/components/admin/marketing/segment-refinements";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Sparkles, Send, CalendarClock, Save, Users, Repeat, FlaskConical } from "lucide-react";
@@ -57,7 +59,7 @@ export type EditorCampaign = {
   ctaText: string | null;
   ctaUrl: string | null;
   segmentType: SegmentType;
-  segmentConfig: { productId?: string | null; categoryId?: string | null; userIds?: string[]; inactiveDays?: number | null } | null;
+  segmentConfig: { productId?: string | null; categoryId?: string | null; userIds?: string[]; inactiveDays?: number | null; buyerType?: "any" | "first" | "repeat" | "high" | null; minSpend?: number | null; joinedWithinDays?: number | null; neverOrdered?: boolean | null } | null;
   productId: string | null;
   couponId: string | null;
   recurrence: string | null;
@@ -100,6 +102,7 @@ export function CampaignEditor({
   const [segCategory, setSegCategory] = useState(cfg.categoryId ?? "");
   const [segDays, setSegDays] = useState(cfg.inactiveDays ?? 60);
   const [segUserIds, setSegUserIds] = useState((cfg.userIds ?? []).join(", "));
+  const [segRefine, setSegRefine] = useState<Refine>(refineFromConfig(cfg));
 
   const [productId, setProductId] = useState(campaign?.productId ?? "");
   const [couponId, setCouponId] = useState(campaign?.couponId ?? "");
@@ -123,6 +126,7 @@ export function CampaignEditor({
     userIds: SEGMENT_NEEDS.userIds.includes(segmentType)
       ? segUserIds.split(",").map((s) => s.trim()).filter(Boolean)
       : [],
+    ...refineToConfig(segmentType, segRefine),
   });
 
   // Live audience size whenever the targeting changes.
@@ -135,7 +139,7 @@ export function CampaignEditor({
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [segmentType, segProduct, segCategory, segDays, segUserIds]);
+  }, [segmentType, segProduct, segCategory, segDays, segUserIds, segRefine]);
 
   function toggleChannel(ch: CampaignChannel) {
     if (!CHANNEL_LIVE[ch]) return;
@@ -164,6 +168,7 @@ export function CampaignEditor({
     setSegCategory(c?.categoryId ?? "");
     setSegDays(c?.inactiveDays ?? 60);
     setSegUserIds((c?.userIds ?? []).join(", "));
+    setSegRefine(refineFromConfig(c));
   }
 
   async function runAI() {
@@ -491,6 +496,7 @@ export function CampaignEditor({
               ))}
             </select>
           )}
+          <SegmentRefinements type={segmentType} value={segRefine} onChange={setSegRefine} />
           {SEGMENT_NEEDS.inactiveDays.includes(segmentType) && (
             <div className="space-y-1">
               <Label className="text-xs">Inactive for at least (days)</Label>
@@ -526,6 +532,9 @@ export function CampaignEditor({
             </select>
           </div>
 
+          {channels.has("EMAIL") && (
+            <EmailPreview content={{ title, body, imageUrl, ctaText, ctaUrl }} disabled={busy || uploading} />
+          )}
           <Button type="button" variant="outline" className="w-full gap-1.5" disabled={busy || testing} onClick={onTestSend}>
             {testing ? <Loader2 className="size-4 animate-spin" /> : <FlaskConical className="size-4" />}
             Send test to me

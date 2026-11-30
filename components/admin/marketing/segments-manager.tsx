@@ -1,5 +1,6 @@
 "use client";
 
+import { SegmentRefinements, refineFromConfig, refineToConfig, type Refine } from "@/components/admin/marketing/segment-refinements";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Pencil, Trash2, Loader2, Users } from "lucide-react";
@@ -20,7 +21,7 @@ export type SegmentRow = {
   name: string;
   type: SegmentType;
   cachedCount: number;
-  config: { productId?: string | null; categoryId?: string | null; userIds?: string[]; inactiveDays?: number | null } | null;
+  config: { productId?: string | null; categoryId?: string | null; userIds?: string[]; inactiveDays?: number | null; buyerType?: "any" | "first" | "repeat" | "high" | null; minSpend?: number | null; joinedWithinDays?: number | null; neverOrdered?: boolean | null } | null;
 };
 
 export function SegmentsManager({
@@ -43,6 +44,7 @@ export function SegmentsManager({
   const [category, setCategory] = useState("");
   const [days, setDays] = useState(60);
   const [userIds, setUserIds] = useState("");
+  const [refine, setRefine] = useState<Refine>(refineFromConfig(null));
   const [count, setCount] = useState<number | null>(null);
 
   const field = "h-9 w-full rounded-md border bg-transparent px-3 text-sm";
@@ -55,6 +57,7 @@ export function SegmentsManager({
       userIds: SEGMENT_NEEDS.userIds.includes(type)
         ? userIds.split(",").map((s) => s.trim()).filter(Boolean)
         : [],
+      ...refineToConfig(type, refine),
     };
   }
 
@@ -68,7 +71,7 @@ export function SegmentsManager({
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, type, product, category, days, userIds]);
+  }, [open, type, product, category, days, userIds, refine]);
 
   function openAdd() {
     setEditing(null);
@@ -78,6 +81,7 @@ export function SegmentsManager({
     setCategory("");
     setDays(60);
     setUserIds("");
+    setRefine(refineFromConfig(null));
     setOpen(true);
   }
   function openEdit(s: SegmentRow) {
@@ -88,6 +92,7 @@ export function SegmentsManager({
     setCategory(s.config?.categoryId ?? "");
     setDays(s.config?.inactiveDays ?? 60);
     setUserIds((s.config?.userIds ?? []).join(", "));
+    setRefine(refineFromConfig(s.config));
     setOpen(true);
   }
 
@@ -210,6 +215,7 @@ export function SegmentsManager({
                 ))}
               </select>
             )}
+            <SegmentRefinements type={type} value={refine} onChange={setRefine} />
             {SEGMENT_NEEDS.inactiveDays.includes(type) && (
               <div className="space-y-1">
                 <Label className="text-xs">Inactive for at least (days)</Label>

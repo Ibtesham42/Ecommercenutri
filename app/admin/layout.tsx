@@ -13,6 +13,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { getStoreSettings } from "@/lib/queries/settings";
 import { cldUrl } from "@/lib/cld";
+import { SurfaceScope } from "@/components/storefront/surface-scope";
 
 export default async function AdminLayout({
   children,
@@ -30,7 +31,10 @@ export default async function AdminLayout({
   };
 
   return (
-    <div className="min-h-dvh bg-muted/20">
+    // Brand palette for admin (shared tokens, see globals.css); mirrored onto
+    // <html> so dialogs and popovers portalled to <body> match.
+    <div data-surface="admin" className="min-h-dvh bg-muted/30">
+      <SurfaceScope surface="admin" />
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/85 px-4 shadow-elev-1 backdrop-blur supports-[backdrop-filter]:bg-background/70">
         <AdminMobileNav access={access} />
         <Link

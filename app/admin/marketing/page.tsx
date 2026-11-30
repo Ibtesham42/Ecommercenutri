@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MarketingTabs } from "@/components/admin/marketing/marketing-tabs";
 import { PushSetupCard } from "@/components/admin/marketing/push-setup-card";
-import { getMarketingOverview } from "@/lib/queries/marketing";
+import { getMarketingHealth, getMarketingOverview } from "@/lib/queries/marketing";
+import { MarketingHealth } from "@/components/admin/marketing/marketing-health";
 import { isConfigured } from "@/lib/env";
 import { formatPrice, formatDate } from "@/lib/format";
 import { STATUS_LABEL, STATUS_VARIANT } from "@/lib/marketing/channels";
@@ -21,11 +22,13 @@ function pct(n: number, d: number) {
 
 export default async function MarketingOverviewPage() {
   await guardSection("marketing");
-  const { totals, recent } = await getMarketingOverview();
+  const [{ totals, recent }, health] = await Promise.all([getMarketingOverview(), getMarketingHealth()]);
 
   const cards = [
-    { label: "Messages sent", value: String(totals.sent), icon: Send },
-    { label: "Delivered", value: String(totals.delivered), hint: pct(totals.delivered, totals.sent), icon: MailCheck },
+    // "Sent" = attempted (recipients × channels); "Delivered" = accepted by the
+    // provider or shown in-app. Provider-confirmed delivery/bounces aren't tracked.
+    { label: "Messages attempted", value: String(totals.sent), icon: Send },
+    { label: "Accepted / shown", value: String(totals.delivered), hint: pct(totals.delivered, totals.sent), icon: MailCheck },
     { label: "Opened", value: String(totals.opened), hint: pct(totals.opened, totals.delivered), icon: Eye },
     { label: "Clicked", value: String(totals.clicked), hint: pct(totals.clicked, totals.delivered), icon: MousePointerClick },
     { label: "Conversions", value: String(totals.conversions), hint: pct(totals.conversions, totals.clicked), icon: ShoppingCart },
@@ -53,6 +56,8 @@ export default async function MarketingOverviewPage() {
           </div>
         ))}
       </div>
+
+      <MarketingHealth h={health} />
 
       {!isConfigured.webPush() && <PushSetupCard />}
 

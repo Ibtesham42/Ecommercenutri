@@ -62,6 +62,34 @@ recipients are skipped).
   one-off child snapshot dispatched for its own per-occurrence analytics, then the parent
   re-arms via `nextRun(recurrence, from)` (skips missed windows). Cancel stops the series.
 
+## Consent, unsubscribe & honest metrics
+
+- **Consent ledger = `NewsletterSubscriber`** (no extra table): a row with `unsubscribedAt`
+  set means "never send this address marketing email". `lib/marketing/consent.ts`:
+  `suppressedEmails`/`isSuppressed` are checked by the campaign email adapter and by
+  automation emails before every send (skipped automations log *"Recipient unsubscribed"*).
+  Transactional mail (orders, delivery, account) is never suppressed.
+- Every marketing email carries a **signed unsubscribe link** (`/unsubscribe?e=&t=`, HMAC of
+  the address with `AUTH_SECRET`) and RFC 8058 **one-click headers**
+  (`List-Unsubscribe` → `POST /api/marketing/unsubscribe`, `List-Unsubscribe-Post`).
+  The page needs a confirm click (GET never unsubscribes — link scanners prefetch);
+  the API refuses GET and forged tokens. `sendEmail` accepts `headers`.
+- **Delivered** counts only provider-accepted sends — a keyless console stub is not
+  delivered. Overview labels: "Messages attempted" / "Accepted / shown". The **Marketing
+  health** panel (`getMarketingHealth`) shows channel readiness, reachable customers,
+  subscribers/unsubscribes, popup claims/views, coupon-order share, repeat-purchase rate
+  and automation outcomes — all real counts; bounces/confirmed delivery and UTM are listed
+  as *not tracked* (need the provider webhook / attribution work).
+
+## Segment refinements (no schema change)
+
+Stored in the segment's JSON config: **CUSTOMERS** + `buyerType` = `first` (exactly 1 live
+order) / `repeat` (2+) / `high` (lifetime spend ≥ `minSpend` paise); **ALL_USERS** +
+`joinedWithinDays` / `neverOrdered`. Live orders exclude CANCELLED/REFUNDED/RETURNED.
+Shared UI: `components/admin/marketing/segment-refinements.tsx` (Compose + Segments).
+Compose also has **Preview email** (`previewCampaignEmail` renders the real template —
+nothing sent) at phone/desktop width.
+
 ## Automation rules
 
 `AutomationRule` + `AutomationLog`: trigger-based flows — `WELCOME` / `ABANDONED_CART` /

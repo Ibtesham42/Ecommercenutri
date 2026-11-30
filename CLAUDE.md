@@ -92,9 +92,11 @@ lowercase with `[slug]`/`(group)` · server actions verb-first (`createOrder`).
   `saffron*`/`coral*`/`sage*` alias these); Fraunces headings; quiet radius + elevation (roles
   comment in `globals.css`) — set by the shared
   `StorefrontChrome` wrapper (used by the `(storefront)` AND `(account)` layouts; the `(auth)`
-  layout sets the same scope) and mirrored onto `<html>` by `SurfaceScope` (portals). Admin and
-  JNV keep the `:root`/`.dark` tokens (jade `oklch(0.55 0.15 168)`) and must stay untouched by
-  storefront work. Never restyle via `:root`; add to the scoped block. Opt-in utilities:
+  layout sets the same scope) and mirrored onto `<html>` by `SurfaceScope` (portals). **Admin**
+  (`/admin`, incl. `/admin/jnv`) shares the same brand tokens via `data-surface="admin"` (same
+  token block + admin-only sidebar/chart tokens; `SurfaceScope surface="admin"`). The JNV
+  student portal (`/jnv`) keeps the `:root`/`.dark` tokens (jade `oklch(0.55 0.15 168)`) and
+  must stay untouched by storefront/admin work. Never restyle via `:root`; add to the scoped block. Opt-in utilities:
   `shop-container`, `shop-section`, `shop-form`, `eyebrow`, `text-display/title/heading/subheading`,
   `bg-oat`, `bg-sage`/`text-sage-deep`, `text-terracotta`. Full sets in `app/globals.css`.
 - Premium language: `shadow-elev-1/2/3` (+`hover-lift`), `rounded-xl/2xl`, `animate-fade-up`,
