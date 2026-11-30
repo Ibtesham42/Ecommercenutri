@@ -7,7 +7,11 @@ import { buildMetadata, breadcrumbSchema, jsonLd } from "@/lib/seo";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { siteConfig } from "@/config/site";
 import { getAdjacentPosts, getBlogPost, getRelatedPosts } from "@/lib/queries/blog";
-import { excerptRepeatsOpening, prepareArticleHtml, readingMinutes } from "@/lib/journal";
+import { excerptRepeatsOpening, pantryKeyword, prepareArticleHtml, readingMinutes } from "@/lib/journal";
+import { getProductsForKeyword } from "@/lib/queries/about";
+import { getWishlistProductIds } from "@/lib/queries/wishlist";
+import { ProductRail } from "@/components/storefront/product-card";
+import { SectionHeading } from "@/components/storefront/section-heading";
 import { PageBreadcrumb } from "@/components/storefront/page-breadcrumb";
 import { ShareButtons } from "@/components/storefront/share-buttons";
 import { TableOfContents } from "@/components/storefront/table-of-contents";
@@ -39,9 +43,13 @@ export default async function BlogPostPage({
   const post = await getBlogPost(slug);
   if (!post) notFound();
 
-  const [related, { previous, next }] = await Promise.all([
+  // The pantry item the story is about (tag first, then title) → its real products.
+  const keyword = pantryKeyword(`${post.tag ?? ""} ${post.title}`);
+  const [related, { previous, next }, storyProducts, wishlistIds] = await Promise.all([
     getRelatedPosts(post.slug, 3, post.tag),
     getAdjacentPosts(post.slug, post.publishedAt),
+    keyword ? getProductsForKeyword(keyword) : Promise.resolve([]),
+    getWishlistProductIds(),
   ]);
 
   const articleUrl = new URL(`/blog/${post.slug}`, siteConfig.url).toString();
@@ -185,6 +193,24 @@ export default async function BlogPostPage({
           </div>
         </div>
       </article>
+
+      {/* From the story to the shelf: the real products this article is about. */}
+      {storyProducts.length > 0 && keyword && (
+        <section aria-label="Shop the story" className="border-t border-border">
+          <div className="shop-container py-12 sm:py-14 lg:py-16">
+            <div className="mx-auto max-w-5xl">
+              <SectionHeading
+                eyebrow="Shop the story"
+                title={`Our ${keyword.charAt(0).toUpperCase()}${keyword.slice(1)}`}
+                subtitle="The products this story is about, from the Nutriyet pantry."
+                ctaLabel="Shop all"
+                ctaHref={`/search?q=${encodeURIComponent(keyword)}`}
+              />
+              <ProductRail products={storyProducts} wishlistedIds={wishlistIds} />
+            </div>
+          </div>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section aria-labelledby="keep-reading" className="bg-oat">

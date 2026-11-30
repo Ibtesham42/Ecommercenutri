@@ -8,6 +8,7 @@ import { getPricingSettings } from "@/lib/queries/settings";
 import { getPublicCoupons } from "@/lib/queries/offers";
 import { getCategoryTree } from "@/lib/queries/catalog";
 import { WhenCartEmpty } from "@/components/storefront/cart/when-cart-empty";
+import { getAssurances } from "@/lib/assurances";
 
 export const metadata: Metadata = buildMetadata({
   title: "Your cart",
@@ -16,10 +17,11 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function CartPage() {
-  const [settings, publicCoupons, tree] = await Promise.all([
+  const [settings, publicCoupons, tree, assurances] = await Promise.all([
     getPricingSettings(),
     getPublicCoupons(),
     getCategoryTree(),
+    getAssurances(),
   ]);
   const categories = tree
     .filter((c) => c._count.products + c.children.reduce((n, ch) => n + ch._count.products, 0) > 0)
@@ -38,6 +40,7 @@ export default async function CartPage() {
           value: c.value,
         }))}
         categories={categories}
+        assurances={assurances}
       />
 
       <div className="mt-16 space-y-16 lg:mt-24 lg:space-y-24">

@@ -30,8 +30,12 @@ export default async function RegisterPage({
   return (
     <div className="animate-fade-up">
       <AuthHeader
-        title="Create your account"
-        description="Save your addresses, follow every order and check out in a few taps."
+        title={callbackUrl.startsWith("/checkout") ? "Create your account to check out" : "Create your account"}
+        description={
+          callbackUrl.startsWith("/checkout")
+            ? "Your cart is saved. One account keeps your address and order tracking in one place."
+            : "Save your addresses, follow every order and check out in a few taps."
+        }
       />
       <div className="space-y-5">
         {isConfigured.google() && (

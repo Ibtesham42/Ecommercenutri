@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Minus, Plus, Trash2, ShieldCheck, ArrowLeft, ArrowRight, Gift, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CartEmpty, type EmptyCartCategory } from "@/components/storefront/cart/cart-empty";
+import { BuyingAssurances } from "@/components/storefront/buying-assurances";
+import type { Assurances } from "@/lib/assurances";
 import { OrderTotals } from "@/components/storefront/cart/order-totals";
 import { StickyTotalBar } from "@/components/storefront/cart/sticky-total-bar";
 import { useViewportPosition } from "@/components/storefront/use-viewport-position";
@@ -29,11 +31,14 @@ export function CartView({
   settings = PRICING_DEFAULTS,
   publicCoupons = [],
   categories = [],
+  assurances,
 }: {
   settings?: PricingSettings;
   publicCoupons?: PublicCoupon[];
   /** Real categories for the empty-cart shortcuts. */
   categories?: EmptyCartCategory[];
+  /** The store's real terms (COD, returns, WhatsApp) under the checkout button. */
+  assurances?: Assurances;
 }) {
   const items = useCart((s) => s.items);
   const updateQty = useCart((s) => s.updateQty);
@@ -251,9 +256,13 @@ export function CartView({
             <ArrowRight className="size-4 transition-transform duration-200 group-hover/button:translate-x-0.5" />
           </Link>
         </Button>
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-          <ShieldCheck className="size-3.5" strokeWidth={1.75} /> Secure checkout · easy returns
-        </p>
+        {assurances ? (
+          <BuyingAssurances assurances={assurances} compact className="mt-5" />
+        ) : (
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+            <ShieldCheck className="size-3.5" strokeWidth={1.75} /> Secure checkout · easy returns
+          </p>
+        )}
 
         {publicCoupons.length === 0 && (
           <p className="mt-5 border-t border-border pt-4 text-[13px] text-muted-foreground">

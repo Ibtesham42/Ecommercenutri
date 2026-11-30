@@ -75,3 +75,21 @@ export async function getBrandPhoto(): Promise<StoryPhoto | null> {
     return null;
   }
 }
+
+/**
+ * Real in-stock products for a pantry keyword (from `pantryKeyword`): the
+ * category whose slug/name contains it, narrowed to products named with it when
+ * any are (a category can hold other items filed under it). Best sellers first.
+ */
+export async function getProductsForKeyword(keyword: string, take = 8): Promise<ProductCardData[]> {
+  try {
+    const categories = (await getCategories()).filter((c) => c._count.products > 0);
+    const cat = categories.find((c) => `${c.slug} ${c.name}`.toLowerCase().includes(keyword));
+    if (!cat) return [];
+    const { products } = await getProducts({ category: cat.slug, sort: "best-sellers", inStock: true, perPage: 16 });
+    const named = products.filter((p) => p.name.toLowerCase().includes(keyword));
+    return (named.length > 0 ? named : products).slice(0, take);
+  } catch {
+    return [];
+  }
+}

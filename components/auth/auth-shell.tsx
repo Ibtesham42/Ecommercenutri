@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import Link from "next/link";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoginForm } from "@/components/auth/login-form";
@@ -95,6 +96,10 @@ export function AuthShell({
 
   const registerHref =
     callbackUrl === "/account" ? "/register" : `/register?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+  // Sent here from checkout: most of these shoppers are new, so don't greet
+  // them with "Welcome back" — say why we're asking and make sign-up as
+  // prominent as sign-in. (Copy only; the auth flow is unchanged.)
+  const fromCheckout = callbackUrl.startsWith("/checkout");
 
   return (
     <div>
@@ -261,8 +266,12 @@ export function AuthShell({
                 </BackButton>
               ) : undefined
             }
-            title="Welcome back"
-            description="Sign in to track orders, reorder favourites and check out faster."
+            title={fromCheckout ? "Sign in to place your order" : "Welcome back"}
+            description={
+              fromCheckout
+                ? "Your cart is saved. New to Nutriyet? Create an account — it takes under a minute."
+                : "Sign in to track orders, reorder favourites and check out faster."
+            }
           />
           <div className="space-y-5">
             {error && <AuthAlert kind="error">{error}</AuthAlert>}
@@ -274,7 +283,16 @@ export function AuthShell({
             )}
             <LoginForm callbackUrl={callbackUrl} />
           </div>
-          <AuthSwitch prompt="New to Nutriyet?" href={registerHref} label="Create an account" />
+          {fromCheckout ? (
+            <div className="mt-8 border-t pt-6">
+              <p className="text-center text-sm text-muted-foreground">First time here?</p>
+              <Button asChild variant="outline" className={cn(authSecondaryClass, "mt-3")}>
+                <Link href={registerHref}>Create an account and check out</Link>
+              </Button>
+            </div>
+          ) : (
+            <AuthSwitch prompt="New to Nutriyet?" href={registerHref} label="Create an account" />
+          )}
         </div>
       )}
     </div>

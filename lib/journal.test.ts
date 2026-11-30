@@ -53,3 +53,12 @@ describe("readingMinutes / topicSlug", () => {
     expect(topicSlug("Makhana Recipes")).toBe("makhana-recipes");
   });
 });
+
+describe("pantryKeyword", () => {
+  it("finds the pantry word a story or product is about", async () => {
+    const { pantryKeyword } = await import("@/lib/journal");
+    expect(pantryKeyword("Makhana Recipes: From Mithila")).toBe("makhana");
+    expect(pantryKeyword("What is Moringa?")).toBe("moringa");
+    expect(pantryKeyword("Office snacking ideas")).toBeNull();
+  });
+});

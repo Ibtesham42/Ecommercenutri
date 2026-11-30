@@ -36,6 +36,10 @@ import { BehaviorTracker } from "@/components/storefront/behavior-tracker";
 import { StarRating } from "@/components/storefront/star-rating";
 import { ProductDetails } from "@/components/storefront/product-details";
 import { PageBreadcrumb } from "@/components/storefront/page-breadcrumb";
+import { getAssurances } from "@/lib/assurances";
+import { getBlogPosts } from "@/lib/queries/blog";
+import { pantryKeyword } from "@/lib/journal";
+import { JournalLink } from "@/components/storefront/journal/journal-link";
 
 type NutritionFact = { label: string; value: string };
 
@@ -67,13 +71,23 @@ export default async function ProductPage({
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [similar, fbt, alsoBought, wishlistIds, pricingSettings] = await Promise.all([
+  const [similar, fbt, alsoBought, wishlistIds, pricingSettings, assurances, posts] = await Promise.all([
     similarProducts(product.id),
     frequentlyBoughtTogether(product.id),
     customersAlsoBought(product.id),
     getWishlistProductIds(),
     getPricingSettings(),
+    getAssurances(),
+    getBlogPosts(),
   ]);
+  // Serving ideas from our own Journal: a story about this product's pantry
+  // item (a recipe first), never invented copy.
+  // The product's own name wins over its category (items can be mis-filed).
+  const keyword = pantryKeyword(product.name) ?? pantryKeyword(product.category.name);
+  const stories = keyword
+    ? posts.filter((p) => `${p.tag ?? ""} ${p.title} ${p.slug}`.toLowerCase().includes(keyword))
+    : [];
+  const story = stories.find((p) => /recipe/i.test(`${p.tag ?? ""} ${p.title}`)) ?? stories[0] ?? null;
 
   const facts: NutritionFact[] = Array.isArray(product.nutritionFacts)
     ? (product.nutritionFacts as unknown as NutritionFact[])
@@ -222,6 +236,7 @@ export default async function ProductPage({
             gstRate={product.gstRate}
             deliveryCharge={product.deliveryCharge}
             settings={pricingSettings}
+            assurances={assurances}
           />
 
           <ProductDetails
@@ -251,6 +266,8 @@ export default async function ProductPage({
               ) : null
             }
           />
+
+          {story && <JournalLink post={story} className="mt-6" />}
 
           <div className="mt-6">
             <ProductAiAssistant productId={product.id} productName={product.name} />

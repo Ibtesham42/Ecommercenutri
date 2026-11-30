@@ -24,6 +24,8 @@ import {
   type PricingSettings,
 } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { BuyingAssurances } from "@/components/storefront/buying-assurances";
+import type { Assurances } from "@/lib/assurances";
 
 type Variant = {
   id: string;
@@ -73,6 +75,7 @@ export function ProductPurchase({
   gstRate = null,
   deliveryCharge = null,
   settings = PRICING_DEFAULTS,
+  assurances,
 }: {
   productId: string;
   slug: string;
@@ -84,6 +87,8 @@ export function ProductPurchase({
   gstRate?: number | null;
   deliveryCharge?: number | null;
   settings?: PricingSettings;
+  /** The store's real terms (COD, returns, WhatsApp) — replaces the generic trust line. */
+  assurances?: Assurances;
 }) {
   const router = useRouter();
   const addItem = useCart((s) => s.addItem);
@@ -336,14 +341,18 @@ export function ProductPurchase({
         </dl>
       )}
 
-      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-foreground/75">
-        {trustPoints.map((t) => (
-          <li key={t} className="flex items-center gap-2">
-            <span aria-hidden className="size-1 rounded-full bg-gold" />
-            {t}
-          </li>
-        ))}
-      </ul>
+      {assurances ? (
+        <BuyingAssurances assurances={assurances} productName={name} className="mt-5" />
+      ) : (
+        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-foreground/75">
+          {trustPoints.map((t) => (
+            <li key={t} className="flex items-center gap-2">
+              <span aria-hidden className="size-1 rounded-full bg-gold" />
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {variant?.sku && <p className="mt-4 text-xs text-muted-foreground/80">SKU {variant.sku}</p>}
 

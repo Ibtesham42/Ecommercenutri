@@ -1010,6 +1010,13 @@
 [data-surface="shop"] .rich-content img {
   border-radius: var(--radius-lg);
 }
+/* Storefront/auth password fields carry their own show/hide toggle; Edge's
+   built-in reveal button would add a second eye beside it. Admin fields (no
+   custom toggle) keep the browser's. */
+[data-surface="shop"] input::-ms-reveal,
+[data-surface="shop"] input::-ms-clear {
+  display: none;
+}
 /* Journal reading column: a magazine measure (~68ch at 18px), serif section
    heads set off by a hairline, haldi pull-quotes, and recipe blocks — the
    Ingredients/Method lists `prepareArticleHtml` groups — on warm grounds. */

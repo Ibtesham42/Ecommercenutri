@@ -53,3 +53,13 @@ export function prepareArticleHtml(html: string, title: string): string {
   );
   return out;
 }
+
+/** Pantry words that tie Journal stories to catalogue categories/products. */
+const PANTRY_WORDS = ["makhana", "moringa", "sattu", "turmeric", "chilli", "coriander", "spice", "masala", "atta", "flour", "pickle", "achaar"];
+
+/** The first pantry word found in `text` (case-insensitive), or null — used to
+ *  link a story to the products it's about, and a product to stories about it. */
+export function pantryKeyword(text: string): string | null {
+  const t = text.toLowerCase();
+  return PANTRY_WORDS.find((w) => t.includes(w)) ?? null;
+}
