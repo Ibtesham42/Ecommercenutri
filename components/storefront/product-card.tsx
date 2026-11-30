@@ -23,8 +23,12 @@ const BADGE_LABEL = { soldOut: "Sold out", bestSeller: "Bestseller" } as const;
  * portrait 3:4 photo on a quiet warm-neutral tile (adaptive fit: fills the
  * frame only when that trims background, never the pack; the tile only shows
  * beside very tall photos), one badge at most (haldi chip), then name → size
- * pill · rating → price beside a filled indigo "Add" (stacked on phones). `listOnMobile` turns it into a row below `sm`: photo
- * left, details right with price above a full-width "Add".
+ * pill · rating → price beside a filled indigo "Add" (stacked on phones).
+ * Phones (< sm) get a compact 2-up rhythm (tighter gaps, 40px "Add"); the 3:4
+ * frame stays — a 4:5 one saved ~6px per product but showed the tall makhana
+ * packshots whole with side margins instead of filling the frame.
+ * `listOnMobile` turns it into a row below 360px, where two columns would
+ * squeeze names and prices: photo left, details right, full-width "Add".
  * The name link is stretched over the whole card (one tab stop to the PDP);
  * wishlist, quick view and add-to-cart sit above it on their own layer.
  */
@@ -41,7 +45,7 @@ export function ProductCard({
   priority?: boolean;
   /** Off inside a "Best sellers" section, where the badge would repeat on every card. */
   showBestSellerBadge?: boolean;
-  /** Catalog listings: below `sm` the card becomes a row (photo left, details right). */
+  /** Catalog listings: below 360px the card becomes a row (photo left, details right). */
   listOnMobile?: boolean;
 }) {
   const image = product.images[0];
@@ -53,7 +57,7 @@ export function ProductCard({
       className={cn(
         "pcard group relative flex h-full flex-col rounded-xl border border-border bg-card p-2 transition-[box-shadow,border-color] duration-200 hover:border-transparent hover:shadow-elev-2 sm:p-2.5 has-[.pcard-link:focus-visible]:outline-2 has-[.pcard-link:focus-visible]:outline-offset-2 has-[.pcard-link:focus-visible]:outline-ring",
         row &&
-          "max-sm:grid max-sm:grid-cols-[38%_minmax(0,1fr)] max-sm:grid-rows-[auto_1fr] max-sm:gap-x-3.5",
+          "max-[360px]:grid max-[360px]:grid-cols-[38%_minmax(0,1fr)] max-[360px]:grid-rows-[auto_1fr] max-[360px]:gap-x-3.5",
       )}
       data-heat="product-card"
     >
@@ -61,8 +65,8 @@ export function ProductCard({
           readers meet the product name before the image's controls. */}
       <h3
         className={cn(
-          "order-2 px-1 pt-3 font-sans text-sm font-semibold leading-snug text-foreground sm:text-[15px]",
-          row && "max-sm:col-start-2 max-sm:row-start-1 max-sm:px-0 max-sm:pt-1 max-sm:pr-9 max-sm:text-[15px]",
+          "order-2 px-1 pt-2.5 font-sans text-sm font-semibold leading-snug text-foreground sm:pt-3 sm:text-[15px]",
+          row && "max-[360px]:col-start-2 max-[360px]:row-start-1 max-[360px]:px-0 max-[360px]:pt-1 max-[360px]:pr-9 max-[360px]:text-[15px]",
         )}
       >
         <Link
@@ -76,14 +80,14 @@ export function ProductCard({
         className={cn(
           "pcard-media relative order-1 overflow-hidden rounded-lg bg-(--pcard-media)",
           PRODUCT_FRAME_CLASS,
-          row && "max-sm:col-start-1 max-sm:row-span-2 max-sm:row-start-1 max-sm:self-start",
+          row && "max-[360px]:col-start-1 max-[360px]:row-span-2 max-[360px]:row-start-1 max-[360px]:self-start",
         )}
       >
         {image ? (
           <ProductPhoto
             src={image.url}
             alt={image.alt ?? product.name}
-            sizes={row ? "(max-width: 640px) 40vw, (max-width: 1024px) 33vw, 25vw" : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"}
+            sizes={row ? "(max-width: 359px) 40vw, (max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"}
             priority={priority}
             className={cn(
               "transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]",
@@ -114,7 +118,7 @@ export function ProductCard({
       <div
         className={cn(
           "order-3 flex flex-1 flex-col px-1 pb-0.5",
-          row && "max-sm:col-start-2 max-sm:row-start-2 max-sm:px-0 max-sm:pb-0",
+          row && "max-[360px]:col-start-2 max-[360px]:row-start-2 max-[360px]:px-0 max-[360px]:pb-0",
         )}
       >
         {(view.sizeLabel || view.lowStock || product.ratingCount > 0) && (
@@ -141,9 +145,9 @@ export function ProductCard({
         )}
         <div
           className={cn(
-            "mt-auto flex flex-col gap-2.5 pt-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2",
+            "mt-auto flex flex-col gap-2 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:pt-2.5",
             // Row: price sits under the name, "Add" drops to the photo's bottom edge.
-            row && "max-sm:contents",
+            row && "max-[360px]:contents",
           )}
         >
           <ProductPrice
@@ -151,10 +155,10 @@ export function ProductCard({
             mrp={view.mrp}
             off={view.off}
             fromPrice={view.fromPrice}
-            className={row ? "max-sm:mt-2" : undefined}
+            className={row ? "max-[360px]:mt-2" : undefined}
           />
-          <div className={cn("relative z-20 shrink-0", row && "max-sm:mt-auto max-sm:pt-3")}>
-            <QuickAddButton product={product} />
+          <div className={cn("relative z-20 shrink-0", row && "max-[360px]:mt-auto max-[360px]:pt-3")}>
+            <QuickAddButton product={product} className="max-sm:h-10" />
           </div>
         </div>
       </div>
@@ -177,13 +181,13 @@ export function ProductGrid({
   /** LCP hint: eagerly load the first N card images (pass only for the section actually rendered first on the page). */
   priorityCount?: number;
   showBestSellerBadge?: boolean;
-  /** Catalog listings: one card per row (photo left) below `sm`. */
+  /** Catalog listings: one card per row (photo left) below 360px. */
   listOnMobile?: boolean;
 }) {
   const showBadge = showBestSellerBadge ?? bestSellerBadgeMeaningful(products);
   return (
     <div className="@container">
-      <div className={cn(PRODUCT_GRID_CLASS, listOnMobile && "max-sm:grid-cols-1 max-sm:gap-y-4", className)}>
+      <div className={cn(PRODUCT_GRID_CLASS, listOnMobile && "max-[360px]:grid-cols-1 max-[360px]:gap-y-4", className)}>
         {products.map((p, i) => (
           // Fade each card up as it scrolls into view (staggered per row).
           // Reveal is reduced-motion gated + passes RSC children straight through.

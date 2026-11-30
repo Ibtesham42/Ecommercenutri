@@ -6,11 +6,11 @@ import { discountPercent, effectivePrice } from "@/lib/format";
  *  2 → 3 (≥576px) → 4 (≥896px). Capped at 4: five-up made cards small and
  *  left ragged last rows for the usual 8-product sections. Shared by grid + skeleton. */
 export const PRODUCT_GRID_CLASS =
-  "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-12 @xl:grid-cols-3 @4xl:grid-cols-4";
+  "grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-6 sm:gap-y-12 @xl:grid-cols-3 @4xl:grid-cols-4";
 
 /** Catalog pages (no sidebar below `lg`): pin 3 columns across 640–1023px, where
  *  the container queries alone would give 2 (narrow) or 4 (near 1000px); below
- *  `sm` catalog grids are one-per-row lists (`listOnMobile`). `!` because media
+ *  360px catalog grids are one-per-row lists (`listOnMobile`). `!` because media
  *  vs container query rules have no reliable relative order. */
 export const CATALOG_GRID_CLASS = "sm:max-lg:grid-cols-3!";
 
