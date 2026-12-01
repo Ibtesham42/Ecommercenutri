@@ -112,3 +112,38 @@ describe("cartCouponMessage — signed in", () => {
     expect(m).toEqual({ tone: "error", text: message });
   });
 });
+
+describe("cartCouponMessage — pricing failures and recovery (signed in)", () => {
+  const si = { ...base, signedIn: true, publicTerms: HEALTHY20, subtotal: 61800, shippingCharge: 0 };
+  const COULDNT = "Couldn't check HEALTHY20 — it will be checked at checkout.";
+
+  it("a failed request for the current cart never stays on 'Checking…'", () => {
+    expect(cartCouponMessage({ ...si, server: null, failed: true })).toEqual({ tone: "info", text: COULDNT });
+    expect(cartCouponMessage({ ...si, server: null, failed: false }).text).toBe("Checking HEALTHY20…");
+  });
+
+  it("rate-limited (UNVERIFIED) says nothing about the code", () => {
+    const m = cartCouponMessage({
+      ...si,
+      code: "CART10",
+      publicTerms: null,
+      server: { code: "CART10", applied: false, reason: "UNVERIFIED", message: "We couldn't check this code right now." },
+    });
+    expect(m.text).toBe("Couldn't check CART10 — it will be checked at checkout.");
+    expect(m.text).not.toMatch(/expired|valid|minimum|used/i);
+  });
+
+  it("recovers: a later successful check for the current cart wins over the failure", () => {
+    const m = cartCouponMessage({
+      ...si,
+      failed: true,
+      server: { code: "HEALTHY20", applied: true, discount: 5000, terms: HEALTHY20 },
+    });
+    expect(m).toEqual({ tone: "applied", text: "HEALTHY20 · ₹50 OFF applied" });
+  });
+
+  it("signed-out messages are unaffected by request failures", () => {
+    const m = cartCouponMessage({ ...base, signedIn: false, publicTerms: HEALTHY20, server: null, failed: true });
+    expect(m.text).toBe("Add ₹400 more to unlock ₹50 OFF with HEALTHY20.");
+  });
+});

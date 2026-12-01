@@ -40,6 +40,13 @@
   already used CODE." A code is never called applied unless the server priced a
   discount. "₹X more" uses the server's rule (subtotal + pre-discount delivery ≥
   minimum) and accounts for delivery becoming free (`couponShortfall`).
+- Cart preview coupon guard (`lib/coupon-preview.ts#previewCouponStatus`): a code that
+  is not a public offer shares `applyCoupon`'s limit (`limiters.checkout`, key
+  `coupon:<userId>`, 10/min); over it the cart gets a generic `UNVERIFIED` status and no
+  discount — identical for unknown and private codes, so failure reasons can't be used
+  to probe private codes. Public offers are never throttled. If the pricing request
+  fails, the cart says "Couldn't check CODE — it will be checked at checkout." (one quiet
+  retry; any later success replaces it). Checkout validation is unchanged.
 - **Order numbers:** `NUT-YYMMDD-XXXXXX` (nanoid, unambiguous alphabet).
 
 ## Stock & order confirmation

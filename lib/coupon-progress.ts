@@ -57,11 +57,14 @@ export function cartCouponMessage(input: {
   publicTerms: CouponTerms | null;
   /** Signed in only: the server's verdict for the CURRENT cart, or null while pending. */
   server: ServerCouponStatus | null;
+  /** Signed in only: the pricing request for the CURRENT cart failed (network/server). */
+  failed?: boolean;
   subtotal: number;
   shippingCharge: number;
   rule: ShippingRule;
 }): CouponMessage {
-  const { code, signedIn, publicTerms, server, subtotal, shippingCharge, rule } = input;
+  const { code, signedIn, publicTerms, server, failed, subtotal, shippingCharge, rule } = input;
+  const unverified: CouponMessage = { tone: "info", text: `Couldn't check ${code} — it will be checked at checkout.` };
 
   const unlock = (terms: CouponTerms): CouponMessage | null => {
     const short = couponShortfall(terms.minOrder, subtotal, shippingCharge, rule);
@@ -82,7 +85,9 @@ export function cartCouponMessage(input: {
     );
   }
 
-  if (!server) return { tone: "pending", text: `Checking ${code}…` };
+  if (!server) return failed ? unverified : { tone: "pending", text: `Checking ${code}…` };
+  // Not checked (private code over the rate limit): say nothing about the code.
+  if (!server.applied && server.reason === "UNVERIFIED") return unverified;
 
   if (server.applied) {
     return { tone: "applied", text: `${code} · ${formatPrice(server.discount)} OFF applied` };

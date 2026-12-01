@@ -8,6 +8,7 @@ import { mockCheckoutAllowed, razorpay, razorpayEnabled, verifyPaymentSignature 
 import { siteConfig } from "@/config/site";
 import { env } from "@/lib/env";
 import { validateCoupon, type CouponFailReason, type CouponLine, type CouponPublicTerms } from "@/lib/coupons";
+import { previewCouponStatus, type CartCouponStatus } from "@/lib/coupon-preview";
 import { resolveAttribution } from "@/lib/affiliate/attribution";
 import { recordCampaignConversion } from "@/lib/marketing/conversion";
 import {
@@ -42,12 +43,7 @@ export type CouponPreview =
   | { ok: true; code: string; discount: number; description: string | null }
   | { ok: false; error: string; reason?: CouponFailReason; terms?: CouponPublicTerms };
 
-/** A saved coupon's status for the signed-in cart (server-confirmed). `terms`
- *  are the code's own public terms (the shopper already holds the code); never
- *  anyone else's redemption data. */
-export type CartCouponStatus =
-  | { code: string; applied: true; discount: number; terms: CouponPublicTerms }
-  | { code: string; applied: false; reason: CouponFailReason; message: string; terms?: CouponPublicTerms };
+
 
 /** Cart context for coupon rules: product/category restrictions + the re-priced
  *  lines (line-scoped coupons discount only their eligible variants). */
@@ -145,36 +141,18 @@ export async function previewOrderPricing(input: unknown): Promise<PricingPrevie
   if (parsed.data.couponCode) {
     const user = await getCurrentUser();
     if (user) {
-      const res = await validateCoupon(
-        parsed.data.couponCode,
-        priced.subtotal,
-        user.id,
-        await cartContext(priced.lines),
-        { shippingFee },
-      );
-      if (res.ok) {
-        discount = res.discount;
-        lineDiscounts = res.lineDiscounts;
-        coupon = {
-          code: res.coupon.code,
-          applied: true,
-          discount: res.discount,
-          terms: {
-            type: res.coupon.type,
-            value: res.coupon.value,
-            maxDiscount: res.coupon.maxDiscount,
-            minOrder: res.coupon.minOrder,
-          },
-        };
-      } else {
-        coupon = {
-          code: parsed.data.couponCode.trim().toUpperCase(),
-          applied: false,
-          reason: res.reason,
-          message: res.error,
-          ...(res.terms ? { terms: res.terms } : {}),
-        };
-      }
+      // Same validateCoupon rules; private codes share applyCoupon's rate limit
+      // (lib/coupon-preview.ts) so failure reasons can't be used to probe them.
+      const res = await previewCouponStatus({
+        code: parsed.data.couponCode,
+        userId: user.id,
+        subtotal: priced.subtotal,
+        cart: await cartContext(priced.lines),
+        shippingFee,
+      });
+      discount = res.discount;
+      lineDiscounts = res.lineDiscounts;
+      coupon = res.status;
     }
   }
 

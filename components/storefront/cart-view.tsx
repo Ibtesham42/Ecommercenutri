@@ -33,6 +33,9 @@ type PublicCoupon = {
   minOrder: number | null;
 };
 
+/** Quiet single retry after a failed cart pricing request (ms). */
+const PREVIEW_RETRY_MS = 4000;
+
 const stepBtn =
   "grid size-10 place-items-center rounded-full text-foreground/80 sm:size-11 outline-none transition-colors hover:bg-brand-wash hover:text-primary focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground/40 disabled:hover:bg-transparent [-webkit-tap-highlight-color:transparent] motion-safe:active:scale-90 motion-safe:transition-[color,background-color,transform]";
 
@@ -86,17 +89,37 @@ export function CartView({
     coupon?: ServerCouponStatus;
   } | null>(null);
 
+  // The cart this key's pricing request failed for (network/server error). The
+  // optimistic totals stay on screen (never a discount) and the coupon line says
+  // it will be checked at checkout; one quiet retry, and any later success for
+  // the current cart replaces it.
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+
   useEffect(() => {
     if (payload.length === 0) {
       setServer(null);
       return;
     }
     let active = true;
-    void previewOrderPricing({ items: payload, ...(pricedCoupon ? { couponCode: pricedCoupon } : {}) }).then((res) => {
-      if (active && res.ok) setServer({ key: payloadKey, breakdown: res.breakdown, coupon: res.coupon });
-    });
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const attempt = (n: number) => {
+      previewOrderPricing({ items: payload, ...(pricedCoupon ? { couponCode: pricedCoupon } : {}) })
+        .then((res) => {
+          if (!active) return;
+          if (!res.ok) throw new Error(res.error);
+          setServer({ key: payloadKey, breakdown: res.breakdown, coupon: res.coupon });
+          setFailedKey((k) => (k === payloadKey ? null : k));
+        })
+        .catch(() => {
+          if (!active) return;
+          setFailedKey(payloadKey);
+          if (n === 0) retry = setTimeout(() => attempt(1), PREVIEW_RETRY_MS);
+        });
+    };
+    attempt(0);
     return () => {
       active = false;
+      if (retry) clearTimeout(retry);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [payloadKey]);
@@ -278,6 +301,7 @@ export function CartView({
                     publicTerms: publicCoupons.find((c) => c.code === couponCode) ?? null,
                     // Only the server's verdict for THIS cart counts (never a stale one).
                     server: server?.key === payloadKey ? (server.coupon ?? null) : null,
+                    failed: failedKey === payloadKey && server?.key !== payloadKey,
                     subtotal,
                     shippingCharge: shipping,
                     rule: settings,

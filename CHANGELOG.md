@@ -3,6 +3,19 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [Cart coupon hardening] — 2026-12-01
+
+No pricing, discount, shipping, redemption or checkout-validation change.
+
+### Security
+- The signed-in cart pricing preview no longer lets private coupon codes be probed
+  faster than the coupon box allows: non-public codes share the existing 10/min coupon
+  limit; over it the answer is generic (no existence, no reason, no discount).
+
+### Fixed
+- A failed cart pricing request no longer leaves "Checking HEALTHY20…" on screen: the
+  cart says it will be checked at checkout, retries once, and recovers on success.
+
 ## [Cart coupon messaging] — 2026-12-01
 
 No schema change, no pricing/discount/redemption change; server validation unchanged.
