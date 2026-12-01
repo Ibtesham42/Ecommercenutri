@@ -84,7 +84,7 @@ describe("validateCoupon — personal, line-scoped coupons", () => {
 
   it("is invisible to anyone but its owner (unauthorized redemption)", async () => {
     const res = await validateCoupon("SPIN-ABCDEFGH", 50000, "someone_else", cart([eligibleFull]));
-    expect(res).toEqual({ ok: false, error: "This coupon code is not valid." });
+    expect(res).toEqual({ ok: false, error: "This coupon code is not valid.", reason: "INVALID" });
   });
 
   it("explains when no eligible item is in the cart", async () => {
@@ -106,7 +106,7 @@ describe("validateCoupon — personal, line-scoped coupons", () => {
   it("rejects an expired offer", async () => {
     prismaMock.coupon.findUnique.mockResolvedValue({ ...SPIN_COUPON, expiresAt: new Date(Date.now() - 1000) });
     const res = await validateCoupon("SPIN-ABCDEFGH", 50000, "user_owner", cart([eligibleFull]));
-    expect(res).toEqual({ ok: false, error: "This coupon has expired." });
+    expect(res).toEqual({ ok: false, error: "This coupon has expired.", reason: "EXPIRED" });
   });
 
   it("rejects an already-redeemed offer (usage limit reached)", async () => {

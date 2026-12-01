@@ -6,9 +6,10 @@ _Last updated: 2026-12-01 · Auto-maintained. Update at the end of every milesto
 
 Approved wording on strip/popup, popularity claims removed, stale-rating repair, consent
 banner + gated GA4/Meta with ecommerce events and deduplicated purchases, UTM attribution.
-Uncommitted; not deployed. Owner Admin actions pending (threshold ₹299, HEALTHY20 min ₹499
-+ description, Growth copy, Recalculate ratings, GA4/Pixel IDs after release). Phase 2+ not
-started. Launch runbook: `docs/guides/measurement-launch.md`.
+Released 0062666 (2026-12-01). Owner Admin steps done the same day: Growth copy, threshold
+₹299, HEALTHY20 (min ₹499, cap ₹50, per-user 1, public), Recalculate ratings. Pending:
+GA4/Pixel IDs (runbook `docs/guides/measurement-launch.md`). Cart coupon messaging fix
+awaiting approval. Phase 2+ not started.
 
 **Future task (not started, not created):** trial offer ₹30 OFF above ₹199 for new retail
 customers — needs a first-order eligibility rule (Phase 2 plan, item 2c) before it can be

@@ -9,6 +9,7 @@ import { CartEmpty, type EmptyCartCategory } from "@/components/storefront/cart/
 import { BuyingAssurances } from "@/components/storefront/buying-assurances";
 import { CartCoupon } from "@/components/storefront/cart/cart-coupon";
 import { readCartCoupon, saveCartCoupon } from "@/lib/cart-coupon";
+import { cartCouponMessage, type ServerCouponStatus } from "@/lib/coupon-progress";
 import type { Assurances } from "@/lib/assurances";
 import { OrderTotals } from "@/components/storefront/cart/order-totals";
 import { StickyTotalBar } from "@/components/storefront/cart/sticky-total-bar";
@@ -79,7 +80,11 @@ export function CartView({
   const payloadKey = JSON.stringify([payload, pricedCoupon]);
   // Keyed by the cart it priced: a response for an older cart must never
   // outrank the instant optimistic figures for the current one.
-  const [server, setServer] = useState<{ key: string; breakdown: PriceBreakdown } | null>(null);
+  const [server, setServer] = useState<{
+    key: string;
+    breakdown: PriceBreakdown;
+    coupon?: ServerCouponStatus;
+  } | null>(null);
 
   useEffect(() => {
     if (payload.length === 0) {
@@ -88,7 +93,7 @@ export function CartView({
     }
     let active = true;
     void previewOrderPricing({ items: payload, ...(pricedCoupon ? { couponCode: pricedCoupon } : {}) }).then((res) => {
-      if (active && res.ok) setServer({ key: payloadKey, breakdown: res.breakdown });
+      if (active && res.ok) setServer({ key: payloadKey, breakdown: res.breakdown, coupon: res.coupon });
     });
     return () => {
       active = false;
@@ -265,7 +270,20 @@ export function CartView({
             signedIn={signedIn}
             items={payload}
             publicCoupons={publicCoupons}
-            notApplicable={Boolean(pricedCoupon) && server?.key === payloadKey && breakdown.discount === 0}
+            message={
+              couponCode
+                ? cartCouponMessage({
+                    code: couponCode,
+                    signedIn,
+                    publicTerms: publicCoupons.find((c) => c.code === couponCode) ?? null,
+                    // Only the server's verdict for THIS cart counts (never a stale one).
+                    server: server?.key === payloadKey ? (server.coupon ?? null) : null,
+                    subtotal,
+                    shippingCharge: shipping,
+                    rule: settings,
+                  })
+                : null
+            }
             onApply={(c) => {
               setCouponCode(c);
               saveCartCoupon(c);

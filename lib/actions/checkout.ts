@@ -7,7 +7,7 @@ import { checkRateLimit, limiters } from "@/lib/rate-limit";
 import { mockCheckoutAllowed, razorpay, razorpayEnabled, verifyPaymentSignature } from "@/lib/razorpay";
 import { siteConfig } from "@/config/site";
 import { env } from "@/lib/env";
-import { validateCoupon, type CouponLine } from "@/lib/coupons";
+import { validateCoupon, type CouponFailReason, type CouponLine, type CouponPublicTerms } from "@/lib/coupons";
 import { resolveAttribution } from "@/lib/affiliate/attribution";
 import { recordCampaignConversion } from "@/lib/marketing/conversion";
 import {
@@ -40,7 +40,14 @@ import {
 
 export type CouponPreview =
   | { ok: true; code: string; discount: number; description: string | null }
-  | { ok: false; error: string };
+  | { ok: false; error: string; reason?: CouponFailReason; terms?: CouponPublicTerms };
+
+/** A saved coupon's status for the signed-in cart (server-confirmed). `terms`
+ *  are the code's own public terms (the shopper already holds the code); never
+ *  anyone else's redemption data. */
+export type CartCouponStatus =
+  | { code: string; applied: true; discount: number; terms: CouponPublicTerms }
+  | { code: string; applied: false; reason: CouponFailReason; message: string; terms?: CouponPublicTerms };
 
 /** Cart context for coupon rules: product/category restrictions + the re-priced
  *  lines (line-scoped coupons discount only their eligible variants). */
@@ -91,7 +98,7 @@ export async function applyCoupon(input: unknown): Promise<CouponPreview> {
     await cartContext(priced.lines),
     { shippingFee },
   );
-  if (!result.ok) return { ok: false, error: result.error };
+  if (!result.ok) return { ok: false, error: result.error, reason: result.reason, terms: result.terms };
 
   return {
     ok: true,
@@ -102,7 +109,14 @@ export async function applyCoupon(input: unknown): Promise<CouponPreview> {
 }
 
 export type PricingPreview =
-  | { ok: true; breakdown: PriceBreakdown; codAvailable: boolean; codFee: number }
+  | {
+      ok: true;
+      breakdown: PriceBreakdown;
+      codAvailable: boolean;
+      codFee: number;
+      /** Present only when a coupon was sent by a signed-in shopper. */
+      coupon?: CartCouponStatus;
+    }
   | { ok: false; error: string };
 
 /**
@@ -127,6 +141,7 @@ export async function previewOrderPricing(input: unknown): Promise<PricingPrevie
   // Optional coupon (only for signed-in users; the cart page has none).
   let discount = 0;
   let lineDiscounts: number[] | undefined;
+  let coupon: CartCouponStatus | undefined;
   if (parsed.data.couponCode) {
     const user = await getCurrentUser();
     if (user) {
@@ -140,6 +155,25 @@ export async function previewOrderPricing(input: unknown): Promise<PricingPrevie
       if (res.ok) {
         discount = res.discount;
         lineDiscounts = res.lineDiscounts;
+        coupon = {
+          code: res.coupon.code,
+          applied: true,
+          discount: res.discount,
+          terms: {
+            type: res.coupon.type,
+            value: res.coupon.value,
+            maxDiscount: res.coupon.maxDiscount,
+            minOrder: res.coupon.minOrder,
+          },
+        };
+      } else {
+        coupon = {
+          code: parsed.data.couponCode.trim().toUpperCase(),
+          applied: false,
+          reason: res.reason,
+          message: res.error,
+          ...(res.terms ? { terms: res.terms } : {}),
+        };
       }
     }
   }
@@ -160,7 +194,7 @@ export async function previewOrderPricing(input: unknown): Promise<PricingPrevie
     codFee,
     lineDiscounts,
   );
-  return { ok: true, breakdown, codAvailable, codFee };
+  return { ok: true, breakdown, codAvailable, codFee, ...(coupon ? { coupon } : {}) };
 }
 
 export type CreateOrderResult =

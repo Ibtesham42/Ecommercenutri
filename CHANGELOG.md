@@ -3,6 +3,19 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [Cart coupon messaging] — 2026-12-01
+
+No schema change, no pricing/discount/redemption change; server validation unchanged.
+
+### Fixed
+- Signed-out carts no longer say "applied at checkout after you sign in" for every cart:
+  below the minimum they say "Add ₹X more to unlock ₹50 OFF with HEALTHY20."; at or
+  above it, "₹50 OFF with HEALTHY20 is available. Sign in to apply your discount."
+- Signed-in carts show the server-confirmed result for the current cart ("HEALTHY20 ·
+  ₹50 OFF applied", "Add ₹X more…", "You've already used HEALTHY20.", or the server's
+  reason) instead of "not applicable to this cart"; never "applied" before confirmation.
+- A signed-in shopper below the minimum keeps the code; the hint updates as the cart grows.
+
 ## [Phase 0 rule alignment + Phase 1 consent-gated measurement] — 2026-12-01
 
 No schema change or migration; no production data or settings touched.

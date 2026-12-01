@@ -1,6 +1,7 @@
 "use client";
 
 import { couponValueLabel } from "@/lib/coupon-label";
+import type { CouponMessage } from "@/lib/coupon-progress";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ChevronDown, Loader2, Tag, X } from "lucide-react";
@@ -26,7 +27,7 @@ export function CartCoupon({
   signedIn,
   items,
   publicCoupons,
-  notApplicable,
+  message,
   onApply,
   onRemove,
 }: {
@@ -35,8 +36,8 @@ export function CartCoupon({
   signedIn: boolean;
   items: { variantId: string; quantity: number }[];
   publicCoupons: PublicCoupon[];
-  /** Signed in, code saved, but the server priced no discount for this cart. */
-  notApplicable: boolean;
+  /** What to say about the saved code (lib/coupon-progress#cartCouponMessage). */
+  message: CouponMessage | null;
   onApply: (code: string) => void;
   onRemove: () => void;
 }) {
@@ -59,6 +60,14 @@ export function CartCoupon({
       if (res.ok) {
         onApply(res.code);
         setInput("");
+      } else if (res.reason === "MIN_ORDER") {
+        // A real code that only needs a bigger cart: keep it, and the status line
+        // shows "Add ₹X more…" and updates as the cart changes (the server
+        // re-checks it on every pricing preview and again at checkout).
+        onApply(c);
+        setInput("");
+      } else if (res.reason === "ALREADY_USED") {
+        setError(`You've already used ${c}.`);
       } else {
         setError(res.error);
       }
@@ -67,13 +76,25 @@ export function CartCoupon({
 
   if (code) {
     return (
-      <div className="rounded-lg border border-dashed border-leaf/50 bg-leaf-wash px-3 py-2.5 text-[13px]">
+      <div
+        className={cn(
+          "rounded-lg border border-dashed px-3 py-2.5 text-[13px]",
+          message?.tone === "applied"
+            ? "border-leaf/50 bg-leaf-wash"
+            : message?.tone === "error"
+              ? "border-destructive/40 bg-destructive/5"
+              : "border-foreground/25 bg-card",
+        )}
+      >
         <div className="flex items-center gap-2">
-          <Tag aria-hidden className="size-4 shrink-0 text-leaf-text" />
-          <p className="min-w-0 flex-1">
-            <span className="font-semibold tracking-wide">{code}</span>{" "}
-            <span className="text-muted-foreground">
-              {!signedIn ? "· applied at checkout after you sign in" : notApplicable ? "· not applicable to this cart" : "· applied"}
+          <Tag
+            aria-hidden
+            className={cn("size-4 shrink-0", message?.tone === "applied" ? "text-leaf-text" : "text-muted-foreground")}
+          />
+          {/* Polite live region: the status changes as the cart changes. */}
+          <p className="min-w-0 flex-1" role="status" aria-live="polite">
+            <span className={cn(message?.tone === "applied" ? "font-semibold" : message?.tone === "error" ? "text-destructive" : "text-foreground")}>
+              {message?.text ?? code}
             </span>
           </p>
           <button

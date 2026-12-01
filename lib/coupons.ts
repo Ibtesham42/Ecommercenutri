@@ -11,7 +11,26 @@ export type CouponResult =
        *  coupon keeps the order-level proportional treatment (undefined here). */
       lineDiscounts?: number[];
     }
-  | { ok: false; error: string };
+  | {
+      ok: false;
+      error: string;
+      /** Why it failed — for shopper messaging only; the rules don't depend on it. */
+      reason: CouponFailReason;
+      /** The coupon's public terms, only when it exists and merely needs a bigger
+       *  cart (MIN_ORDER), so the cart can say "Add ₹X more…". */
+      terms?: CouponPublicTerms;
+    };
+
+export type CouponFailReason =
+  | "INVALID" // unknown, inactive, empty, or someone else's personal code
+  | "NOT_STARTED"
+  | "EXPIRED"
+  | "MIN_ORDER"
+  | "USAGE_LIMIT" // total redemptions used up
+  | "ALREADY_USED" // this shopper's per-user limit reached
+  | "NOT_APPLICABLE"; // items/scope don't qualify
+
+export type CouponPublicTerms = { type: string; value: number; maxDiscount: number | null; minOrder: number | null };
 
 /**
  * Compute the discount (in paise) for a coupon against a subtotal.
@@ -134,20 +153,20 @@ export async function validateCoupon(
   opts?: { shippingFee?: number },
 ): Promise<CouponResult> {
   const code = rawCode.trim().toUpperCase();
-  if (!code) return { ok: false, error: "Enter a coupon code." };
+  if (!code) return { ok: false, error: "Enter a coupon code.", reason: "INVALID" };
 
   const found = await prisma.coupon.findUnique({
     where: { code },
     include: { spinResult: { select: { id: true } } },
   });
   if (!found || !found.isActive) {
-    return { ok: false, error: "This coupon code is not valid." };
+    return { ok: false, error: "This coupon code is not valid.", reason: "INVALID" };
   }
   const { spinResult, ...coupon } = found;
   // Personal coupons (Spin & Win) redeem only for their owner. Same generic
   // message as an unknown code — never confirm someone else's code exists.
   if (coupon.ownerUserId && coupon.ownerUserId !== userId) {
-    return { ok: false, error: "This coupon code is not valid." };
+    return { ok: false, error: "This coupon code is not valid.", reason: "INVALID" };
   }
 
   // Product/category restrictions (used by affiliate + targeted coupons). The cart
@@ -160,16 +179,16 @@ export async function validateCoupon(
     const matchCategory =
       coupon.categoryIds.length > 0 && coupon.categoryIds.some((id) => cIds.includes(id));
     if (!matchProduct && !matchCategory) {
-      return { ok: false, error: "This coupon doesn't apply to the items in your cart." };
+      return { ok: false, error: "This coupon doesn't apply to the items in your cart.", reason: "NOT_APPLICABLE" };
     }
   }
 
   const now = new Date();
   if (coupon.startsAt && coupon.startsAt > now) {
-    return { ok: false, error: "This coupon is not active yet." };
+    return { ok: false, error: "This coupon is not active yet.", reason: "NOT_STARTED" };
   }
   if (coupon.expiresAt && coupon.expiresAt < now) {
-    return { ok: false, error: "This coupon has expired." };
+    return { ok: false, error: "This coupon has expired.", reason: "EXPIRED" };
   }
   // Min-order counts the delivery fee the customer actually pays (pre-discount
   // shipping; COD fee excluded — it's chosen after coupon entry).
@@ -180,10 +199,12 @@ export async function validateCoupon(
       error: `Add more to your cart to use this coupon (min ₹${Math.ceil(
         coupon.minOrder / 100,
       )}).`,
+      reason: "MIN_ORDER",
+      terms: { type: coupon.type, value: coupon.value, maxDiscount: coupon.maxDiscount, minOrder: coupon.minOrder },
     };
   }
   if (coupon.usageLimit !== null && coupon.usedCount >= coupon.usageLimit) {
-    return { ok: false, error: "This coupon has reached its usage limit." };
+    return { ok: false, error: "This coupon has reached its usage limit.", reason: "USAGE_LIMIT" };
   }
   if (coupon.perUserLimit !== null) {
     // `stockDeducted: true` is the same signal confirmOrder() uses to decide
@@ -201,7 +222,7 @@ export async function validateCoupon(
       },
     });
     if (usedByUser >= coupon.perUserLimit) {
-      return { ok: false, error: "You've already used this coupon." };
+      return { ok: false, error: "You've already used this coupon.", reason: "ALREADY_USED" };
     }
   }
 
@@ -214,6 +235,7 @@ export async function validateCoupon(
       return {
         ok: false,
         error: "This offer applies only to selected products — add an eligible item to use it.",
+        reason: "NOT_APPLICABLE",
       };
     }
     const allocation = lineScopedAllocation(coupon, lines);
@@ -222,6 +244,7 @@ export async function validateCoupon(
       return {
         ok: false,
         error: "The eligible items in your cart already carry a bigger discount than this offer.",
+        reason: "NOT_APPLICABLE",
       };
     }
     return {
@@ -234,7 +257,7 @@ export async function validateCoupon(
 
   const discount = computeDiscount(coupon, subtotal);
   if (discount <= 0) {
-    return { ok: false, error: "This coupon doesn't apply to your cart." };
+    return { ok: false, error: "This coupon doesn't apply to your cart.", reason: "NOT_APPLICABLE" };
   }
   return { ok: true, coupon, discount };
 }

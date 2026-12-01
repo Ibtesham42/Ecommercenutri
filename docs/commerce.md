@@ -29,7 +29,17 @@
   `computeBreakdown`) and the client renders that result — admin delivery/GST values always
   win. `createOrder` uses the same engine so the displayed total always equals what's charged.
 - Never trust the client for prices, stock, totals or roles (see `lib/orders.ts#priceCart`).
-- Coupon validation + discount math: `lib/coupons.ts`.
+- Coupon validation + discount math: `lib/coupons.ts`. Failures carry a `reason`
+  (`INVALID`, `NOT_STARTED`, `EXPIRED`, `MIN_ORDER`, `USAGE_LIMIT`, `ALREADY_USED`,
+  `NOT_APPLICABLE`) for messaging only — rules never branch on it.
+- Cart coupon messaging (`lib/coupon-progress.ts#cartCouponMessage`, shown by
+  `components/storefront/cart/cart-coupon.tsx`): signed out → "Add ₹X more to unlock
+  … with CODE." or "… is available. Sign in to apply your discount." from the public
+  coupon's real terms; signed in → only the server's verdict for the current cart
+  (`previewOrderPricing` returns `coupon`), e.g. "CODE · ₹50 OFF applied" or "You've
+  already used CODE." A code is never called applied unless the server priced a
+  discount. "₹X more" uses the server's rule (subtotal + pre-discount delivery ≥
+  minimum) and accounts for delivery becoming free (`couponShortfall`).
 - **Order numbers:** `NUT-YYMMDD-XXXXXX` (nanoid, unambiguous alphabet).
 
 ## Stock & order confirmation
