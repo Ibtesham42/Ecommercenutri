@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { trackClient } from "@/components/storefront/behavior-tracker";
+import { emitBeginCheckout } from "@/lib/tracking";
 import {
   Dialog,
   DialogContent,
@@ -169,6 +170,24 @@ export function CheckoutClient({
   // The sticky pay bar shows whenever the summary's pay button is off screen.
   const ctaRef = useRef<HTMLButtonElement>(null);
   const showSticky = useViewportPosition(ctaRef, mounted && items.length > 0) !== "visible";
+
+  // Consent-gated GA4 begin_checkout / Meta InitiateCheckout, once per visit,
+  // from the persisted cart (server re-prices; these are indicative values).
+  const checkoutSent = useRef(false);
+  useEffect(() => {
+    if (checkoutSent.current || items.length === 0) return;
+    checkoutSent.current = true;
+    emitBeginCheckout(
+      items.map((i) => ({
+        id: i.variantId,
+        name: i.name,
+        variant: i.weightLabel,
+        price: i.price,
+        quantity: i.quantity,
+      })),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.length]);
 
   // A code carried from the cart's coupon panel: applied once on arrival via
   // the same server-validated flow as typing it here.

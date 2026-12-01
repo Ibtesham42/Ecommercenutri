@@ -16,7 +16,7 @@ import {
 } from "@/lib/product-card";
 import type { ProductCardData } from "@/lib/queries/products";
 
-const BADGE_LABEL = { soldOut: "Sold out", bestSeller: "Bestseller" } as const;
+const BADGE_LABEL = { soldOut: "Sold out", bestSeller: "Our pick" } as const;
 
 /**
  * The storefront product card: a white card with a hairline border — a

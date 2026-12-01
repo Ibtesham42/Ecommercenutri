@@ -104,7 +104,7 @@ const TEMPLATES: { title: string; body: string }[] = [
   },
   {
     title: "Shipping & returns",
-    body: "Most orders are delivered within 3–7 business days, with free shipping over ₹499. For damaged or incorrect items, just reply within 48 hours of delivery and we'll arrange a replacement or refund.",
+    body: "Most orders are delivered within 3–7 business days, {{shipping}}. For damaged or incorrect items, just reply within 48 hours of delivery and we'll arrange a replacement or refund.",
   },
   {
     title: "Resolved — anything else?",
@@ -112,7 +112,15 @@ const TEMPLATES: { title: string; body: string }[] = [
   },
 ];
 
-export function MessagesManager({ messages }: { messages: MessageRow[] }) {
+export function MessagesManager({
+  messages,
+  shippingNote,
+}: {
+  messages: MessageRow[];
+  /** Live free-shipping fragment ("with free shipping on orders above ₹299"), read
+   *  from store settings so saved replies never quote a stale threshold. */
+  shippingNote: string;
+}) {
   const router = useRouter();
   const [filter, setFilter] = useState<Status | "ALL">("NEW");
   const [query, setQuery] = useState("");
@@ -315,6 +323,7 @@ export function MessagesManager({ messages }: { messages: MessageRow[] }) {
 
       <ReplyDialog
         message={replyFor}
+        shippingNote={shippingNote}
         onClose={() => setReplyFor(null)}
         onSent={() => {
           setReplyFor(null);
@@ -327,10 +336,12 @@ export function MessagesManager({ messages }: { messages: MessageRow[] }) {
 
 function ReplyDialog({
   message,
+  shippingNote,
   onClose,
   onSent,
 }: {
   message: MessageRow | null;
+  shippingNote: string;
   onClose: () => void;
   onSent: () => void;
 }) {
@@ -387,7 +398,10 @@ function ReplyDialog({
                     value=""
                     onChange={(e) => {
                       const t = TEMPLATES[Number(e.target.value)];
-                      if (t) setBody((b) => (b ? `${b}\n\n${t.body}` : t.body));
+                      if (t) {
+                        const text = t.body.replace("{{shipping}}", shippingNote);
+                        setBody((b) => (b ? `${b}\n\n${text}` : text));
+                      }
                       e.target.value = "";
                     }}
                   >

@@ -42,6 +42,8 @@ export default async function CartPage() {
           code: c.code,
           type: c.type,
           value: c.value,
+          maxDiscount: c.maxDiscount,
+          minOrder: c.minOrder,
         }))}
         categories={categories}
         assurances={assurances}

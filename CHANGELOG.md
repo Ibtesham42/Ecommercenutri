@@ -3,6 +3,37 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [Phase 0 rule alignment + Phase 1 consent-gated measurement] — 2026-12-01
+
+No schema change or migration; no production data or settings touched.
+
+### Changed
+- Built-in offer copy = owner-approved wording (HEALTHY20 keeps its ₹50 cap, so every
+  eligible order gets exactly ₹50): strip and popup offer "Get ₹50 OFF on orders above
+  ₹499 with code HEALTHY20."; popup heading + live-threshold shipping line + "Shop Now".
+  Default welcome code HEALTHY20; an app-created welcome coupon gets ₹499 min + ₹50 cap.
+- Coupon value wording is built from the coupon's real terms (`lib/coupon-label.ts`):
+  `/offers` (plus an explicit "Maximum discount" line), cart offer chips, the coupon
+  dialog and the health quiz say "₹50 OFF" for HEALTHY20, never "20%". Phone strip shows the full text (was a hard-coded "20% off your first
+  order"); coupon dialog and sign-in hint no longer promise "first order".
+- Unverified popularity claims removed: "Best sellers"/"Bestseller" → "Our picks"/"Our
+  pick" (curated flag, `sort=best-sellers` URLs unchanged); success page "Popular with our
+  customers / Loved by the community" → "You might also like".
+- Support saved reply quotes the live free-shipping threshold (was ₹499).
+
+### Fixed
+- Stale star ratings: deleting customers/sub-admins cascaded their reviews without
+  re-syncing `Product.ratingAvg/ratingCount` (live: 2 products showed 5.0 with no
+  reviews). Shared `lib/review-ratings.ts`; Admin → Reviews "Recalculate ratings". Seed no
+  longer writes random ratings.
+- GA4/GTM/Pixel used to load site-wide (incl. admin) with no consent check.
+
+### Added
+- Consent banner + "Cookie preferences"; consent-gated GA4/GTM/Meta Pixel on the
+  storefront only; view_item / add_to_cart / begin_checkout / purchase (+ Meta equivalents)
+  with server-gated, deduplicated purchases; UTM capture + traffic-source attribution;
+  campaign link builder; cookie and privacy policy text naming Google/Meta.
+
 ## [About page CMS, team profiles & social links] — 2026-11-30
 
 No schema change or migration; no production data touched.

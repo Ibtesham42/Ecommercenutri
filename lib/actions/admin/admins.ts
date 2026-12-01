@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { productIdsReviewedBy, recomputeProductRatings } from "@/lib/review-ratings";
 import { requireSuperAdmin } from "@/lib/auth";
 import { sanitizePermissions } from "@/lib/permissions";
 import { adminCreateSchema, adminUpdateSchema } from "@/lib/validations/admin";
@@ -109,7 +110,9 @@ export async function deleteAdmin(id: string): Promise<AdminResult> {
     return { ok: false, error: "Only sub-admins can be removed here." };
   }
 
+  const reviewed = await productIdsReviewedBy([id]);
   await prisma.user.delete({ where: { id } });
+  await recomputeProductRatings(reviewed);
   revalidatePath("/admin/admins");
   return { ok: true };
 }

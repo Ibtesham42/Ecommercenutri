@@ -392,8 +392,9 @@ async function main() {
         nutritionFacts: p.nutrition,
         isFeatured: p.featured ?? false,
         isBestSeller: p.bestSeller ?? false,
-        ratingAvg: 4.5 + Math.random() * 0.5,
-        ratingCount: 20 + Math.floor(Math.random() * 200),
+        // Ratings come only from real, approved reviews — never seeded.
+        ratingAvg: 0,
+        ratingCount: 0,
         categoryId,
         brandId: brand.id,
         images: {

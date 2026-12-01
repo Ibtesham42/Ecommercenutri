@@ -99,5 +99,38 @@
 ## Pluggable page analytics
 
 Dependency-free: a `<Script>` is injected only when `NEXT_PUBLIC_ANALYTICS_SRC` +
-`_DOMAIN` are set (Plausible/Umami-style), else nothing. GA4/GTM/Meta Pixel inject via
-the SEO manager (see `docs/seo-pwa.md`).
+`_DOMAIN` are set (Plausible/Umami-style), else nothing.
+
+## Third-party measurement: GA4 / Meta Pixel, consent, UTM (Phase 1, 2026-12-01)
+
+- **IDs** live in Admin → SEO & Social Share → Search & Analytics (`StoreSetting.seo`
+  `gaId` / `gtmId` / `metaPixelId`). No ID = no banner, no tags (keyless parity).
+- **Consent first** (`lib/consent.ts`, cookie `nut_consent` = `v1.a<0|1>.m<0|1>`, 180
+  days): analytics = GA4/GTM, marketing = Meta Pixel. Nothing third-party loads before an
+  explicit choice. `ConsentGate` (lazy banner) + footer "Cookie preferences" reopen it.
+  `MarketingTags` (storefront layout ONLY — never `/admin`, `/account`, `/jnv`) injects
+  tags after consent, sets Google Consent Mode (`ad_*` follow marketing), and on
+  withdrawal sends `consent update denied` / `fbq('consent','revoke')`. Tags never load
+  or fire on `/unsubscribe` (its URL carries the customer's email + token), auth pages, or
+  any URL with an `e`/`email`/`t`/`token`/`code`/`otp`/`phone` query param. Pixel runs
+  with `autoConfig` off and `disablePushState` (we send PageViews ourselves). Malformed
+  IDs are ignored (`validTagIds`). First-party
+  `/api/track` analytics is not governed by this cookie (PII-free, no third parties).
+- **Events** (`lib/tracking.ts`, values paise → rupees, INR): `view_item`/`ViewContent`
+  (`ProductPurchase` mount), `add_to_cart`/`AddToCart` (cart store `addItem` — every add
+  path), `begin_checkout`/`InitiateCheckout` (`CheckoutClient` mount),
+  `purchase`/`Purchase` (order success page). Every emitter re-checks consent; events
+  raised before a tag initialises are queued and flushed on `nut:tags-ready`.
+- **Purchase rule** (`isPurchaseTrackable`, server-side): online = `paymentStatus PAID` +
+  `stockDeducted`; COD = `stockDeducted` (system-confirmed; cash collected on delivery);
+  never CANCELLED/REFUNDED/RETURNED; only within 24 h of placement. Value = order total
+  (incl. shipping + COD fee). Both platforms get `payment_type` `online`/`cod`. These are
+  *placed* sales, not collected revenue: cancellations, failed deliveries (RTO), refunds
+  and returns are NOT reversed in GA4/Meta; Admin delivered/collected revenue is the
+  financial source of truth. Launch steps + limitations: `docs/guides/measurement-launch.md`. Dedupe: GA4 `transaction_id` = order number, Meta `eventID`
+  = `purchase_<orderNumber>`, plus a per-platform localStorage marker.
+- **UTM** (`lib/utm.ts`): middleware stores the 5 standard `utm_*` params (normalised,
+  no click ids, never in `/admin`) in `nut_utm` for 30 days, last touch wins. The landing
+  `PAGE_VIEW` records `source = utm:source/medium/campaign`; Insights traffic sources
+  prefer it over the referrer. Admin → SEO has a campaign link builder. Order-level UTM
+  is Phase 2 (needs a column).

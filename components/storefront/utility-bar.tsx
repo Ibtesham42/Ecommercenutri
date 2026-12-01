@@ -35,7 +35,7 @@ export function UtilityBar({
 
   return (
     <div className="bg-surface-deep text-xs tracking-[0.01em] text-surface-deep-foreground/85">
-      <div className="shop-container flex h-8 items-center justify-center gap-6 sm:justify-between">
+      <div className="shop-container flex min-h-8 items-center justify-center gap-6 py-1 sm:h-8 sm:justify-between sm:py-0">
         <div className="min-w-0 flex-1 sm:flex-none">
           {offerText ? (
             <OfferBar text={offerText} variant="inline" fallback={shipping} />

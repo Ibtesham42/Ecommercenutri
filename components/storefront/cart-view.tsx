@@ -24,7 +24,13 @@ import {
 } from "@/lib/pricing";
 import { previewOrderPricing } from "@/lib/actions/checkout";
 
-type PublicCoupon = { code: string; type: "PERCENT" | "FIXED"; value: number };
+type PublicCoupon = {
+  code: string;
+  type: "PERCENT" | "FIXED";
+  value: number;
+  maxDiscount: number | null;
+  minOrder: number | null;
+};
 
 const stepBtn =
   "grid size-10 place-items-center rounded-full text-foreground/80 sm:size-11 outline-none transition-colors hover:bg-brand-wash hover:text-primary focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground/40 disabled:hover:bg-transparent [-webkit-tap-highlight-color:transparent] motion-safe:active:scale-90 motion-safe:transition-[color,background-color,transform]";

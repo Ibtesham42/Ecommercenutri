@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { addDays, format } from "date-fns";
 import { Minus, Plus, Package, Truck } from "lucide-react";
@@ -13,6 +13,7 @@ import { useVariantSelection } from "@/components/storefront/variant-selection";
 import { useViewportPosition } from "@/components/storefront/use-viewport-position";
 import { useCart } from "@/lib/store/cart";
 import { trackClient } from "@/components/storefront/behavior-tracker";
+import { emitViewItem } from "@/lib/tracking";
 import { formatPrice, discountPercent, effectivePrice } from "@/lib/format";
 import { LOW_STOCK_THRESHOLD, sizeLabelUnlessInName } from "@/lib/product-card";
 import { ProductPhoto } from "@/components/storefront/product-photo";
@@ -110,6 +111,20 @@ export function ProductPurchase({
   // be a scroll away on arrival; it steps aside while the buy box is in view.
   const actionsRef = useRef<HTMLDivElement>(null);
   const showSticky = useViewportPosition(actionsRef) !== "visible";
+
+  // Consent-gated GA4 view_item / Meta ViewContent, once per product page.
+  const viewSent = useRef<string | null>(null);
+  useEffect(() => {
+    if (!firstAvailable || viewSent.current === productId) return;
+    viewSent.current = productId;
+    emitViewItem({
+      id: firstAvailable.id,
+      name,
+      variant: firstAvailable.weightLabel,
+      price: effectivePrice(firstAvailable.price, firstAvailable.discountPrice),
+      quantity: 1,
+    });
+  }, [productId, firstAvailable, name]);
 
   const variant = variants.find((v) => v.id === variantId) ?? firstAvailable;
   const price = variant ? effectivePrice(variant.price, variant.discountPrice) : 0;

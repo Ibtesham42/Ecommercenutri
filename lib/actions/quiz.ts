@@ -18,7 +18,8 @@ import { quizAnswersSchema } from "@/lib/validations/quiz";
 import { scoreQuiz, type QuizRecommendations, type QuizBand } from "@/lib/quiz/score";
 import { getQuizRecommendedProducts } from "@/lib/quiz/recommend";
 import type { ProductCardData } from "@/lib/queries/products";
-import { getGrowthSettings } from "@/lib/growth-settings";
+import { getGrowthSettings, WELCOME_COUPON_MAX_DISCOUNT, WELCOME_COUPON_MIN_ORDER } from "@/lib/growth-settings";
+import { getCouponValueLabel } from "@/lib/queries/offers";
 import { getModel, aiAvailable } from "@/lib/ai/provider";
 import { getAISettings } from "@/lib/ai/settings";
 import type { QuizAnswers } from "@/lib/quiz/questions";
@@ -162,6 +163,8 @@ async function ensureWelcomeCoupon(): Promise<string> {
         description: `${growth.couponPercent}% welcome discount for new members`,
         type: "PERCENT",
         value: growth.couponPercent,
+        minOrder: WELCOME_COUPON_MIN_ORDER,
+        maxDiscount: WELCOME_COUPON_MAX_DISCOUNT,
         isActive: true,
         perUserLimit: 1,
       },
@@ -213,7 +216,7 @@ export async function claimQuizForCurrentUser(): Promise<void> {
 /** Reveal the shared welcome coupon (creating it if needed) + record the claim.
  *  The code is public and works at checkout for any new customer (perUserLimit
  *  1) — the quiz/popup/sticky bar all surface it. */
-export async function revealWelcomeCoupon(): Promise<{ code: string; percent: number }> {
+export async function revealWelcomeCoupon(): Promise<{ code: string; percent: number; label: string }> {
   const growth = await getGrowthSettings();
   // Callers catch and fall back to /quiz, so throwing here degrades gracefully.
   if (!welcomeOfferLive(growth)) throw new Error("Welcome offer is not available.");
@@ -232,7 +235,9 @@ export async function revealWelcomeCoupon(): Promise<{ code: string; percent: nu
   } catch (err) {
     console.error("[quiz] revealWelcomeCoupon track failed:", err);
   }
-  return { code, percent: growth.couponPercent };
+  // Describe the coupon by its live terms (cap/minimum), never just the percent.
+  const label = await getCouponValueLabel(code, growth.couponPercent);
+  return { code, percent: growth.couponPercent, label };
 }
 
 export type QuizSignupState = { error?: string } | undefined;

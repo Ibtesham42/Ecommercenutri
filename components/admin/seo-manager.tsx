@@ -20,6 +20,7 @@ import type { SeoFormValues } from "@/lib/validations/seo";
 import { updateSeoSettings } from "@/lib/actions/admin/seo";
 import { PLATFORMS, PlatformPreview, type PlatformKey, type PreviewData } from "./seo/social-previews";
 import { UrlTester } from "./seo/url-tester";
+import { UtmLinkBuilder } from "@/components/admin/utm-link-builder";
 
 type Fallback = {
   siteName: string;
@@ -343,6 +344,13 @@ export function SeoManager({
                 <Field label="Google Tag Manager"><Input value={form.gtmId} onChange={(e) => set("gtmId", e.target.value)} placeholder="GTM-XXXXXX" /></Field>
                 <Field label="Meta Pixel ID"><Input value={form.metaPixelId} onChange={(e) => set("metaPixelId", e.target.value)} placeholder="1234567890" /></Field>
               </Row>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                These load only on the storefront, and only after a visitor accepts cookies in the banner
+                (Google = Analytics, Meta = Marketing). Saving an ID turns that banner on. Product views,
+                add-to-cart, checkout and confirmed purchases are sent automatically. Leave GTM empty unless
+                you manage tags there; it would duplicate GA4 events.
+              </p>
+              <UtmLinkBuilder siteUrl={form.siteUrl || siteUrl} />
             </>
           )}
 

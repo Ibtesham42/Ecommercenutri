@@ -4,20 +4,11 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/auth";
 import type { AdminResult, BulkOutcome } from "@/lib/actions/admin/types";
+import { recomputeProductRatings } from "@/lib/review-ratings";
 
 /** Recompute a product's rating aggregate from its approved reviews. */
 async function recomputeRatings(productIds: string[]): Promise<void> {
-  for (const productId of [...new Set(productIds)]) {
-    const agg = await prisma.review.aggregate({
-      where: { productId, isApproved: true },
-      _avg: { rating: true },
-      _count: true,
-    });
-    await prisma.product.update({
-      where: { id: productId },
-      data: { ratingAvg: agg._avg.rating ?? 0, ratingCount: agg._count },
-    });
-  }
+  await recomputeProductRatings(productIds);
 }
 
 function revalidate(slugs: string[]): void {
@@ -92,5 +83,26 @@ export async function bulkReviewAction(
   } catch (err) {
     console.error("[admin] bulkReviewAction failed:", err);
     return { ok: false, error: "Bulk action failed." };
+  }
+}
+
+/**
+ * Re-sync every product's displayed rating with its approved reviews. Repairs
+ * ratings left behind when reviews disappeared without a recompute (e.g. a
+ * customer account deleted before this was handled). Idempotent; writes only
+ * products whose numbers are actually wrong.
+ */
+export async function recalculateAllRatings(): Promise<AdminResult<{ changed: number }>> {
+  await requirePermission("products");
+  try {
+    const products = await prisma.product.findMany({ select: { id: true, slug: true } });
+    const changed = await recomputeProductRatings(products.map((p) => p.id));
+    revalidate(products.map((p) => p.slug));
+    revalidatePath("/");
+    revalidatePath("/products");
+    return { ok: true, data: { changed } };
+  } catch (err) {
+    console.error("[admin] recalculateAllRatings failed:", err);
+    return { ok: false, error: "Could not recalculate ratings." };
   }
 }

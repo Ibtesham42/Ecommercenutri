@@ -209,6 +209,7 @@ workflow changes. Don't update files unnecessarily; never duplicate content acro
 | `docs/jnv-smart-class.md` | JNV Smart Class Portal: isolated education module (`/admin/jnv` RBAC-gated admin, unlisted `/jnv` no-login student portal) — schema, isolation model, routes |
 | `docs/guides/marketing-hub.md` | Non-technical admin user guide for the Marketing Hub |
 | `docs/guides/push-notifications.md` | Web Push (VAPID) setup & operations |
+| `docs/guides/measurement-launch.md` | GA4/Meta launch runbook: owner settings, real-ID verification, COD/refund limits |
 | `DEPLOYMENT.md` | Vercel deploy, env vars, Razorpay webhook, migrate deploy |
 | `PROGRESS.md` / `CHANGELOG.md` | Live tracker / history |
 

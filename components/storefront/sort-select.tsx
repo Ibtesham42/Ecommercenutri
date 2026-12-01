@@ -13,7 +13,7 @@ import { catalogHref } from "@/lib/catalog-params";
 
 const sorts = [
   { value: "newest", label: "Newest" },
-  { value: "best-sellers", label: "Best sellers" },
+  { value: "best-sellers", label: "Our picks" },
   { value: "rating", label: "Top rated" },
   { value: "price-low", label: "Price: Low to High" },
   { value: "price-high", label: "Price: High to Low" },

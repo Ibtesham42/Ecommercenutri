@@ -569,7 +569,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             {data && data.popular.length > 0 && (
               <section className="animate-fade-up" style={{ animationDelay: "150ms" }}>
                 <h2 className={SECTION_TITLE}>
-                  <Sparkles className="size-3.5" /> Best sellers
+                  <Sparkles className="size-3.5" /> Our picks
                 </h2>
                 <ul className="-mx-2 space-y-0.5">
                   {data.popular.map((p) => (

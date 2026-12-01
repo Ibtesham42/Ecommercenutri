@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 const POPULAR = [
   { label: "Categories", href: "/categories" },
-  { label: "Best sellers", href: "/products?sort=best-sellers" },
+  { label: "Our picks", href: "/products?sort=best-sellers" },
   { label: "Offers", href: "/offers" },
   { label: "Track order", href: "/track" },
 ] as const;

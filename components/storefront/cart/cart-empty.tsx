@@ -8,7 +8,7 @@ export type EmptyCartCategory = { slug: string; name: string; image: string | nu
 /** One empty-cart moment for both /cart and /checkout. With categories (the
  *  cart page passes the real ones) it doubles as a way back into the range. */
 export function CartEmpty({
-  description = "Start with a best seller, or pick a category below.",
+  description = "Start with one of our picks, or browse a category below.",
   categories = [],
 }: {
   description?: string;

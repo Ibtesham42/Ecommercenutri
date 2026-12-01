@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { trackClient } from "@/components/storefront/behavior-tracker";
+import { utmFromCookieString, utmFromSearchParams, utmLabel } from "@/lib/utm";
 
 const SESSION_KEY = "nut_pv";
 
@@ -27,7 +28,16 @@ export function VisitTracker(): null {
     } catch {
       /* unparsable referrer — send nothing */
     }
-    trackClient({ type: "PAGE_VIEW", referrer, path: location.pathname });
+    // Campaign of this visit: the landing URL's utm_* first, else the stored
+    // last campaign touch (middleware cookie, 30 days).
+    let source: string | undefined;
+    try {
+      const utm = utmFromSearchParams(new URLSearchParams(location.search)) ?? utmFromCookieString(document.cookie);
+      if (utm) source = utmLabel(utm);
+    } catch {
+      /* ignore */
+    }
+    trackClient({ type: "PAGE_VIEW", referrer, path: location.pathname, source });
   }, []);
   return null;
 }

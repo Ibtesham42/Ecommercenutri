@@ -7,6 +7,7 @@ import {
   REF_COOKIE_OPTIONS,
   normalizeRefCode,
 } from "@/lib/affiliate/ref-cookie";
+import { UTM_COOKIE, UTM_MAX_AGE_SECONDS, serializeUtm, utmFromSearchParams } from "@/lib/utm";
 
 const { auth } = NextAuth(authConfig);
 
@@ -40,10 +41,21 @@ export default auth((req) => {
   // cookie-only — the click row is logged by the client beacon / the /ref route).
   // The admin's attribution window is enforced at checkout against `nut_ref_at`.
   const ref = normalizeRefCode(nextUrl.searchParams.get("ref"));
+  // Campaign attribution: the standard utm_* params of a tagged link (no ad
+  // click ids, no PII), last touch wins, 30 days. Never set inside /admin.
+  const utm = path.startsWith("/admin") ? null : utmFromSearchParams(nextUrl.searchParams);
   const finalize = (res: NextResponse): NextResponse => {
     if (ref) {
       res.cookies.set(REF_COOKIE, ref, REF_COOKIE_OPTIONS);
       res.cookies.set(REF_AT_COOKIE, String(Date.now()), REF_COOKIE_OPTIONS);
+    }
+    if (utm) {
+      res.cookies.set(UTM_COOKIE, serializeUtm(utm), {
+        path: "/",
+        maxAge: UTM_MAX_AGE_SECONDS,
+        sameSite: "lax",
+        secure: nextUrl.protocol === "https:",
+      });
     }
     return withSecurityHeaders(res);
   };

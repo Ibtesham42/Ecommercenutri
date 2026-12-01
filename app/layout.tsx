@@ -11,7 +11,6 @@ import { cldFavicon } from "@/lib/cld";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Analytics } from "@/components/analytics";
-import { SeoScripts, SeoNoscript } from "@/components/seo-scripts";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 
@@ -162,7 +161,6 @@ export default async function RootLayout({
           "min-h-dvh bg-background font-sans antialiased",
         )}
       >
-        <SeoNoscript />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
@@ -174,8 +172,8 @@ export default async function RootLayout({
         </ThemeProvider>
         {/* Project's pluggable (Plausible/Umami-style) analytics — env-gated. */}
         <Analytics />
-        {/* Admin-managed analytics (GA4 / GTM / Meta Pixel) — each self-gates. */}
-        <SeoScripts />
+        {/* GA4 / GTM / Meta Pixel load consent-gated from the storefront layout
+            (components/storefront/marketing-tags.tsx) — never site-wide. */}
         {/* Vercel Web Analytics — production only; auto-tracks App Router page views. */}
         {process.env.NODE_ENV === "production" && <VercelAnalytics />}
         <ServiceWorkerRegister />

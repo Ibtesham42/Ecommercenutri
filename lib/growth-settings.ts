@@ -29,13 +29,23 @@ export const GROWTH_DEFAULTS: GrowthSettings = {
   welcomePopupEnabled: true,
   stickyBarEnabled: true,
   trustEnabled: true,
-  couponCode: "WELCOME20",
+  couponCode: "HEALTHY20",
   couponPercent: 20,
-  popupTitle: "Welcome to Nutriyet",
-  // No customer-count claims here: say what the shopper gets, not how many others did.
-  popupSubtitle: "A little taste of Mithila, delivered to your door.",
-  stickyText: "Get 20% OFF your first order • Take your FREE AI Health Assessment",
+  popupTitle: "A Better Way to Snack Starts Here.",
+  // Owner-approved public wording (2026-12-01). HEALTHY20 is 20% with a ₹50 cap
+  // and a ₹499 minimum, so every eligible order gets exactly ₹50 — the copy says
+  // ₹50, never "20%". No customer-count or popularity claims.
+  popupSubtitle: "Get ₹50 OFF on orders above ₹499 with code HEALTHY20.",
+  stickyText: "Get ₹50 OFF on orders above ₹499 with code HEALTHY20.",
 };
+
+/** Minimum order (paise) for the shared welcome coupon IF the app ever has to
+ *  create it (lib/actions/quiz.ts#ensureWelcomeCoupon). An existing coupon row is
+ *  never overwritten — the admin's Coupons settings stay authoritative. */
+export const WELCOME_COUPON_MIN_ORDER = 49_900;
+/** Maximum discount (paise) for an app-created welcome coupon — mirrors the live
+ *  HEALTHY20 terms so the "₹50 OFF" wording stays true. */
+export const WELCOME_COUPON_MAX_DISCOUNT = 5_000;
 
 const s = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 

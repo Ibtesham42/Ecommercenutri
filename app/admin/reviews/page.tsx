@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { guardSection } from "@/lib/admin-guard";
 import { Input } from "@/components/ui/input";
 import { ReviewTable, type ReviewRow } from "@/components/admin/review-table";
+import { RecalculateRatingsButton } from "@/components/admin/recalculate-ratings-button";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 
@@ -74,7 +75,9 @@ export default async function AdminReviewsPage({
       <PageHeader
         title="Reviews"
         description={`${reviews.length} review${reviews.length === 1 ? "" : "s"}`}
-      />
+      >
+        <RecalculateRatingsButton />
+      </PageHeader>
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {FILTERS.map((f) => (

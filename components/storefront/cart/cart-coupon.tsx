@@ -1,13 +1,19 @@
 "use client";
 
+import { couponValueLabel } from "@/lib/coupon-label";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ChevronDown, Loader2, Tag, X } from "lucide-react";
 import { applyCoupon } from "@/lib/actions/checkout";
-import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-type PublicCoupon = { code: string; type: "PERCENT" | "FIXED"; value: number };
+type PublicCoupon = {
+  code: string;
+  type: "PERCENT" | "FIXED";
+  value: number;
+  maxDiscount: number | null;
+  minOrder: number | null;
+};
 
 /**
  * Collapsible "Have a coupon?" for the cart. Signed-in shoppers get the code
@@ -149,7 +155,7 @@ export function CartCoupon({
                     >
                       <span className="font-mono font-semibold tracking-wide">{c.code}</span>
                       <span className="text-muted-foreground">
-                        {c.type === "PERCENT" ? `${c.value}% off` : `${formatPrice(c.value)} off`}
+                        {couponValueLabel(c)}
                       </span>
                     </button>
                   </li>

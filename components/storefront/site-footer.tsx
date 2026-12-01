@@ -12,6 +12,9 @@ import { getStoreSettings } from "@/lib/queries/settings";
 import { getPwaSettings } from "@/lib/pwa-settings";
 import { getSocialLinks } from "@/lib/queries/about-cms";
 import { socialLabel } from "@/lib/social-links";
+import { getSeoSettings } from "@/lib/seo-settings";
+import { validTagIds } from "@/lib/tracking";
+import { CookiePreferencesButton } from "@/components/storefront/consent-gate";
 
 /** Brand statement — from the Nutriyet brand documents (no product claims). */
 const BRAND_LINE =
@@ -23,7 +26,7 @@ const footerCols = [
     links: [
       { label: "All products", href: "/products" },
       { label: "Categories", href: "/categories" },
-      { label: "Best sellers", href: "/products?sort=best-sellers" },
+      { label: "Our picks", href: "/products?sort=best-sellers" },
       { label: "New arrivals", href: "/new-arrivals" },
       { label: "Offers", href: "/offers" },
     ],
@@ -68,7 +71,15 @@ const socialClass =
   "grid size-11 place-items-center rounded-full border border-surface-deep-foreground/20 text-surface-deep-foreground/80 transition-colors hover:border-surface-deep-foreground/60 hover:text-surface-deep-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold/60";
 
 export async function SiteFooter() {
-  const [store, pwa, links] = await Promise.all([getStoreSettings(), getPwaSettings(), getSocialLinks()]);
+  const [store, pwa, links, seo] = await Promise.all([
+    getStoreSettings(),
+    getPwaSettings(),
+    getSocialLinks(),
+    getSeoSettings(),
+  ]);
+  // The cookie choice exists only when a third-party tag is configured.
+  const tags = validTagIds(seo);
+  const hasTags = Boolean(tags.gaId || tags.gtmId || tags.metaPixelId);
   const waDigits = store.whatsapp?.replace(/[^\d]/g, "");
   // Admin → About page → Social links (enabled only). WhatsApp has its own
   // "Chat with us" line in the contact block, so it isn't repeated as an icon.
@@ -213,6 +224,11 @@ export async function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              {hasTags && (
+                <li>
+                  <CookiePreferencesButton className="inline-flex min-h-11 items-center rounded-sm transition-colors hover:text-surface-deep-foreground lg:min-h-0" />
+                </li>
+              )}
             </ul>
           </nav>
         </div>

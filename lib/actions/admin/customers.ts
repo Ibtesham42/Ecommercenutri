@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { productIdsReviewedBy, recomputeProductRatings } from "@/lib/review-ratings";
 import { requirePermission } from "@/lib/auth";
 import type { AdminResult, BulkOutcome } from "@/lib/actions/admin/types";
 
@@ -30,11 +31,15 @@ export async function bulkCustomerAction(
       });
       let done = 0;
       if (deletable.length) {
+        const userIds = deletable.map((u) => u.id);
+        // Their reviews go with them (FK cascade) — re-sync those products' ratings.
+        const reviewed = await productIdsReviewedBy(userIds);
         done = (
           await prisma.user.deleteMany({
-            where: { id: { in: deletable.map((u) => u.id) }, role: "USER" },
+            where: { id: { in: userIds }, role: "USER" },
           })
         ).count;
+        await recomputeProductRatings(reviewed);
       }
       revalidatePath("/admin/customers");
       const skipped = ids.length - done;

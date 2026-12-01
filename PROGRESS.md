@@ -1,8 +1,20 @@
 # Nutriyet — Progress Tracker
 
-_Last updated: 2026-11-30 · Auto-maintained. Update at the end of every milestone._
+_Last updated: 2026-12-01 · Auto-maintained. Update at the end of every milestone._
 
-## Latest: About page CMS, team profiles & social links (2026-11-30, awaiting approval)
+## Latest: Phase 0 rule alignment + Phase 1 measurement & consent (2026-12-01, awaiting approval)
+
+Approved wording on strip/popup, popularity claims removed, stale-rating repair, consent
+banner + gated GA4/Meta with ecommerce events and deduplicated purchases, UTM attribution.
+Uncommitted; not deployed. Owner Admin actions pending (threshold ₹299, HEALTHY20 min ₹499
++ description, Growth copy, Recalculate ratings, GA4/Pixel IDs after release). Phase 2+ not
+started. Launch runbook: `docs/guides/measurement-launch.md`.
+
+**Future task (not started, not created):** trial offer ₹30 OFF above ₹199 for new retail
+customers — needs a first-order eligibility rule (Phase 2 plan, item 2c) before it can be
+offered safely.
+
+## Previous: About page CMS, team profiles & social links (2026-11-30, awaiting approval)
 
 `/admin/about` editor (draft → preview → publish, section order/visibility, team, photos,
 founder message, mission/vision) + one social-links manager feeding footer, About page and

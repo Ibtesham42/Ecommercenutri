@@ -28,7 +28,7 @@ import { siteConfig } from "@/config/site";
 
 /** Inline nav after "Shop" (tablet + desktop). Collections join from xl. */
 const PRIMARY_NAV = [
-  { title: "Best sellers", href: "/products?sort=best-sellers", from: "xl" },
+  { title: "Our picks", href: "/products?sort=best-sellers", from: "xl" },
   { title: "New arrivals", href: "/new-arrivals", from: "xl" },
   { title: "Our Story", href: "/about" },
   { title: "Journal", href: "/blog" },
@@ -36,7 +36,7 @@ const PRIMARY_NAV = [
 ] as const;
 
 const DRAWER_COLLECTIONS = [
-  { title: "Best sellers", href: "/products?sort=best-sellers" },
+  { title: "Our picks", href: "/products?sort=best-sellers" },
   { title: "New arrivals", href: "/new-arrivals" },
   { title: "Offers", href: "/offers" },
 ] as const;

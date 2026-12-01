@@ -2,13 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { toast } from "sonner";
-import { Leaf, Gift, Sparkles, Salad, ClipboardCheck } from "lucide-react";
+import { Leaf, Tag, Truck } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { trackClient } from "@/components/storefront/behavior-tracker";
-import { revealWelcomeCoupon } from "@/lib/actions/quiz";
-import { cn } from "@/lib/utils";
+import { formatPrice } from "@/lib/format";
 
 const SEEN_KEY = "nut_welcome_seen";
 const DAY_MS = 86_400_000;
@@ -17,23 +15,27 @@ const SCROLL_TRIGGER = 0.4;
 
 const HIDE_ON = ["/checkout", "/quiz", "/login", "/register"];
 
-const FADE_DELAYS = ["fade-delay-1", "fade-delay-2", "fade-delay-3"];
-
 /**
- * Smart welcome popup — first-time, logged-out visitors only, never during
- * checkout, at most once per 24h. Triggers after 10s OR 40% scroll (whichever
- * first). All timers/listeners are cleaned up; renders nothing when ineligible.
+ * Welcome popup — first-time, logged-out visitors only, never during checkout,
+ * at most once per 24h. Triggers after 10s OR 40% scroll (whichever first).
+ *
+ * Copy is truthful by construction: the offer line is the admin's (Growth) text,
+ * and the shipping line is built from the LIVE free-shipping threshold, so it can
+ * never disagree with the cart. No customer-count or popularity claims.
  */
 export function WelcomePopup({
   isLoggedIn,
   title,
   subtitle,
-  couponPercent,
+  freeShippingThreshold,
 }: {
   isLoggedIn: boolean;
+  /** Heading. */
   title: string;
+  /** Offer line (Admin → Growth). */
   subtitle: string;
-  couponPercent: number;
+  /** Paise; null when free shipping is switched off (line hidden). */
+  freeShippingThreshold: number | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -80,109 +82,52 @@ export function WelcomePopup({
     };
   }, [eligible, pathname]);
 
-  async function claim() {
-    trackClient({ type: "POPUP_CONVERT", source: "claim-coupon" });
+  function shopNow() {
+    trackClient({ type: "POPUP_CONVERT", source: "shop-now" });
     setOpen(false);
-    try {
-      const { code, percent } = await revealWelcomeCoupon();
-      navigator.clipboard?.writeText(code).catch(() => {});
-      toast.success(`${percent}% OFF — code ${code} copied. Apply it at checkout!`, {
-        icon: <ClipboardCheck className="size-4" />,
-        duration: 6000,
-      });
-    } catch {
-      router.push("/quiz");
-    }
+    router.push("/products");
   }
 
-  function assessment() {
-    trackClient({ type: "POPUP_CONVERT", source: "take-assessment" });
-    setOpen(false);
-    router.push("/quiz");
-  }
-
-  const benefits = [
-    {
-      icon: Salad,
-      title: "Snacks picked for you",
-      desc: "Matched to your goal, not generic bestsellers",
-    },
-    {
-      icon: Gift,
-      title: `${couponPercent}% welcome reward`,
-      desc: "Unlocked on your first order",
-    },
-    {
-      icon: Sparkles,
-      title: "Free AI health check",
-      desc: "60 seconds to your personal wellness score",
-    },
-  ];
+  const shippingLine =
+    freeShippingThreshold && freeShippingThreshold > 0
+      ? `Enjoy free shipping on orders above ${formatPrice(freeShippingThreshold)}.`
+      : null;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      {/* `sm:max-w-sm` (not a bare `max-w-sm`) preserves the base DialogContent's
-          `max-w-[calc(100%-2rem)]` sizing below `sm` — that's what keeps the
-          dialog within the viewport (with breathing room) down to 320px instead
-          of overflowing it. Likewise, `overflow-hidden` moved down to the header
-          gradient div below (for its own rounded corners) instead of staying on
-          the outer content, so the base's `overflow-y-auto` can still let this
-          scroll internally on a short/narrow phone instead of clipping. */}
-      <DialogContent className="gap-0 rounded-3xl border-none p-0 sm:max-w-sm">
+      {/* `sm:max-w-sm` (not a bare `max-w-sm`) keeps the base DialogContent's
+          `max-w-[calc(100%-2rem)]` below `sm`, so the dialog stays inside a 320px
+          viewport; the base `overflow-y-auto` lets it scroll on a short phone. */}
+      <DialogContent className="gap-0 rounded-3xl border-none p-0 sm:max-w-sm [&>[data-slot=dialog-close]]:text-surface-deep-foreground [&>[data-slot=dialog-close]]:opacity-90">
         <div className="surface-rich relative rounded-t-3xl px-6 pt-8 pb-7 text-center text-surface-deep-foreground">
-          <Leaf className="mx-auto size-8 text-gold" strokeWidth={1.5} />
-          <p className="mt-4 text-[11px] font-semibold tracking-[0.18em] text-gold uppercase">
-            A welcome gift for you
-          </p>
-          <DialogTitle className="mt-1.5 font-heading text-[26px] leading-tight font-bold text-surface-deep-foreground">
+          <Leaf className="mx-auto size-8 text-gold" strokeWidth={1.5} aria-hidden />
+          <DialogTitle className="mt-4 font-heading text-[26px] leading-tight font-bold text-surface-deep-foreground">
             {title}
           </DialogTitle>
-          <DialogDescription className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-surface-deep-foreground/80">
-            {subtitle}
-          </DialogDescription>
         </div>
 
         <div className="p-5 sm:p-6">
-          <ul className="space-y-2.5">
-            {benefits.map((b, i) => (
-              <li
-                key={b.title}
-                className={cn(
-                  "animate-fade-up hover-lift flex items-start gap-3 rounded-2xl bg-secondary/60 px-4 py-3.5 shadow-elev-1 dark:bg-secondary/40",
-                  FADE_DELAYS[i],
-                )}
-              >
-                <b.icon className="mt-0.5 size-4.5 shrink-0 text-primary" strokeWidth={1.75} />
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">{b.title}</span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{b.desc}</span>
-                </span>
+          <DialogDescription asChild>
+            <ul className="space-y-2.5">
+              <li className="animate-fade-up flex items-start gap-3 rounded-2xl bg-secondary/60 px-4 py-3.5 text-sm leading-relaxed text-foreground shadow-elev-1 dark:bg-secondary/40">
+                <Tag className="mt-0.5 size-4.5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden />
+                <span className="min-w-0">{subtitle}</span>
               </li>
-            ))}
-          </ul>
+              {shippingLine && (
+                <li className="animate-fade-up fade-delay-1 flex items-start gap-3 rounded-2xl bg-secondary/60 px-4 py-3.5 text-sm leading-relaxed text-foreground shadow-elev-1 dark:bg-secondary/40">
+                  <Truck className="mt-0.5 size-4.5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden />
+                  <span className="min-w-0">{shippingLine}</span>
+                </li>
+              )}
+            </ul>
+          </DialogDescription>
 
-          <div className="animate-fade-up fade-delay-4 mt-5 space-y-2.5">
-            <Button
-              onClick={assessment}
-              className="btn-rich h-auto min-h-12 w-full gap-2 py-2.5 text-[15px] font-semibold whitespace-normal shadow-elev-2"
-            >
-              <Sparkles className="size-4" /> Start My Free Health Assessment
-            </Button>
-            <Button
-              onClick={claim}
-              variant="outline"
-              className="btn-rich btn-rich-gold h-auto min-h-11 w-full gap-2 border-gold/40 bg-gold/10 py-2.5 font-semibold whitespace-normal hover:bg-gold/15"
-            >
-              <Gift className="size-4 text-gold" /> Unlock My {couponPercent}% Welcome Reward
-            </Button>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="mx-auto block px-4 py-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Maybe later
-            </button>
-          </div>
+          <Button
+            onClick={shopNow}
+            className="btn-rich animate-fade-up fade-delay-2 mt-5 h-auto min-h-12 w-full py-2.5 text-[15px] font-semibold whitespace-normal shadow-elev-2"
+          >
+            Shop Now
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

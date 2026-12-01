@@ -8,7 +8,7 @@ Signup-conversion features layered additively on the storefront, all admin-toggl
 the site is unchanged when off. Config lives in the additive **`StoreSetting.growth`
 JSON blob** (`lib/growth-settings.ts#resolveGrowth`/`getGrowthSettings`, zero-migration
 pattern like `pwa`/`seo`): `quizEnabled`, `welcomePopupEnabled`, `stickyBarEnabled`,
-`trustEnabled`, `couponCode` (default `WELCOME20`), `couponPercent` (default 20), +
+`trustEnabled`, `couponCode` (default `HEALTHY20`), `couponPercent` (default 20), +
 popup/sticky copy. Migration `growth_conversion`.
 
 - **AI Health Score Quiz** (`/quiz`, `components/storefront/quiz/*`): 6-question
@@ -26,9 +26,15 @@ popup/sticky copy. Migration `growth_conversion`.
   (`components/account/my-health-score.tsx`).
 - **Smart Welcome Popup** (`components/storefront/growth/welcome-popup.tsx`): first-time
   + logged-out only, never on checkout/quiz/auth, once per 24h (localStorage), triggers
-  after 10s OR 40% scroll.
+  after 10s OR 40% scroll. Since 2026-12-01: heading (`popupTitle`), offer line
+  (`popupSubtitle`), a shipping line built from the LIVE free-shipping threshold, and one
+  "Shop Now" CTA → `/products`. No customer-count/popularity claims anywhere in growth
+  copy (`lib/growth-settings.test.ts` guards the defaults). If the app ever creates the
+  welcome coupon itself it uses `WELCOME_COUPON_MIN_ORDER` (₹499); an existing coupon row
+  is never overwritten.
 - **Sticky Offer Bar** (`offer-bar.tsx`): dismissible (24h), Get Coupon + Take
-  Assessment. Renders in normal flow at the very top (NOT fixed — never fights the
+  Assessment. Shows the admin's exact text at every width (wraps on phones; no shortened
+  mobile copy). Renders in normal flow at the very top (NOT fixed — never fights the
   sticky header).
 - **Trust Section** (`trust-section.tsx` + `lib/queries/trust.ts`): static
   product-promise badges + **real** DB stats (orders delivered / verified reviews + avg

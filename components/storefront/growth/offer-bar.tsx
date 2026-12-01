@@ -37,9 +37,12 @@ export function OfferBar({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [show, setShow] = useState(false);
+  // Render the offer on the server/first paint (not after an effect): on a phone
+  // the full text wraps to 2–3 lines, so swapping it in late would push the
+  // page down (layout shift). Only a visitor who dismissed it sees it removed.
+  const [show, setShow] = useState(() => !HIDE_ON.some((p) => pathname.startsWith(p)));
   const [open, setOpen] = useState(false);
-  const [coupon, setCoupon] = useState<{ code: string; percent: number } | null>(null);
+  const [coupon, setCoupon] = useState<{ code: string; percent: number; label: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -117,10 +120,10 @@ export function OfferBar({
     return (
       <>
         <p className="flex min-w-0 items-center justify-center gap-2 sm:justify-start">
-          <span className="min-w-0 truncate">
-            <span className="sm:hidden">20% off your first order</span>
-            <span className="hidden sm:inline">{text}</span>
-          </span>
+          {/* The admin's exact offer text at every width (no shortened mobile
+              variant that could drift from the real coupon rules): on a phone it
+              wraps in full — never truncated, so the code is always readable. */}
+          <span className="min-w-0 text-[11.5px] leading-snug sm:truncate sm:text-xs sm:leading-normal">{text}</span>
           <button
             type="button"
             onClick={getCoupon}
@@ -151,8 +154,7 @@ export function OfferBar({
           <Gift className="size-4 shrink-0 text-gold" aria-hidden />
           {/* Short headline on mobile, full message from sm up. */}
           <p className="min-w-0 flex-1 truncate text-[13px] font-medium sm:flex-none sm:text-sm">
-            <span className="sm:hidden">20% OFF + FREE Health Score</span>
-            <span className="hidden sm:inline">{text}</span>
+            {text}
           </p>
           <button
             type="button"
@@ -198,7 +200,7 @@ function OfferDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  coupon: { code: string; percent: number } | null;
+  coupon: { code: string; percent: number; label: string } | null;
   copied: boolean;
   onCopy: () => void;
   onAssessment: () => void;
@@ -218,8 +220,8 @@ function OfferDialog({
           <span className="mx-auto grid size-14 place-items-center rounded-full bg-white/10">
             <PartyPopper className="size-7 text-gold" />
           </span>
-          <h2 className="mt-3 font-heading text-2xl font-semibold tracking-tight">You&apos;ve got {coupon?.percent ?? 20}% OFF!</h2>
-          <p className="mt-1 text-sm text-surface-deep-foreground/80">Use this code on your first order.</p>
+          <h2 className="mt-3 font-heading text-2xl font-semibold tracking-tight">You&apos;ve got {coupon?.label ?? "your offer"}!</h2>
+          <p className="mt-1 text-sm text-surface-deep-foreground/80">Valid on eligible orders. Apply it at checkout.</p>
         </div>
         <div className="p-6">
           <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3">
@@ -230,7 +232,7 @@ function OfferDialog({
             </Button>
           </div>
           <p className="mt-3 text-center text-xs text-muted-foreground">
-            Apply it at checkout. {copied ? "Already copied to your clipboard." : ""}
+            {copied ? "Already copied to your clipboard." : "Tap Copy, then paste it at checkout."}
           </p>
           <Button onClick={() => onOpenChange(false)} className="mt-4 h-11 w-full font-semibold">
             Got it

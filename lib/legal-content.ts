@@ -99,6 +99,7 @@ export const LEGAL_CONTENT: Record<LegalSlug, LegalPageContent> = {
         heading: "Sharing your information",
         body: [
           "We share data only with the service providers needed to run the store — for example payment, delivery, email and analytics partners — under appropriate confidentiality obligations.",
+          "Only if you allow it in our cookie banner, we use Google Analytics (Google) to measure how the site is used and the Meta Pixel (Meta Platforms) to measure our Facebook and Instagram ads. These receive technical data such as pages viewed, products added to cart and completed purchase values — not your name, email address or phone number.",
           "We never sell your personal information.",
         ],
       },
@@ -107,6 +108,7 @@ export const LEGAL_CONTENT: Record<LegalSlug, LegalPageContent> = {
         body: [
           "You can access or update your profile and addresses from your account at any time.",
           "You may unsubscribe from marketing emails using the link in any such email.",
+          "You can accept, reject or change analytics and marketing cookies at any time using \"Cookie preferences\" at the bottom of every page.",
           "To request deletion of your account or data, contact our support team.",
         ],
       },
@@ -211,8 +213,11 @@ export const LEGAL_CONTENT: Record<LegalSlug, LegalPageContent> = {
         heading: "What cookies we use",
         body: [
           "Essential cookies keep core features working — your cart contents, your signed-in session, and your delivery location preference.",
-          "Analytics cookies help us understand how the site is used (which pages are visited, what's searched for) so we can improve the experience.",
-          "Preference cookies remember choices like your display theme.",
+          "Our own first-party measurement records anonymous usage (which pages are visited, what's searched for) to improve the shop. It uses no third-party cookies and no personal details.",
+          "Campaign cookies remember which of our links brought you here (the utm_ tags in a link, for 30 days) so we can see which posts and campaigns are useful. They contain no personal details.",
+          "Analytics cookies (Google Analytics) are set only if you choose to allow them.",
+          "Marketing cookies (Meta Pixel, for Facebook and Instagram ads) are set only if you choose to allow them.",
+          "Preference cookies remember choices like your display theme and your cookie choice itself.",
         ],
       },
       {
@@ -226,7 +231,9 @@ export const LEGAL_CONTENT: Record<LegalSlug, LegalPageContent> = {
       {
         heading: "Managing cookies",
         body: [
-          "Most browsers let you view, delete or block cookies through their settings. Blocking essential cookies may prevent core features like the cart or sign-in from working correctly.",
+          "When analytics or marketing tools are in use, a banner asks for your choice the first time you visit. Nothing optional loads until you choose, and \"Reject\" is as easy as \"Accept\".",
+          "You can change your choice at any time with \"Cookie preferences\" at the bottom of every page.",
+          "Most browsers also let you view, delete or block cookies through their settings. Blocking essential cookies may prevent core features like the cart or sign-in from working correctly.",
         ],
       },
       {

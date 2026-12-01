@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getCouponValueLabel } from "@/lib/queries/offers";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { HealthQuiz } from "@/components/storefront/quiz/health-quiz";
@@ -34,5 +35,6 @@ export default async function QuizPage() {
     );
   }
 
-  return <HealthQuiz isLoggedIn={!!user} couponPercent={growth.couponPercent} />;
+  const couponLabel = await getCouponValueLabel(growth.couponCode, growth.couponPercent);
+  return <HealthQuiz isLoggedIn={!!user} couponLabel={couponLabel} />;
 }

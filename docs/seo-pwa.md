@@ -16,9 +16,10 @@
   canonical, OG type/locale/image, Twitter card, `verification`
   google/bing/pinterest/yandex, `fb:app_id`, theme color, robots index) **and** the admin
   live previews.
-- Analytics (GA4/GTM/Meta Pixel) inject via `components/seo-scripts.tsx`
-  (`SeoScripts`/`SeoNoscript`, each self-gates on its ID, additive to the env-gated
-  Plausible `<Analytics/>`).
+- Analytics (GA4/GTM/Meta Pixel) load consent-gated on the storefront only via
+  `components/storefront/marketing-tags.tsx` (see `docs/analytics.md`), additive to the
+  env-gated Plausible `<Analytics/>`. The old site-wide `SeoScripts`/`SeoNoscript` loader
+  was removed on 2026-12-01 (it loaded with no consent check, also on /admin).
 - Save (`lib/actions/admin/seo.ts#updateSeoSettings`) writes columns + blob then
   `revalidatePath("/", "layout")` — metadata refreshes **without a redeploy**.
 - UI (`components/admin/seo-manager.tsx` + `components/admin/seo/*`): tabbed editor

@@ -46,10 +46,10 @@ const OPTION_DELAYS = ["fade-delay-1", "fade-delay-2", "fade-delay-3", "fade-del
 
 export function HealthQuiz({
   isLoggedIn,
-  couponPercent,
+  couponLabel,
 }: {
   isLoggedIn: boolean;
-  couponPercent: number;
+  couponLabel: string;
 }) {
   const [phase, setPhase] = useState<Phase>("intro");
   const [step, setStep] = useState(0);
@@ -93,7 +93,7 @@ export function HealthQuiz({
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-12">
-      {phase === "intro" && <Intro onStart={start} couponPercent={couponPercent} />}
+      {phase === "intro" && <Intro onStart={start} couponLabel={couponLabel} />}
 
       {phase === "quiz" && question && (
         <div>
@@ -160,7 +160,7 @@ export function HealthQuiz({
             </Button>
           </div>
         ) : result ? (
-          <QuizResult result={result} isLoggedIn={isLoggedIn} couponPercent={couponPercent} />
+          <QuizResult result={result} isLoggedIn={isLoggedIn} couponLabel={couponLabel} />
         ) : null)}
     </div>
   );
@@ -184,7 +184,7 @@ function ProgressBar({ step, total }: { step: number; total: number }) {
   );
 }
 
-function Intro({ onStart, couponPercent }: { onStart: () => void; couponPercent: number }) {
+function Intro({ onStart, couponLabel }: { onStart: () => void; couponLabel: string }) {
   const expectations = [
     {
       icon: MessageCircleHeart,
@@ -199,7 +199,7 @@ function Intro({ onStart, couponPercent }: { onStart: () => void; couponPercent:
     {
       icon: FileHeart,
       title: "Get your personal profile",
-      desc: `Your health score, snack matches + a ${couponPercent}% welcome reward`,
+      desc: `Your health score, snack matches + a ${couponLabel} welcome reward`,
     },
   ];
 
@@ -268,11 +268,11 @@ function Analyzing() {
 function QuizResult({
   result,
   isLoggedIn,
-  couponPercent,
+  couponLabel,
 }: {
   result: Success;
   isLoggedIn: boolean;
-  couponPercent: number;
+  couponLabel: string;
 }) {
   return (
     <div className="animate-fade-up">
@@ -324,18 +324,18 @@ function QuizResult({
         </div>
       ) : (
         <div className="mt-8">
-          <UnlockSignup result={result} couponPercent={couponPercent} />
+          <UnlockSignup result={result} couponLabel={couponLabel} />
         </div>
       )}
     </div>
   );
 }
 
-function UnlockSignup({ result, couponPercent }: { result: Success; couponPercent: number }) {
+function UnlockSignup({ result, couponLabel }: { result: Success; couponLabel: string }) {
   const [state, action] = useActionState<QuizSignupState, FormData>(quizSignup, undefined);
 
   const perks = [
-    { icon: Gift, text: `${couponPercent}% welcome coupon` },
+    { icon: Gift, text: `${couponLabel} welcome coupon` },
     { icon: Check, text: `All ${result.totalTips} personalized tips + ${result.focusCount} snack picks` },
     { icon: Check, text: "Saved to your account forever" },
   ];

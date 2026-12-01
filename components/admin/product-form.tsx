@@ -57,7 +57,7 @@ const emptyVariant = (): ProductFormValues["variants"][number] => ({
   nutritionImageUrl: "",
 });
 
-const BADGE_SUGGESTIONS = ["Best Seller", "New", "Limited", "Value Pack", "Family Pack"];
+const BADGE_SUGGESTIONS = ["Our Pick", "New", "Limited", "Value Pack", "Family Pack"];
 
 export function ProductForm({
   categories,
@@ -512,7 +512,7 @@ export function ProductForm({
                           <Label className="text-xs">Badge (optional)</Label>
                           <Input
                             list="variant-badges"
-                            placeholder="Best Seller"
+                            placeholder="Our Pick"
                             {...register(`variants.${i}.badge`)}
                           />
                         </div>
@@ -953,7 +953,7 @@ export function ProductForm({
               [
                 ["isActive", "Active"],
                 ["isFeatured", "Featured"],
-                ["isBestSeller", "Best seller"],
+                ["isBestSeller", "Our pick (badge + Our picks list)"],
                 ["returnable", "Returnable"],
               ] as const
             ).map(([name, label]) => (

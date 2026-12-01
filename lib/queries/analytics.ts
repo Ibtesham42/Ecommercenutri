@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
+import { utmSourceFromLabel } from "@/lib/utm";
 import { cached } from "@/lib/redis";
 import { NOT_CANCELLED, type RankRow } from "@/lib/queries/bi";
 
@@ -230,6 +231,8 @@ type EventRow = {
   productId: string | null;
   device: string | null;
   referrer: string | null;
+  /** `utm:source/medium/campaign` on landing PAGE_VIEWs (lib/utm.ts); else other tags. */
+  source: string | null;
   createdAt: Date;
 };
 
@@ -247,6 +250,7 @@ async function computeRangeAnalytics(r: ResolvedRange): Promise<RangeAnalytics> 
         productId: true,
         device: true,
         referrer: true,
+        source: true,
         createdAt: true,
       },
       take: 50_000,
@@ -653,7 +657,10 @@ async function computeRangeAnalytics(r: ResolvedRange): Promise<RangeAnalytics> 
   const sourceAgg = new Map<string, number>();
   for (const e of curEvents) {
     if (e.type !== "PAGE_VIEW") continue;
-    const src = classifySource(e.referrer);
+    // A tagged campaign link (utm_source) beats the referrer: Instagram's in-app
+    // browser, WhatsApp and email often send no referrer at all.
+    const utm = utmSourceFromLabel(e.source);
+    const src = utm ? (classifySource(utm) === "Other" ? titleCase(utm) : classifySource(utm)) : classifySource(e.referrer);
     sourceAgg.set(src, (sourceAgg.get(src) ?? 0) + 1);
   }
   const sources: RankRow[] = [...sourceAgg.entries()]

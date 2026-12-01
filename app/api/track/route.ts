@@ -40,7 +40,8 @@ const bodySchema = z.object({
   productId: z.string().max(40).optional(),
   categoryId: z.string().max(40).optional(),
   query: z.string().max(200).optional(),
-  source: z.string().max(60).optional(),
+  // 120: also carries `utm:source/medium/campaign` labels (lib/utm.ts#utmLabel).
+  source: z.string().max(120).optional(),
   referrer: z.string().max(200).optional(),
   path: z.string().max(200).optional(),
   cid: z.string().regex(/^[a-f0-9-]{16,64}$/i).optional(),

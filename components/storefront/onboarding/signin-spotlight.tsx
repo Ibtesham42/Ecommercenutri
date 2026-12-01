@@ -12,7 +12,7 @@ const SCROLL_DISMISS_PX = 60;
 /**
  * First-visit onboarding spotlight. Wraps the header's Sign in button (rendered
  * only for logged-out visitors) and, once ever, draws a soft brand green→gold
- * breathing ring around it plus a small quiet "Join free · 20% off your first order" hint.
+ * breathing ring around it plus a small quiet "Join free" hint.
  *
  * It never blocks interaction (pointer-events: none, zero layout shift), appears
  * after ~1.2s, lingers ~6.5s, and disappears the moment the shopper scrolls,
@@ -86,7 +86,7 @@ export function SigninSpotlight({ children }: { children: React.ReactNode }) {
             className="pointer-events-none absolute right-0 top-full z-50 mt-1.5 hidden items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-border bg-popover px-3 py-1.5 text-xs font-medium text-foreground shadow-elev-1 motion-safe:animate-fade-up lg:flex"
           >
             <Sparkles className="size-3.5 text-sage-deep" aria-hidden />
-            Join free · 20% off your first order
+            Join free · save your addresses &amp; orders
             <span aria-hidden className="absolute -top-[5px] right-5 size-2 rotate-45 border-l border-t border-border bg-popover" />
           </span>
         </>

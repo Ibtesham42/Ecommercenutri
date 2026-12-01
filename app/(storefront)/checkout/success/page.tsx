@@ -10,6 +10,8 @@ import { RecoSection } from "@/components/storefront/reco-section";
 import { getBestSellers } from "@/lib/queries/products";
 import { getMyHealthScore } from "@/lib/queries/quiz";
 import { getGrowthSettings } from "@/lib/growth-settings";
+import { PurchaseEvent } from "@/components/storefront/purchase-event";
+import { isPurchaseTrackable, type PurchasePayload } from "@/lib/tracking";
 
 export const metadata: Metadata = { title: "Order confirmed", robots: { index: false } };
 
@@ -46,8 +48,29 @@ export default async function CheckoutSuccessPage({
 
   const firstName = user.name?.trim().split(/\s+/)[0];
 
+  // Ad/analytics purchase: only paid online orders or system-confirmed COD
+  // orders, only shortly after placement; deduped per order in the browser.
+  const purchase: PurchasePayload | null = isPurchaseTrackable(order)
+    ? {
+        transactionId: order.orderNumber,
+        value: order.total,
+        tax: order.tax,
+        shipping: order.shipping,
+        coupon: order.couponCode,
+        paymentType: order.paymentMethod === "COD" ? "cod" : "online",
+        items: order.items.map((i) => ({
+          id: i.variantId ?? i.productId ?? i.id,
+          name: i.productName,
+          variant: i.variantLabel,
+          price: i.price,
+          quantity: i.quantity,
+        })),
+      }
+    : null;
+
   return (
     <div className="shop-container pt-10 pb-24 sm:pt-14">
+      {purchase && <PurchaseEvent payload={purchase} />}
       <div className="mx-auto max-w-2xl">
         <header className="motion-safe:animate-fade-up text-center">
           <span className="mx-auto grid size-14 place-items-center rounded-full bg-primary text-primary-foreground">
@@ -118,8 +141,8 @@ export default async function CheckoutSuccessPage({
       {recommended.length > 0 && (
         <RecoSection
           className="mt-20 lg:mt-24"
-          title="Popular with our customers"
-          subtitle="Loved by the Nutriyet community — add these to your next box."
+          title="You might also like"
+          subtitle="More from our pantry for your next order."
           products={recommended}
           source="order-success"
         />

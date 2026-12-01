@@ -10,6 +10,7 @@ import {
 } from "@/components/storefront/page-header";
 import { formatPrice, formatDate } from "@/lib/format";
 import { buildMetadata } from "@/lib/seo";
+import { couponCapNote, couponValueLabel } from "@/lib/coupon-label";
 
 export const metadata: Metadata = buildMetadata({
   title: "Offers & Coupons",
@@ -17,11 +18,6 @@ export const metadata: Metadata = buildMetadata({
   path: "/offers",
 });
 
-function valueLabel(c: { type: string; value: number }) {
-  return c.type === "PERCENT"
-    ? `${c.value}% OFF`
-    : `${formatPrice(c.value)} OFF`;
-}
 
 export default async function OffersPage() {
   const coupons = await getPublicCoupons();
@@ -54,19 +50,21 @@ export default async function OffersPage() {
             >
               <div className="flex-1">
                 <p className="font-heading text-heading font-medium text-foreground">
-                  {valueLabel(c)}
+                  {couponValueLabel(c)}
                 </p>
                 {c.description && (
                   <p className="mt-2 text-[15px] leading-relaxed">
                     {c.description}
                   </p>
                 )}
-                {(c.minOrder || c.expiresAt) && (
+                {(c.minOrder || c.expiresAt || couponCapNote(c)) && (
                   <p className="mt-2 text-xs text-muted-foreground">
                     {[
                       c.minOrder
                         ? `Min. order ${formatPrice(c.minOrder)}`
                         : null,
+                      // The cap is part of the offer: always stated.
+                      couponCapNote(c),
                       c.expiresAt
                         ? `Valid till ${formatDate(c.expiresAt)}`
                         : null,

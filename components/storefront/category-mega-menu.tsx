@@ -27,7 +27,7 @@ export type CategoryNavNode = {
 /** Collection shortcuts — existing routes only. */
 const COLLECTIONS = [
   { title: "All products", href: "/products" },
-  { title: "Best sellers", href: "/products?sort=best-sellers" },
+  { title: "Our picks", href: "/products?sort=best-sellers" },
   { title: "New arrivals", href: "/new-arrivals" },
   { title: "Offers", href: "/offers" },
 ] as const;

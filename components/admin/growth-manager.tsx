@@ -107,7 +107,7 @@ export function GrowthManager({ initial }: { initial: GrowthSettings }) {
         <h2 className="mb-4 font-heading text-lg font-semibold">Messaging</h2>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="stickyText">Sticky bar text</Label>
+            <Label htmlFor="stickyText">Announcement strip text (top of every page)</Label>
             <Input id="stickyText" value={values.stickyText} onChange={(e) => set("stickyText", e.target.value)} maxLength={160} />
           </div>
           <div className="space-y-2">
@@ -115,7 +115,7 @@ export function GrowthManager({ initial }: { initial: GrowthSettings }) {
             <Input id="popupTitle" value={values.popupTitle} onChange={(e) => set("popupTitle", e.target.value)} maxLength={80} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="popupSubtitle">Popup subtitle</Label>
+            <Label htmlFor="popupSubtitle">Popup offer line</Label>
             <Textarea id="popupSubtitle" value={values.popupSubtitle} onChange={(e) => set("popupSubtitle", e.target.value)} maxLength={160} rows={2} />
           </div>
         </div>

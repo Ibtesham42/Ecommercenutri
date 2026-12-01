@@ -72,8 +72,10 @@ export const HOME_CONTENT_DEFAULTS: HomeContentMap = {
     limit: 8,
   },
   bestSellers: {
-    title: "Best sellers",
-    subtitle: "What our customers order most.",
+    // Curated by the team (Product.isBestSeller flag), not ranked by sales —
+    // so no popularity claim in the copy.
+    title: "Our picks",
+    subtitle: "Pantry staples we recommend.",
     ctaLabel: "View all",
     ctaHref: "/products?sort=best-sellers",
     limit: 8,

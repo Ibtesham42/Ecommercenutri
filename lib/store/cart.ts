@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { emitAddToCart } from "@/lib/tracking";
 
 export type CartItem = {
   variantId: string;
@@ -38,7 +39,15 @@ export const useCart = create<CartState>()(
     (set) => ({
       items: [],
       bump: 0,
-      addItem: (item, qty = 1) =>
+      addItem: (item, qty = 1) => {
+        // Consent-gated GA4/Meta add_to_cart (no-op without consent or tags).
+        emitAddToCart({
+          id: item.variantId,
+          name: item.name,
+          variant: item.weightLabel,
+          price: item.price,
+          quantity: qty,
+        });
         set((state) => {
           const existing = state.items.find(
             (i) => i.variantId === item.variantId,
@@ -51,7 +60,8 @@ export const useCart = create<CartState>()(
               )
             : [...state.items, { ...item, quantity: Math.min(qty, item.maxStock || 99) }];
           return { items, bump: state.bump + 1 };
-        }),
+        });
+      },
       removeItem: (variantId) =>
         set((state) => ({
           items: state.items.filter((i) => i.variantId !== variantId),
