@@ -7,6 +7,8 @@
  * Brand-neutral placeholders: review with legal counsel before launch.
  */
 
+import { DELIVERY_WINDOW_TEXT } from "@/lib/delivery";
+
 export type LegalSection = { heading: string; body: string[] };
 
 export type LegalPageContent = {
@@ -47,7 +49,7 @@ export const LEGAL_CONTENT: Record<LegalSlug, LegalPageContent> = {
       {
         heading: "Delivery timelines",
         body: [
-          "Standard delivery typically takes 3–7 business days depending on your location within India. Metro cities are usually faster than remote pin codes.",
+          `Standard delivery typically takes ${DELIVERY_WINDOW_TEXT} depending on your location within India. Metro cities are usually faster than remote pin codes.`,
           "Free shipping is available above the threshold shown in your cart and at checkout. A flat shipping fee applies to orders below that threshold.",
         ],
       },

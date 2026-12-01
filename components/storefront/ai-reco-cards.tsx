@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { format, addDays } from "date-fns";
+import { format } from "date-fns";
 import { toast } from "sonner";
 import { Star, Truck, Sparkles, ArrowRight } from "lucide-react";
 import { AddToCartButton } from "@/components/storefront/add-to-cart-button";
@@ -9,6 +9,7 @@ import { trackClient } from "@/components/storefront/behavior-tracker";
 import { useCart } from "@/lib/store/cart";
 import { formatPrice } from "@/lib/format";
 import { cldUrl } from "@/lib/cld";
+import { deliveryDateRange } from "@/lib/delivery";
 import type { AiRecoCard, AiRecoPayload } from "@/lib/ai/reco-types";
 
 /**
@@ -208,7 +209,8 @@ function CrossSellCard({ card }: { card: AiRecoCard }) {
 }
 
 export function AiRecoCards({ payload }: { payload: AiRecoPayload }) {
-  const delivery = `${format(addDays(new Date(), 3), "d MMM")}–${format(addDays(new Date(), 5), "d MMM")}`;
+  const { from, to } = deliveryDateRange(new Date());
+  const delivery = `${format(from, "d MMM")}–${format(to, "d MMM")}`;
   if (payload.primary.length === 0 && payload.crossSell.length === 0) return null;
 
   return (

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { addDays, format } from "date-fns";
+import { format } from "date-fns";
 import { Minus, Plus, Package, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { AddToCartButton } from "@/components/storefront/add-to-cart-button";
 import { ProductPrice } from "@/components/storefront/product-price";
 import { WishlistButton } from "@/components/storefront/wishlist-button";
 import { useVariantSelection } from "@/components/storefront/variant-selection";
+import { deliveryDateRange, DELIVERY_WINDOW_TEXT } from "@/lib/delivery";
 import { useViewportPosition } from "@/components/storefront/use-viewport-position";
 import { useCart } from "@/lib/store/cart";
 import { trackClient } from "@/components/storefront/behavior-tracker";
@@ -46,8 +47,10 @@ type Highlight = { label: string; value: string };
 const trustPoints = ["Secure payments via Razorpay", "Pan-India delivery", "Easy returns"];
 
 const noSubscribe = () => () => {};
-const deliveryWindow = () =>
-  `${format(addDays(new Date(), 3), "EEE, d MMM")} – ${format(addDays(new Date(), 5), "EEE, d MMM")}`;
+const deliveryWindow = () => {
+  const { from, to } = deliveryDateRange(new Date());
+  return `${format(from, "EEE, d MMM")} – ${format(to, "EEE, d MMM")}`;
+};
 
 /** The estimated delivery window in the shopper's own timezone. Client-only
  *  (null on the server and during hydration): rendering `new Date()` on both
@@ -304,9 +307,9 @@ export function ProductPurchase({
         <li className="flex items-start gap-3 py-3.5">
           <Truck aria-hidden className="mt-0.5 size-4 shrink-0 text-sage-deep" strokeWidth={1.75} />
           <p>
-            <span className="font-medium">{delivery ? `Get it ${delivery}` : "Delivery in 3–5 business days"}</span>
+            <span className="font-medium">{delivery ? `Get it ${delivery}` : `Delivery in ${DELIVERY_WINDOW_TEXT}`}</span>
             <span className="block text-xs text-muted-foreground">
-              Usually delivered in 3–5 business days across India.
+              Usually delivered in {DELIVERY_WINDOW_TEXT} across India.
             </span>
           </p>
         </li>

@@ -4,6 +4,7 @@ import { Mail, Phone, MapPin, Clock, MessageCircle, ArrowRight } from "lucide-re
 import { buildMetadata, faqSchema, breadcrumbSchema, jsonLd } from "@/lib/seo";
 import { getStoreSettings, getReturnSettings } from "@/lib/queries/settings";
 import { formatPrice } from "@/lib/format";
+import { DELIVERY_WINDOW_TEXT } from "@/lib/delivery";
 import { ContactForm } from "@/components/storefront/contact-form";
 import { CONTENT_PAGE_CLASS, PageHeader } from "@/components/storefront/page-header";
 import { FaqList } from "@/components/storefront/faq-list";
@@ -29,7 +30,7 @@ export default async function ContactPage() {
   const FAQS = [
     {
       q: "How long does delivery take?",
-      a: "Most orders arrive within 3–7 business days. You can follow your parcel any time from the Track Order page.",
+      a: `Most orders arrive within ${DELIVERY_WINDOW_TEXT}. You can follow your parcel any time from the Track Order page.`,
     },
     {
       q: "Do you offer free shipping?",

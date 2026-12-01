@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 import { OrderSummaryCard } from "@/components/storefront/order-summary-card";
+import { DELIVERY_WINDOW_TEXT } from "@/lib/delivery";
 import { RecoSection } from "@/components/storefront/reco-section";
 import { getBestSellers } from "@/lib/queries/products";
 import { getMyHealthScore } from "@/lib/queries/quiz";
@@ -89,7 +90,7 @@ export default async function CheckoutSuccessPage({
         {/* Delivery reassurance — cuts post-purchase anxiety + "where is my order" support load. */}
         <p className="mt-8 flex items-start gap-3 rounded-xl bg-oat px-4 py-3.5 text-sm text-oat-foreground sm:items-center">
           <Truck className="mt-0.5 size-4 shrink-0 sm:mt-0" strokeWidth={1.75} aria-hidden />
-          <span>Usually delivered in 3–5 business days · track it anytime from your orders.</span>
+          <span>Usually delivered in {DELIVERY_WINDOW_TEXT} · track it anytime from your orders.</span>
         </p>
 
         <div className="mt-6">

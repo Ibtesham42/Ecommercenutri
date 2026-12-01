@@ -38,6 +38,7 @@ import {
   deleteContactMessage,
   bulkMessageAction,
 } from "@/lib/actions/admin/messages";
+import { DELIVERY_WINDOW_TEXT } from "@/lib/delivery";
 
 const BULK_ACTIONS: BulkAction[] = [
   { key: "close", label: "Mark closed", icon: CheckCheck },
@@ -104,7 +105,7 @@ const TEMPLATES: { title: string; body: string }[] = [
   },
   {
     title: "Shipping & returns",
-    body: "Most orders are delivered within 3–7 business days, {{shipping}}. For damaged or incorrect items, just reply within 48 hours of delivery and we'll arrange a replacement or refund.",
+    body: `Most orders are delivered within ${DELIVERY_WINDOW_TEXT}, {{shipping}}. For damaged or incorrect items, just reply within 48 hours of delivery and we'll arrange a replacement or refund.`,
   },
   {
     title: "Resolved — anything else?",

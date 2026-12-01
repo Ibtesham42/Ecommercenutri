@@ -22,6 +22,17 @@
   printable tax invoice, with **"Free Delivery" + "You saved ₹XX on shipping"**
   (`shippingSaved`, persisted on `Order.shippingSaved`).
 
+## Delivery promise (`lib/delivery.ts`, client-safe, single source of truth)
+
+- One window for every shopper-facing promise: **3–7 business days**, Mon–Fri, order date =
+  day 0, counting from the next working day. No holiday calendar (holidays are not excluded).
+- `DELIVERY_WINDOW_TEXT` for wording (PDP, order success, shipping-policy default, contact FAQ,
+  FAQ, admin "Shipping & returns" saved reply); `deliveryDateRange(new Date())` for the PDP
+  "Get it …" and AI-card "Delivery by …" dates — computed in the browser only (shopper's
+  calendar; avoids the night-time hydration mismatch). Never hard-code a day range elsewhere.
+- A saved Admin → Legal Pages shipping policy overrides the code default and is not updated by
+  this constant.
+
 ## Server-authoritative checkout
 
 - **Cart is client-side** (Zustand + localStorage) and only an optimistic placeholder;

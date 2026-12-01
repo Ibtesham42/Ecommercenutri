@@ -3,6 +3,7 @@ import Link from "next/link";
 import { buildMetadata, faqSchema, breadcrumbSchema, jsonLd } from "@/lib/seo";
 import { getStoreSettings, getReturnSettings } from "@/lib/queries/settings";
 import { formatPrice, slugify } from "@/lib/format";
+import { DELIVERY_WINDOW_TEXT } from "@/lib/delivery";
 import { CONTENT_PAGE_CLASS, PageHeader, ReadingLayout } from "@/components/storefront/page-header";
 import { TableOfContents } from "@/components/storefront/table-of-contents";
 import { FaqList, type FaqItem } from "@/components/storefront/faq-list";
@@ -81,7 +82,16 @@ export default async function FaqPage() {
       items: [
         {
           q: "Do you deliver across India?",
-          a: "We aim to deliver across India through our courier partners, subject to serviceability for your address. You'll see exact delivery availability, charges and an estimated timeline at checkout before you pay.",
+          a: (
+            <>
+              We aim to deliver across India through our courier partners, subject to serviceability for
+              your address. Most orders arrive within {DELIVERY_WINDOW_TEXT}; see our{" "}
+              <Link href="/shipping" className="font-medium text-primary hover:underline">
+                Shipping &amp; Returns policy
+              </Link>{" "}
+              for details. Any delivery charge is shown at checkout before you pay.
+            </>
+          ),
         },
         {
           q: "Do you offer free shipping?",
