@@ -28,6 +28,31 @@ export function MithilaFish({ className }: { className?: string }) {
   );
 }
 
+/**
+ * Companion ornament: a lotus drawn in the same kachni double-line manner as
+ * the fish (the lotus is the other classic Madhubani motif). Same rules:
+ * gold hairline, decorative only, never animated, never behind text.
+ */
+export function MithilaLotus({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1}
+      aria-hidden="true"
+      focusable="false"
+      className={cn("size-11 shrink-0 text-gold", className)}
+    >
+      <path d="M24 10c5 6 5 16 0 24-5-8-5-18 0-24Z" />
+      <path d="M24 14c3 5 3 12 0 17" />
+      <path d="M24 34c-3-8-9-13-17-13 1 8 7 13 17 13Z" />
+      <path d="M24 34c3-8 9-13 17-13-1 8-7 13-17 13Z" />
+      <path d="M8 38h32M11 41h26" />
+    </svg>
+  );
+}
+
 /** Double-hairline divider with the fish at its centre (footer, drawer, story band). */
 export function KachniRule({ className, align = "center" }: { className?: string; align?: "center" | "start" }) {
   return (

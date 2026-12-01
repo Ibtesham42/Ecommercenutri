@@ -13,18 +13,25 @@ import { getPwaSettings } from "@/lib/pwa-settings";
 import { getCurrentUser } from "@/lib/auth";
 import { getNotifications, getUnreadCount } from "@/lib/queries/notifications";
 import { prisma } from "@/lib/prisma";
+import { getSocialLinks } from "@/lib/queries/about-cms";
+import { socialLabel } from "@/lib/social-links";
 import type { BellNotification } from "@/components/account/notification-bell";
 import type { CategoryNavNode } from "@/components/storefront/category-mega-menu";
 
 /** Everything the shop chrome needs, fetched once per layout render. */
 export async function getChromeData() {
-  const [settings, growth, categoryTree, user, pwa] = await Promise.all([
+  const [settings, growth, categoryTree, user, pwa, socialLinks] = await Promise.all([
     getStoreSettings(),
     getGrowthSettings(),
     getCategoryTree(),
     getCurrentUser(),
     getPwaSettings(),
+    getSocialLinks(),
   ]);
+  // Same enabled list the footer shows; WhatsApp has its own drawer row.
+  const socials = socialLinks
+    .filter((l) => l.platform !== "whatsapp")
+    .map((l) => ({ id: l.id, platform: l.platform, label: socialLabel(l), url: l.url }));
 
   // Notification bell + wishlist tab count (signed-in users only).
   let notifications: BellNotification[] | undefined;
@@ -48,7 +55,7 @@ export async function getChromeData() {
     unreadCount = unread;
   }
 
-  return { settings, growth, categoryTree: toNavTree(categoryTree), user, notifications, unreadCount, wishlistCount, pwa };
+  return { settings, growth, categoryTree: toNavTree(categoryTree), user, notifications, unreadCount, wishlistCount, pwa, socials };
 }
 
 /** Nav shape with live counts. Categories (and subcategories) with no active
@@ -75,7 +82,7 @@ export type ChromeData = Awaited<ReturnType<typeof getChromeData>>;
  * prompt, welcome popup) are passed by the storefront layout as `extras`.
  */
 export function StorefrontChrome({
-  data: { settings, growth, categoryTree, user, notifications, unreadCount, wishlistCount, pwa },
+  data: { settings, growth, categoryTree, user, notifications, unreadCount, wishlistCount, pwa, socials },
   extras,
   children,
 }: {
@@ -111,6 +118,7 @@ export function StorefrontChrome({
         freeShippingEnabled={settings.freeShippingEnabled}
         installCopy={{ title: pwa.title, description: pwa.description }}
         whatsapp={settings.whatsapp}
+        socials={socials}
       />
       {/* The footer (always rendered next) carries the phone bottom padding
           that clears the fixed tab bar — padding here too only doubled it

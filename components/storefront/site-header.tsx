@@ -2,29 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { Heart, Menu, User, ArrowRight, Download, Package, LifeBuoy, MessageCircle, Sparkles } from "lucide-react";
+import { Heart, User } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   CategoryMegaMenu,
-  CategoryThumb,
   navLinkClass,
   type CategoryNavNode,
 } from "@/components/storefront/category-mega-menu";
+import { MobileMenuDrawer, type DrawerSocialLink } from "@/components/storefront/mobile-menu-drawer";
 import { Logo } from "@/components/storefront/logo";
-import { MithilaFish } from "@/components/storefront/mithila-fish";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { CartIcon } from "@/components/storefront/cart-icon";
 import { SearchBox } from "@/components/storefront/search-box";
 import { MobileSearchTrigger } from "@/components/storefront/mobile-search-trigger";
-import { DeliverTo } from "@/components/storefront/deliver-to";
 import { NotificationBell, type BellNotification } from "@/components/account/notification-bell";
 import { SigninSpotlight } from "@/components/storefront/onboarding/signin-spotlight";
 import { useInstallApp, type InstallCopy } from "@/components/storefront/install-app";
 import { PWA_DEFAULTS } from "@/lib/pwa-config";
 import { hasOwnBottomBar } from "@/lib/bottom-nav";
-import { siteConfig } from "@/config/site";
 
 /** Inline nav after "Shop" (tablet + desktop). Collections join from xl. */
 const PRIMARY_NAV = [
@@ -33,18 +27,6 @@ const PRIMARY_NAV = [
   { title: "Our Story", href: "/about" },
   { title: "Journal", href: "/blog" },
   { title: "Bulk & B2B", href: "/b2b" },
-] as const;
-
-const DRAWER_COLLECTIONS = [
-  { title: "Our picks", href: "/products?sort=best-sellers" },
-  { title: "New arrivals", href: "/new-arrivals" },
-  { title: "Offers", href: "/offers" },
-] as const;
-
-const DRAWER_DISCOVER = [
-  { title: "Our Story", href: "/about" },
-  { title: "Journal", href: "/blog" },
-  { title: "Bulk & B2B enquiries", href: "/b2b" },
 ] as const;
 
 /** Quiet 44px icon button used across the header. */
@@ -65,6 +47,7 @@ export function SiteHeader({
   freeShippingEnabled = true,
   installCopy = PWA_DEFAULTS,
   whatsapp,
+  socials,
 }: {
   logoUrl?: string | null;
   siteName?: string;
@@ -82,8 +65,9 @@ export function SiteHeader({
   installCopy?: InstallCopy;
   /** Store WhatsApp number — drawer support link. */
   whatsapp?: string | null;
+  /** Enabled social profiles (Admin → About → Social links), WhatsApp excluded. */
+  socials?: DrawerSocialLink[];
 }) {
-  const [open, setOpen] = useState(false);
   const install = useInstallApp(installCopy);
   const showInstall = !install.state.standalone;
   const pathname = usePathname();
@@ -95,9 +79,6 @@ export function SiteHeader({
   };
   const shopActive = pathname.startsWith("/products") || pathname.startsWith("/categories");
   const logoSize = { height: logoHeight, mobileHeight: logoHeightMobile, maxWidth: logoMaxWidth };
-  const close = () => setOpen(false);
-  const accountHref = isLoggedIn ? "/account" : "/login";
-  const waDigits = whatsapp?.replace(/[^\d]/g, "");
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
@@ -106,141 +87,26 @@ export function SiteHeader({
           that bar steps aside (product, cart, checkout) search joins the cart. */}
       <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-1.5 min-[375px]:px-2 md:hidden">
         <div className="flex items-center">
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <button type="button" className={iconBtn} aria-label="Open menu">
-                <Menu strokeWidth={1.5} />
-              </button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[min(88vw,24rem)] gap-0 border-r-0 bg-popover p-0">
-              <SheetHeader className="h-14 justify-center border-b border-border px-4 py-0 pr-14">
-                <SheetTitle asChild>
-                  <Logo
-                    logoUrl={logoUrl}
-                    name={siteName}
-                    className="min-w-0 gap-2 text-xl font-medium [&_img]:max-h-8"
-                    {...logoSize}
-                  />
-                </SheetTitle>
-              </SheetHeader>
-
-              <nav aria-label="Menu" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                {categories.length > 0 && (
-                  <div className="px-4 pt-5">
-                    <p className="eyebrow flex items-center gap-2.5">
-                      <MithilaFish />
-                      Shop
-                    </p>
-                    <ul className="mt-2">
-                      {categories.map((category) => {
-                        const active = isActiveNav(`/categories/${category.slug}`);
-                        return (
-                          <li key={category.id} className="border-b border-border">
-                            <Link
-                              href={`/categories/${category.slug}`}
-                              onClick={close}
-                              aria-current={active ? "page" : undefined}
-                              className="flex min-h-14 items-center gap-3.5 py-1.5"
-                            >
-                              <CategoryThumb name={category.name} image={category.image} />
-                              <span
-                                className={cn(
-                                  "min-w-0 flex-1 font-heading text-[1.0625rem] leading-snug",
-                                  active ? "text-primary" : "text-foreground",
-                                )}
-                              >
-                                {category.name}
-                              </span>
-                              <span className="text-xs tabular-nums text-muted-foreground">
-                                {category.productCount}
-                              </span>
-                            </Link>
-                            {category.children.length > 0 && (
-                              <ul className="-mt-1 space-y-1 pb-3 pl-[3.6rem]">
-                                {category.children.map((child) => (
-                                  <li key={child.id}>
-                                    <Link
-                                      href={`/categories/${child.slug}`}
-                                      onClick={close}
-                                      className="block py-1 text-sm text-muted-foreground hover:text-foreground"
-                                    >
-                                      {child.name}
-                                    </Link>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </li>
-                        );
-                      })}
-                      <li>
-                        <Link
-                          href="/products"
-                          onClick={close}
-                          className="flex min-h-12 items-center justify-between text-[15px] font-semibold text-foreground"
-                        >
-                          All products <ArrowRight className="size-4" aria-hidden />
-                        </Link>
-                      </li>
-                    </ul>
-                  </div>
-                )}
-
-                <DrawerGroup label="Collections" items={DRAWER_COLLECTIONS} onNavigate={close} isActive={isActiveNav} />
-                <DrawerGroup label="Discover" items={DRAWER_DISCOVER} onNavigate={close} isActive={isActiveNav} />
-
-                <div className="mt-auto grid gap-0.5 border-t border-border px-4 pb-6 pt-3">
-                  <DrawerAction href={accountHref} onClick={close} icon={User}>
-                    {isLoggedIn ? "My account" : "Sign in or create account"}
-                  </DrawerAction>
-                  <DrawerAction href="/account/wishlist" onClick={close} icon={Heart}>
-                    Wishlist
-                  </DrawerAction>
-                  <DrawerAction href="/track" onClick={close} icon={Package}>
-                    Track an order
-                  </DrawerAction>
-                  <DrawerAction href="/support" onClick={close} icon={LifeBuoy}>
-                    Help &amp; support
-                  </DrawerAction>
-                  {waDigits && (
-                    <a
-                      href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hi ${siteConfig.name}, I have a question.`)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={drawerActionClass}
-                    >
-                      <MessageCircle aria-hidden strokeWidth={1.6} />
-                      WhatsApp support
-                    </a>
-                  )}
-                  <DrawerAction href="/assistant" onClick={close} icon={Sparkles}>
-                    Ask Nutriyet AI
-                  </DrawerAction>
-                  {showInstall && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        close();
-                        void install.start();
-                      }}
-                      className={drawerActionClass}
-                    >
-                      <Download aria-hidden strokeWidth={1.6} />
-                      Install the app
-                    </button>
-                  )}
-                  <div className="mt-2 flex items-center justify-between border-t border-border pt-3">
-                    <DeliverTo
-                      className="px-0 py-0 text-sm hover:bg-transparent"
-                      freeShippingThreshold={freeShippingThreshold}
-                      freeShippingEnabled={freeShippingEnabled}
-                    />
-                    <ThemeToggle />
-                  </div>
-                </div>
-              </nav>
-            </SheetContent>
-          </Sheet>
+          <MobileMenuDrawer
+            triggerClassName={iconBtn}
+            logo={
+              <Logo
+                logoUrl={logoUrl}
+                name={siteName}
+                className="min-h-11 min-w-0 gap-2 text-xl font-medium [&_img]:max-h-8"
+                {...logoSize}
+              />
+            }
+            isLoggedIn={isLoggedIn}
+            categories={categories}
+            isActive={isActiveNav}
+            freeShippingThreshold={freeShippingThreshold}
+            freeShippingEnabled={freeShippingEnabled}
+            whatsapp={whatsapp}
+            socials={socials}
+            showInstall={showInstall}
+            onInstall={() => void install.start()}
+          />
         </div>
 
         <Logo
@@ -329,65 +195,5 @@ export function SiteHeader({
       {/* Outside the drawer: closing the sheet must not unmount it. */}
       {install.dialog}
     </header>
-  );
-}
-
-const drawerActionClass =
-  "flex min-h-11 items-center gap-3 text-[15px] text-foreground transition-colors hover:text-primary [&_svg]:size-[18px] [&_svg]:text-sage-deep";
-
-function DrawerAction({
-  href,
-  onClick,
-  icon: Icon,
-  children,
-}: {
-  href: string;
-  onClick: () => void;
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number; "aria-hidden"?: boolean }>;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link href={href} onClick={onClick} className={drawerActionClass}>
-      <Icon aria-hidden strokeWidth={1.6} />
-      {children}
-    </Link>
-  );
-}
-
-function DrawerGroup({
-  label,
-  items,
-  onNavigate,
-  isActive,
-}: {
-  label: string;
-  items: readonly { title: string; href: string }[];
-  onNavigate: () => void;
-  isActive: (href: string) => boolean;
-}) {
-  return (
-    <div className="px-4 pt-6">
-      <p className="eyebrow">{label}</p>
-      <ul className="mt-1.5">
-        {items.map((item) => {
-          const active = isActive(item.href);
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                onClick={onNavigate}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-11 items-center text-[15px] transition-colors hover:text-primary",
-                  active ? "font-semibold text-primary" : "text-foreground",
-                )}
-              >
-                {item.title}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
   );
 }
