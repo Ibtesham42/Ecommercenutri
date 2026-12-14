@@ -99,8 +99,7 @@ export function isVideoUrl(url: string): boolean {
  * resource viewer's loading skeleton while the much heavier Office Online /
  * PDF iframe converts and loads. Returns null for non-Cloudinary URLs, or if
  * the account doesn't support document conversion / restricts this delivery
- * type — callers MUST treat this as best-effort and hide it on `onError`
- * (same reasoning as the PDF delivery-blocked banner in `check-delivery.ts`).
+ * type — callers MUST treat this as best-effort and hide it on `onError`.
  */
 export function cldDocPreviewImage(
   url: string | null | undefined,

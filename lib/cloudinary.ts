@@ -93,7 +93,7 @@ export async function deleteImage(publicId: string): Promise<void> {
 /**
  * True only for a same-account Cloudinary delivery URL (https, host
  * `res.cloudinary.com`, our cloud name). Any server-side code that `fetch()`es
- * an admin-supplied `fileUrl` (PDF text extraction, delivery health checks)
+ * an admin-supplied `fileUrl` (e.g. PDF text extraction)
  * MUST check this first — `fileUrl` is Zod-validated only as "a URL" at the
  * DB boundary (`lib/validations/jnv.ts`), so without this guard a malicious
  * or compromised admin account could point the server at an arbitrary
@@ -112,6 +112,38 @@ export function isTrustedCloudinaryUrl(url: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Long enough for a PDF viewer to keep range-requesting pages during a lesson. */
+const SIGNED_DOWNLOAD_TTL_SECONDS = 2 * 60 * 60;
+
+/**
+ * Short-lived signed link to the ORIGINAL file behind one of our delivery URLs,
+ * served by Cloudinary's authenticated download API. Unlike the public CDN URL
+ * (even a signed one), it also works for PDF/ZIP files while the account's
+ * "Restricted media types" setting blocks them. Returns null for anything that
+ * isn't an untransformed upload in our own `nutriyet/` namespace.
+ */
+export function signedDownloadUrl(url: string, opts: { attachment?: boolean } = {}): string | null {
+  if (!isTrustedCloudinaryUrl(url)) return null;
+  const m = new URL(url).pathname.match(/^\/[^/]+\/(image|video|raw)\/upload\/(?:v\d+\/)?(nutriyet\/.+)$/);
+  if (!m) return null;
+  const [, resourceType, encodedPath] = m;
+  let path: string;
+  try {
+    path = decodeURIComponent(encodedPath);
+  } catch {
+    return null;
+  }
+  // Raw assets keep the extension in their public_id; image/video pass it as the format.
+  const ext = resourceType === "raw" ? null : path.match(/^(.+)\.([a-z0-9]+)$/i);
+  if (resourceType !== "raw" && !ext) return null;
+  return cloudinary.utils.private_download_url(ext ? ext[1] : path, ext ? ext[2] : "", {
+    resource_type: resourceType,
+    type: "upload",
+    attachment: opts.attachment ?? false,
+    expires_at: Math.floor(Date.now() / 1000) + SIGNED_DOWNLOAD_TTL_SECONDS,
+  });
 }
 
 /**

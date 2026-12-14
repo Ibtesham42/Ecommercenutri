@@ -21,7 +21,6 @@ import {
   Bot,
   ChevronLeft,
   ChevronRight,
-  AlertTriangle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -30,6 +29,7 @@ import { cldUrl, cldForceDownload, cldDocPreviewImage, isVideoUrl } from "@/lib/
 import { addRecent, isFavorite, toggleFavorite } from "@/lib/jnv/local-store";
 import { recordJnvDownload } from "@/lib/actions/jnv-public";
 import { JNV_FILE_KIND_LABELS, formatBytes, type JnvFileKind } from "@/lib/jnv/catalog";
+import { jnvSignedFileHref, needsSignedDelivery } from "@/lib/jnv/file-href";
 import { formatDate } from "@/lib/format";
 import { useJnvAiContext } from "@/components/jnv/ai-context-provider";
 import { isTypingTarget } from "@/components/jnv/presentation-provider";
@@ -60,23 +60,23 @@ const BYTE_QUICK_ACTIONS = [
 export function ResourceViewer({
   resource,
   siblings = [],
-  deliveryBlocked = false,
 }: {
   resource: ResourceViewerData;
   /** Other resources in the same folder, in browse order — powers Next/Prev
    *  and "Jump to" chapter navigation (handy for live teaching). */
   siblings?: { id: string; title: string }[];
-  /** The file host refused to serve this file (checked server-side before
-   *  render) — show a clear explanation instead of a silently broken
-   *  preview/download. */
-  deliveryBlocked?: boolean;
 }) {
   const [fav, setFav] = useState(false);
   const [downloadCount, setDownloadCount] = useState(resource.downloadCount);
   const containerRef = useRef<HTMLDivElement>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
   const { askAboutResource } = useJnvAiContext();
   const router = useRouter();
+
+  const signed = needsSignedDelivery(resource.fileKind);
+  const openHref = signed ? jnvSignedFileHref(resource.id) : resource.fileUrl;
+  const downloadHref = signed
+    ? jnvSignedFileHref(resource.id, { download: true })
+    : cldForceDownload(resource.fileUrl);
 
   const currentIndex = siblings.findIndex((s) => s.id === resource.id);
   const prevResource = currentIndex > 0 ? siblings[currentIndex - 1] : null;
@@ -130,11 +130,11 @@ export function ResourceViewer({
   }
 
   function handleOpen() {
-    window.open(resource.fileUrl, "_blank", "noopener");
+    window.open(openHref, "_blank", "noopener");
   }
 
   function handleDownload() {
-    window.open(cldForceDownload(resource.fileUrl), "_blank", "noopener");
+    window.open(downloadHref, "_blank", "noopener");
     setDownloadCount((n) => n + 1);
     void recordJnvDownload(resource.id);
   }
@@ -147,13 +147,12 @@ export function ResourceViewer({
   }
 
   function handlePrint() {
-    try {
-      if (resource.fileKind === "PDF" && iframeRef.current?.contentWindow) {
-        iframeRef.current.contentWindow.print();
-        return;
-      }
-    } catch {
-      /* cross-origin print blocked — fall through to page print */
+    // The PDF frame is cross-origin, so we can't print it from here (and
+    // printing this page would only print the portal around it).
+    if (resource.fileKind === "PDF") {
+      window.open(openHref, "_blank", "noopener");
+      toast.info("PDF opened in a new tab — print it from there.");
+      return;
     }
     window.print();
   }
@@ -246,48 +245,27 @@ export function ResourceViewer({
         </p>
       )}
 
-      {deliveryBlocked && (
-        <div className="mb-4 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0" />
-          <div>
-            <p className="font-medium">This file can&apos;t be previewed or downloaded right now</p>
-            <p className="mt-1 text-amber-700 dark:text-amber-400">
-              The file storage service is blocking this file type. This isn&apos;t something you can
-              fix — please let your teacher or admin know.
-            </p>
-          </div>
-        </div>
-      )}
-
       <div
         ref={containerRef}
         className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
       >
-        {deliveryBlocked ? (
-          <div className="flex flex-col items-center justify-center gap-2 p-16 text-center text-slate-500">
-            <AlertTriangle className="size-8" />
-            <p className="text-sm">Preview unavailable</p>
-          </div>
-        ) : (
-          <ResourcePreview resource={resource} iframeRef={iframeRef} />
-        )}
+        <ResourcePreview resource={resource} />
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
         <Button
           onClick={handleDownload}
-          disabled={deliveryBlocked}
           className="gap-1.5 bg-blue-600 hover:bg-blue-700"
         >
           <Download className="size-4" /> Download
         </Button>
-        <Button variant="outline" onClick={handleOpen} disabled={deliveryBlocked} className="gap-1.5">
+        <Button variant="outline" onClick={handleOpen} className="gap-1.5">
           <ExternalLink className="size-4" /> Open
         </Button>
         <Button variant="outline" onClick={handleFullscreen} className="gap-1.5">
           <Maximize className="size-4" /> Fullscreen
         </Button>
-        <Button variant="outline" onClick={handlePrint} disabled={deliveryBlocked} className="gap-1.5">
+        <Button variant="outline" onClick={handlePrint} className="gap-1.5">
           <Printer className="size-4" /> Print
         </Button>
         <Button variant="outline" onClick={handleShare} className="gap-1.5">
@@ -325,19 +303,17 @@ export function ResourceViewer({
 
 function ResourcePreview({
   resource,
-  iframeRef,
 }: {
   resource: ResourceViewerData;
-  iframeRef: React.RefObject<HTMLIFrameElement | null>;
 }) {
   const { fileKind, fileUrl, fileSize, title } = resource;
 
   if (fileKind === "PDF") {
+    const href = jnvSignedFileHref(resource.id);
     return (
       <DocumentFramePreview
-        iframeRef={iframeRef}
-        src={`${fileUrl}#toolbar=1&navpanes=0&view=FitH`}
-        openHref={fileUrl}
+        src={`${href}#toolbar=1&navpanes=0&view=FitH`}
+        openHref={href}
         title={title}
         fileSize={fileSize}
         fileLabel="PDF"
@@ -412,7 +388,6 @@ function DocumentFramePreview({
   fileSize,
   fileLabel,
   previewImage,
-  iframeRef,
 }: {
   src: string;
   openHref: string;
@@ -420,13 +395,10 @@ function DocumentFramePreview({
   fileSize: number;
   fileLabel: string;
   previewImage: string | null;
-  iframeRef?: React.RefObject<HTMLIFrameElement | null>;
 }) {
   const [loaded, setLoaded] = useState(false);
   const [slow, setSlow] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
-  const fallbackRef = useRef<HTMLIFrameElement>(null);
-  const ref = iframeRef ?? fallbackRef;
   const isLarge = fileSize > DOC_LARGE_BYTES;
 
   useEffect(() => {
@@ -442,7 +414,6 @@ function DocumentFramePreview({
       <link rel="preconnect" href="https://view.officeapps.live.com" />
       <link rel="preconnect" href="https://res.cloudinary.com" />
       <iframe
-        ref={ref}
         src={src}
         title={title}
         onLoad={() => setLoaded(true)}

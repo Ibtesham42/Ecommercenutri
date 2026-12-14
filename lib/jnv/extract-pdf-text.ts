@@ -5,7 +5,7 @@
  * throws, never blocks a chat turn for long, nothing is persisted (extracted
  * fresh per request, matching the module's "no shared writes" isolation).
  */
-import { isTrustedCloudinaryUrl } from "@/lib/cloudinary";
+import { isTrustedCloudinaryUrl, signedDownloadUrl } from "@/lib/cloudinary";
 
 const MAX_PAGES = 20;
 const MAX_CHARS = 12000;
@@ -22,7 +22,8 @@ export async function extractPdfText(fileUrl: string): Promise<PdfExtractResult 
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-    const res = await fetch(fileUrl, { signal: controller.signal });
+    // The public CDN URL 401s for PDFs on this account — read via the signed API.
+    const res = await fetch(signedDownloadUrl(fileUrl) ?? fileUrl, { signal: controller.signal });
     clearTimeout(timer);
     if (!res.ok) return null;
     const buffer = new Uint8Array(await res.arrayBuffer());

@@ -3,6 +3,15 @@
 All notable changes to Nutriyet, grouped by milestone. Dates are when the work
 landed in this workspace. This project is pre-1.0; versions track milestones.
 
+## [JNV PDF delivery] — 2026-12-14
+
+### Fixed
+- JNV Smart Class PDFs (and ZIPs) open, preview and download again, including files
+  already uploaded. Cloudinary blocks their public URLs on this account, so they now go
+  through `/api/jnv/file/[id]`, which redirects to a short-lived signed link.
+- Print on a PDF opens the document itself instead of printing the portal page.
+- Byte can read PDF text again (it was hitting the same block).
+
 ## [Cart coupon hardening] — 2026-12-01
 
 No pricing, discount, shipping, redemption or checkout-validation change.

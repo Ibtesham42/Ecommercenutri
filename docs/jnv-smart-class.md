@@ -71,6 +71,14 @@ Jawahar Navodaya Vidyalaya Smart Classes, teaching Classes 6–10.
   `JNV_MAX_DOCUMENT_UPLOAD_MB` (everything else, defaults to the media cap).
   Set them to the Cloudinary plan's per-type maximums so oversized files are
   refused up front; Cloudinary's own rejection text is still surfaced.
+- **PDF/ZIP delivery** — this Cloudinary account's "Restricted media types"
+  setting makes public CDN URLs for PDF/ZIP return 401 (even signed ones), so
+  the viewer never links to them directly. Open/preview/download go through
+  `GET /api/jnv/file/[id]` (`?download=1` = attachment), which 302s to a
+  2-hour signed Cloudinary download-API URL
+  (`lib/cloudinary.ts#signedDownloadUrl`); bytes never pass through our
+  function. `lib/jnv/file-href.ts` decides which kinds need it. Office files
+  keep their public URL because the Office Online viewer must fetch it.
 - `createJnvResource`/`updateJnvResource` never throw on DB failure — they
   return `{ ok: false }` with a friendly message (`lib/jnv/save-error.ts`,
   incl. read-only DB / Postgres `25006`), so the dialog's spinner always stops.
@@ -131,11 +139,9 @@ description always, plus real extracted PDF text
 and actually deliverable. Other file kinds (image/PPT/DOC) fall back to
 metadata-only context — Byte is instructed to say so honestly rather than
 pretend it read the file. **Security note**: `fileUrl` is admin-supplied and
-only Zod-validated as "a URL" at the DB boundary, so both
-`extractPdfText` and the delivery check below verify the URL is actually on
-our own Cloudinary account (`lib/cloudinary.ts#isTrustedCloudinaryUrl`)
-before ever fetching it — otherwise a malicious/compromised admin account
-could turn either into an SSRF primitive that fires on every public,
+only Zod-validated as "a URL" at the DB boundary, so `extractPdfText` verifies the URL is actually on our own Cloudinary account
+(`lib/cloudinary.ts#isTrustedCloudinaryUrl`) before ever fetching it —
+otherwise a malicious/compromised admin account could turn it into an SSRF primitive that fires on every public,
 unauthenticated student page view. The `jnvResourceCreateSchema` enforces
 the same check at ingestion (defense in depth, not just at the fetch call
 sites).
@@ -225,15 +231,6 @@ alongside `use-python-runtime.ts`.
   folder you're viewing.
 - The upload dialog has only been verified via a DB-level round-trip script,
   not a live authenticated browser upload through Cloudinary.
-- **All PDF resources currently fail to preview/download/print in
-  production**: Cloudinary's "Restricted media types" account security
-  setting blocks PDF delivery — confirmed empirically (raw, signed, AND
-  authenticated delivery all return 401 identically against the real
-  account), so this is not fixable in code. Needs the account owner to
-  allow PDF/ZIP delivery in the Cloudinary console (Settings → Security).
-  The app degrades gracefully in the meantime
-  (`lib/jnv/check-delivery.ts` + a banner in `ResourceViewer`) rather than
-  showing a silently broken preview.
 - The Teacher AI Toolkit's `resourceId` support (generate from an existing
   resource) has no UI yet — see above.
 - No live browser click-through has been done on the Presentation
