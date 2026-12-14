@@ -30,6 +30,11 @@ export async function extractPdfText(fileUrl: string): Promise<PdfExtractResult 
 
     // Legacy Node build — no DOM/Worker required, runs on the main thread.
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    // pdfjs otherwise loads its worker by file path at runtime, and that file
+    // doesn't exist in the production bundle. Importing it here bundles it.
+    // @ts-expect-error -- pdfjs-dist ships no types for the worker entry
+    const worker = await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
+    (globalThis as { pdfjsWorker?: unknown }).pdfjsWorker ??= worker;
     const doc = await pdfjs.getDocument({ data: buffer, useSystemFonts: true }).promise;
 
     const pageCount = doc.numPages;
